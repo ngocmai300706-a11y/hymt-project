@@ -1,38 +1,50 @@
-# [VÍ DỤ MINH HỌA — không phải bài nộp của nhóm sinh viên thật]
 
-- **Đề tài:** 3.4 — Phân tầng nguy cơ tử vong Suy tim (phiên bản CẤP TỐC)
-- **Nhóm:** Ví dụ do giảng viên cung cấp
-- **Mô hình chính:** Random Forest / Extra Trees + SMOTE
-- **Kết quả nổi bật:** Accuracy 83,3%/MCC 0,600 (baseline không SMOTE); 85,0%/MCC 0,649 (SMOTE + tinh chỉnh)
 
-## Mục đích của ví dụ này
-
-Đây **không phải** đáp án hay bài nộp mẫu để chép lại. Mục đích là minh
-họa:
-1. Cấu trúc thư mục và định dạng báo cáo mà đề tài 3.4 mong đợi.
-2. Một pipeline chạy được đầu-cuối thật sự (không phải số liệu dựng sẵn) —
-   từ EDA, baseline, SMOTE+ablation, đến XAI với SHAP.
-3. Cách đối chiếu kết quả của nhóm với y văn gốc **một cách trung thực**
-   — kể cả khi kết quả không khớp con số công bố (xem báo cáo, đặc biệt
-   Mục 4.2–4.3), thay vì chỉnh sửa để "trông giống" bài báo.
-
-Số liệu, tham số mô hình, và kết luận của nhóm bạn hoàn toàn có thể (và
-nên) khác với ví dụ này.
-
+- **Đề tài:** Phân loại mức LDL-Cholesterol từ các yếu tố xâm lấn (lipid máu) và không xâm lấn — đề tài tự đề xuất
+- **Nhóm:** n16 (MSSV: 202414823, 202414851)
+- **Mô hình chính:**  CatBoost, MLP, TabNet + SHAP để giải thích
+- **Kết quả nổi bật (kịch bản A, tập test n = 623):** MLP accuracy 0,9727, macro-F1 0,9570, QWK 0,9869; TabNet CV macro-F1 cao nhất 0,9084 ± 0,0189
+  
 ## Cấu trúc thư mục
 
-- `report/BAO_CAO_VI_DU.md` — báo cáo đầy đủ 6 phần + 2 biểu đồ SHAP
-- `src/` — mã nguồn chạy được (`run_analysis.py`, `run_ablation.py`)
-- `data/` — bộ dữ liệu đã dùng (bản sao công khai từ UCI)
+| Thư mục | Nội dung |
+|---|---|
+| `report/REPORT.md` | Báo cáo rút gọn (phương pháp, kết quả, kiểm tra rò rỉ, hạn chế) + `report/figures/` |
+| `slides/` | Slide thuyết trình (.pptx, bản cập nhật theo kết quả cuối) |
+| `src/` | Mã nguồn tách từ notebook (xem bảng dưới) |
+| `tests/test_pipeline.py` | Test chống rò rỉ nhãn và tính nhất quán dữ liệu |
+| `notebooks/` | Notebook Colab gốc, còn nguyên output của lần chạy cuối |
+| `results/` | Log output của từng script trong lần chạy cuối (để đối chiếu số liệu trong báo cáo/slide) |
+| `data/CHECKSUMS.txt` | SHA-256 của 10 file .XPT đã dùng (dữ liệu không commit vào repo) |
+
+| Script | Việc làm | Output |
+|---|---|---|
+| `src/download_data.py` | Tải 10 file NHANES `_L.xpt` từ CDC vào `data/raw/` | `data/raw/*.xpt`, `download_log.txt` |
+| `src/make_checksums.py` | Tính SHA-256 các file đã tải | `data/CHECKSUMS.txt` |
+| `src/ldl_common.py` | Hàm dùng chung: nạp/ghép dữ liệu, gán nhãn, pipeline, mô hình, chỉ số | — |
+| `src/data_audit.py` | Kiểm kê dữ liệu, truy vết số cột, kiểm tra ngoại lai, phân bố lớp | `reports/audit/` |
+| `src/run_analysis.py` | Mô hình chính (kịch bản A), CV 5-fold, bootstrap CI, McNemar + Holm | `reports/analysis/` |
+| `src/run_ablation.py` | Kịch bản A/B/C/D, kiểm định H1, H2 | `reports/ablation/` |
+| `src/leakage_checks.py` | Baseline Friedewald, pipeline cố ý rò rỉ, kiểm định hoán vị nhãn | `reports/leakage/` |
+| `src/run_shap.py`, `src/run_shap_all_models.py` | SHAP lớp Very high cho 1 hoặc cả 5 mô hình | `reports/shap/` |
 
 ## Cách chạy lại (reproducibility)
 
-```
-cd src
-pip install pandas numpy scikit-learn imbalanced-learn shap matplotlib
-python run_analysis.py     # EDA + baseline + SMOTE + Extra Trees + SHAP
-python run_ablation.py     # So sánh cấu hình mô hình/tập đặc trưng
-```
+Chạy từ thư mục `submissions/ldl_cholesterol_classification_n16/`:
 
-Dữ liệu đầu vào: `data/heart_failure_clinical_records.csv` (đặt cùng thư
-mục với script khi chạy, hoặc sửa đường dẫn trong script).
+```bash
+pip install -r requirements.txt
+python src/download_data.py --out data/raw       # tải 10 file .XPT (~vài chục MB) từ CDC
+python src/make_checksums.py                      # so khớp với data/CHECKSUMS.txt
+python src/data_audit.py
+python src/run_analysis.py                        # ~vài phút; TabNet chậm nhất
+python src/run_ablation.py
+python src/leakage_checks.py                      # 100 lần hoán vị nhãn
+python src/run_shap.py
+python src/run_shap_all_models.py                 # MLP/TabNet dùng KernelExplainer, chậm
+python tests/test_pipeline.py
+```
+Hoặc mở `notebooks/LDL_classification_N16.ipynb` trên Google Colab và chạy tuần tự các cell.
+
+- **Dữ liệu:** NHANES 2021– 2023, các file `DEMO_L, BMX_L, TRIGLY_L, TCHOL_L, HDL_L, SMQ_L, PAQ_L, SLQ_L, BPXO_L, BIOPRO_L` tại <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?Cycle=2021-2023>. Dữ liệu công khai, đã khử định danh; không chứa dữ liệu bệnh nhân thật của nhóm. Thư mục `data/raw/` ( trên googlecolab) không được commit.
+
