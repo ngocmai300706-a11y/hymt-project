@@ -1,10 +1,9 @@
-#Tóm tắt đề tài
+# Tóm tắt đề tài
 
 - **Đề tài:** Phân loại mức LDL-Cholesterol từ các yếu tố xâm lấn (lipid máu) và không xâm lấn — đề tài tự đề xuất
 - **Nhóm:** n16 (MSSV: 202414823, 202414851)
-- **Mô hình chính:**  CatBoost, MLP, TabNet + SHAP để giải thích
-- **Kết quả nổi bật (kịch bản A, tập test n = 623):** MLP accuracy 0,9727, macro-F1 0,9570, QWK 0,9869; TabNet CV macro-F1 cao nhất 0,9084 ± 0,0189
-  
+- **Mô hình chính:** CatBoost, MLP, TabNet + SHAP để giải thích
+- **Kết quả nổi bật (kịch bản A, tập test n = 623):** MLP macro-F1 0,9533,accuracy 0,9551, QWK 0,9784; MLP cũng có CV macro-F1 cao nhất 0,9012 ± 0,0242 (TabNet sát sau: 0,8978 ± 0,0229)
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |
