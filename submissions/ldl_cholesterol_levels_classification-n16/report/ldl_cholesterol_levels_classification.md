@@ -2,7 +2,7 @@
 
 Nhóm n16 · MSSV 202414823, 202414851 · Lớp CTTT Kỹ thuật Y sinh 01 – K69
 
-Mọi con số trong báo cáo lấy từ lần chạy cuối, log đầy đủ ở `results/*_output.txt`.
+Mọi con số trong báo cáo lấy từ output của lần chạy cuối các script trong `src/` (seed 42); chạy lại theo hướng dẫn trong `README.md` sẽ ra cùng kết quả.
 
 ## 1. Bài toán
 
@@ -67,7 +67,11 @@ Khoảng tin cậy 95% của macro-F1 test: MLP 0,922–0,985; TabNet 0,873–0,
 
 McNemar + Holm: MLP khác có ý nghĩa với mọi mô hình còn lại (p_Holm ≤ 0,024); XGBoost, CatBoost và TabNet không khác nhau có ý nghĩa.
 
-Ma trận nhầm lẫn (`figures/confusion_matrices_scenarioA.png`): với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp. Random Forest có 1 ca Very high bị đoán thành Borderline high.
+![Ma trận nhầm lẫn kịch bản A](figures/confusion_matrices_scenarioA.png)
+
+*Hình 1. Ma trận nhầm lẫn của 5 mô hình, kịch bản A, tập test.*
+
+Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp. Random Forest có 1 ca Very high bị đoán thành Borderline high.
 
 ### 4.2 Ablation A/B/C/D
 
@@ -85,7 +89,11 @@ Ma trận nhầm lẫn (`figures/confusion_matrices_scenarioA.png`): với XGBoo
 
 ### 4.3 SHAP (lớp Very high, kịch bản A)
 
-Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,4 · chiều cao 5,0 · thu nhập 5,4 · mạch 6,0 · cánh tay 6,2 · huyết áp tâm trương 6,6. TC đứng đầu ở cả 5 mô hình (`figures/shap_beeswarm_5models_A_veryhigh.png`).
+Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,4 · chiều cao 5,0 · thu nhập 5,4 · mạch 6,0 · cánh tay 6,2 · huyết áp tâm trương 6,6. TC đứng đầu ở cả 5 mô hình.
+
+![SHAP beeswarm 5 mô hình](figures/shap_beeswarm_5models_A_veryhigh.png)
+
+*Hình 2. SHAP beeswarm cho lớp Very high, kịch bản A.*
 
 ## 5. Kiểm tra rò rỉ dữ liệu
 
@@ -96,7 +104,7 @@ Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,4 · chiều
 | Rò rỉ (a): chọn đặc trưng trên toàn bộ dữ liệu | 0,195 | Không làm tăng điểm ở dữ liệu này |
 | Rò rỉ (b): SMOTE trước khi chia | 0,763 | Thổi phồng hơn 3 lần ⇒ lý do đặt SMOTE trong pipeline |
 | Hoán vị nhãn 100 lần (C, RF) | quan sát 0,234; null 0,195 ± 0,016; p = 0,030 | Tín hiệu nhỏ nhưng trên mức ngẫu nhiên |
-| `tests/test_pipeline.py` | 7 PASS, 1 SKIP (chưa có data dictionary) | — |
+| Bộ test chống rò rỉ (cell `test_pipeline` trong notebook) | 7 PASS, 1 SKIP (chưa có data dictionary) | Ngưỡng nhãn, lọc cột theo kịch bản, chia tập trước khi fit, bước chọn đặc trưng không dùng cột nhãn |
 
 ## 6. Thảo luận và hạn chế
 
