@@ -1,4 +1,4 @@
-
+#Tóm tắt đề tài
 
 - **Đề tài:** Phân loại mức LDL-Cholesterol từ các yếu tố xâm lấn (lipid máu) và không xâm lấn — đề tài tự đề xuất
 - **Nhóm:** n16 (MSSV: 202414823, 202414851)
