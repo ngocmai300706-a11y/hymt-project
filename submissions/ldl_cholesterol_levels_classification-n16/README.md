@@ -12,7 +12,7 @@
 | `report/REPORT.md` | Báo cáo rút gọn (phương pháp, kết quả, kiểm tra rò rỉ, hạn chế) + `report/figures/` |
 | `slides/` | Slide thuyết trình (.pptx, bản cập nhật theo kết quả cuối) |
 | `src/` | Mã nguồn tách từ notebook (xem bảng dưới) |
-| `tests/test_pipeline.py` | Test chống rò rỉ nhãn và tính nhất quán dữ liệu |
+| `scripts/tests/test_pipeline.py` | Test chống rò rỉ nhãn và tính nhất quán dữ liệu |
 | `notebooks/` | Notebook Colab gốc, còn nguyên output của lần chạy cuối |
 | `results/` | Log output của từng script trong lần chạy cuối (để đối chiếu số liệu trong báo cáo/slide) |
 | `data/CHECKSUMS.txt` | SHA-256 của 10 file .XPT đã dùng (dữ liệu không commit vào repo) |
