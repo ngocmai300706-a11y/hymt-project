@@ -30,7 +30,7 @@
 
 ## Cách chạy lại (reproducibility)
 
-Chạy từ thư mục `submissions/ldl_cholesterol_classification_n16/`:
+Chạy từ thư mục `submissions/ldl_cholesterol_levels_classification-n16/`:
 
 ```bash
 pip install -r requirements.txt
