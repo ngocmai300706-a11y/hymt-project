@@ -21,7 +21,7 @@
 |---|---|---|
 | `src/download_data.py` | Tải 10 file NHANES `_L.xpt` từ CDC vào `data/raw/` | `data/raw/*.xpt`, `download_log.txt` |
 | `src/make_checksums.py` | Tính SHA-256 các file đã tải | `data/CHECKSUMS.txt` |
-| `src/ldl_common.py` | Hàm dùng chung: nạp/ghép dữ liệu, gán nhãn, pipeline, mô hình, chỉ số | — |
+| `src/ldl_common.py` | Hàm dùng chung: nạp/ghép dữ liệu, gán nhãn, pipeline, mô hình, chỉ số |  |
 | `src/data_audit.py` | Kiểm kê dữ liệu, truy vết số cột, kiểm tra ngoại lai, phân bố lớp | `reports/audit/` |
 | `src/run_analysis.py` | Mô hình chính (kịch bản A), CV 5-fold, bootstrap CI, McNemar + Holm | `reports/analysis/` |
 | `src/run_ablation.py` | Kịch bản A/B/C/D, kiểm định H1, H2 | `reports/ablation/` |
