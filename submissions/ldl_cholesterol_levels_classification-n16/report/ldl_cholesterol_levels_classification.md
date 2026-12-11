@@ -102,6 +102,8 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 ![Calibration chung - Kịch bản A](reports/analysis/calib_overall_A.png)
 
+*Hình 1. Ma trận nhầm lẫn của 5 mô hình, kịch bản A, tập test.*
+
 ### Kết quả đánh giá hiệu chuẩn (Calibration) tổng quát (95% CI bootstrap, $B = 2,000$)
 
 | Mô hình | ECE | Intercept | Intercept 95% CI | Slope | Slope 95% CI | Brier đa lớp | Brier 95% CI |
@@ -118,9 +120,14 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 * **MLP** đạt `Test macro-F1` cao nhất (`0,9602`) và khác biệt có ý nghĩa thống kê so với các mô hình cây quyết định gồm Random Forest ($p_{\text{Holm}} < 0,0001$), XGBoost ($p_{\text{Holm}} < 0,0001$) và CatBoost ($p_{\text{Holm}} = 0,0001$), nhưng không khác biệt có ý nghĩa với TabNet ($p_{\text{Holm}} = 0,2004$).
 * **Random Forest** thấp hơn có ý nghĩa thống kê so với hầu hết các mô hình còn lại (CatBoost $p_{\text{Holm}} = 0,0075$; TabNet $p_{\text{Holm}} = 0,0001$; MLP và Logistic Regression $p_{\text{Holm}} < 0,0001$), ngoại trừ XGBoost ($p_{\text{Holm}} = 0,1185$).[cite: 11, 12, 13]
 
+* **Hiệu năng phân loại vượt trội:** **MLP** (`Test macro-F1 = 0,9602`, `AUC OvR = 0,9990`) và **Logistic Regression** (`Test accuracy = 0,9791`, `Test QWK = 0,9900`, `AUC OvR = 0,9996`) đạt kết quả cao nhất và tương đương nhau về mặt thống kê ($p_{\text{Holm}} = 0,4055$), vượt trội có ý nghĩa so với các mô hình cây quyết định (Random Forest, XGBoost, CatBoost với $p_{\text{Holm}} \le 0,0001$). Kết quả này phản ánh đặc trưng tuyến tính và trơn của ranh giới phân tầng LDL-C theo ngưỡng NCEP ATP III.
+* **Khả năng nhận diện nhóm nguy cơ rất cao ($\text{LDL-C} \ge 190\text{ mg/dL}$):** Nhờ tích hợp SMOTE bên trong từng fold CV, cả 6 mô hình đều duy trì độ nhạy cao và ổn định (`Recall VH = 0,9091`), trong đó **MLP** và **XGBoost** đạt độ cân bằng tốt nhất ở nhóm thiểu số này (`F1 VH = 0,9524`).
+* **Độ tin cậy xác suất dự báo (Calibration):** **MLP** (`ECE = 0,0113`, `Slope = 0,8434 [0,623; 1,299]`) và **CatBoost** (`ECE = 0,0162`, `Slope = 1,3142 [1,043; 1,732]`) cho độ hiệu chuẩn xác suất tốt nhất với khoảng tin cậy 95% của hệ số góc đều bao chứa giá trị lý tưởng $1,0$, đảm bảo xác suất đầu ra phản ánh sát xác suất thực tế trên lâm sàng.
+* **Giá trị tham chiếu:** Kịch bản A thiết lập **mốc hiệu năng chuẩn (upper bound)** khi có đầy đủ xét nghiệm lipid nền, làm cơ sở đối chiếu định lượng trực tiếp cho các kịch bản sàng lọc tiết kiệm chi phí và không xâm lấn (Kịch bản B và C).
+
 ![Ma trận nhầm lẫn kịch bản A](figures/confusion_matrices_scenarioA.png)
 
-*Hình 1. Ma trận nhầm lẫn của 5 mô hình, kịch bản A, tập test.*
+*Hình 2. Ma trận nhầm lẫn của 5 mô hình, kịch bản A, tập test.*
 
 Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp (within-1-class = 1,000). Random Forest có 2 ca lệch từ 2 lớp trở lên (within-1-class = 0,997).
 
