@@ -20,18 +20,7 @@ Giả thuyết:
 * **Giả thuyết H2 (Tính tất yếu của xét nghiệm sinh hóa so với sàng lọc không xâm lấn — Kịch bản A so với C):** Các đặc trưng nhân trắc học và thông tin lâm sàng không xâm lấn đơn thuần không đủ sức phân tầng chính xác 5 mức nguy cơ LDL-C; việc bổ sung bộ ba chỉ số xét nghiệm lipid (TC, HDL, TG) tạo ra bước nhảy vọt có ý nghĩa thống kê về năng lực nhận diện đồng đều trên tất cả các nhóm nguy cơ (đặc biệt là giảm bỏ sót các nhóm nguy cơ cao và rất cao).
 ---
 
-### Thảo luận và Kết luận chính
-
-* **Lý giải hiệu năng mức trần và kiểm soát *incorporation bias* (Kịch bản A & B):**
-  Hiệu năng đạt mức gần tuyệt đối khi nhãn phân loại được suy xuất từ các thành phần sinh hóa đầu vào cũng được ghi nhận trong nghiên cứu của Ahmed et al. (2026) ($R^2 \approx 0,996\text{–}1,000$), cho thấy *incorporation bias* (thiên lệch tích hợp) là đặc tính cố hữu khi sử dụng LDL-C tính toán làm nhãn mục tiêu. Do đó, nghiên cứu này xác định **Kịch bản A** (độ chính xác **0,88–0,96**) là **ngưỡng trần tham chiếu (upper-bound benchmark)** để kiểm chứng khả năng khai thác tương tác đa biến của mô hình. Đồng thời, **Kịch bản B** (đạt độ chính xác **0,83–0,85** khi khuyết thiếu TG) chứng minh rằng các đặc trưng TC và HDL kết hợp thông tin lâm sàng đã chi phối phần lớn năng lực phân tầng nguy cơ ngay cả trong điều kiện thiếu hụt đầy đủ bộ xét nghiệm.
-
-* **Giá trị thực tiễn cốt lõi từ dữ liệu không xâm lấn (Kịch bản C):**
-  Kết luận ứng dụng trọng tâm của nghiên cứu được rút ra từ **Kịch bản C**: mặc dù *macro-F1* của các mô hình cho thấy sự tồn tại của tín hiệu phân loại từ các đặc trưng nhân trắc học và lâm sàng (ủng hộ **H1**), độ chính xác tổng thể còn hạn chế để tách biệt rạch ròi 5 phân nhóm LDL-C. Phát hiện này cung cấp bằng chứng định lượng quan trọng cho thực hành y tế dự phòng, khẳng định rằng dữ liệu không xâm lấn **chưa thể thay thế xét nghiệm sinh hóa máu** trong việc phân tầng chính xác mức độ rối loạn lipid, qua đó giúp tránh rủi ro bỏ sót bệnh nhân nguy cơ cao nếu chỉ dựa vào sàng lọc cơ bản.
-
-* **Hạn chế và Hướng phát triển tiếp theo:**
-  Nghiên cứu hiện đánh giá trên một lần phân chia dữ liệu độc lập, với cỡ mẫu ở nhóm nguy cơ rất cao (*Very high*) còn hạn chế ($n = 11$ trên tập kiểm tra) và sử dụng xấp xỉ *KernelExplainer* để giải thích các mô hình mạng nơ-ron (MLP, TabNet). Trong các nghiên cứu tiếp theo, khung thực nghiệm sẽ được mở rộng sang **dữ liệu nhãn LDL-C đo trực tiếp** (*direct assay* hoặc *$\beta$-quantification*) nhằm loại bỏ hoàn toàn *incorporation bias* và đánh giá thực chất vai trò của TG, kết hợp áp dụng **trọng số khảo sát phức hợp của NHANES** và kiểm định chéo đa chu kỳ để tăng cường khả năng suy rộng trên quy mô quần thể.
-
-Ma trận bằng chứng
+### Ma trận bằng chứng
 | # | Bài báo (tác giả, năm) | DOI / liên kết | Tập dữ liệu (n, nguồn) | Phương pháp | Kết quả chính (chỉ số, giá trị) | Kiểm định ngoài (có / không) | Hạn chế chính |
 |---|---|---|---|---|---|---|---|
 | 1 | Fazakis et al. (2021) | DOI:10.5220/0010727200003063 | ELSA (n=7,526) | 8 mô hình học máy, kiểm định chéo 10 phần, undersampling, 22 đặc trưng (Gini & Stepwise) | Độ chính xác (Accuracy): 56.0%–63.0% | Không | Quá trình undersampling và giảm đặc trưng được thực hiện trước khi kiểm định chéo (rủi ro rò rỉ dữ liệu). Khả năng dự báo thấp khi chỉ dùng các đặc trưng không xâm lấn |
