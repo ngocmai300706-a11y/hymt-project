@@ -59,12 +59,11 @@ Applicability to your team's problem: Low applicability for non-invasive risk sc
 ### B1. Current results
 | Model | Evaluation set (split method, n) | Main metric (value, 95% CI if available) | Secondary metrics | Source of numbers (file / notebook / W&B) |
 |---|---|---|---|---|
-| Baseline 1 (Logistic Regression - Scenario C) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9672 | Accuracy: 97.75%, High Recall: 1.00 | `notebooks/04_model_evaluation.ipynb` |
-| Baseline 2 (Random Forest - Scenario C) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.8756 | Accuracy: 89.73%, High Recall: 0.87 | `notebooks/04_model_evaluation.ipynb` |
-| Baseline 3 (XGBoost - Scenario C) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9362 | Accuracy: 95.02%, High Recall: 0.91 | `notebooks/04_model_evaluation.ipynb` |
-| Proposed Model 1 (LightGBM - Scenario C) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9176 | Accuracy: 92.78%, Weighted-F1: 0.9278 | `notebooks/05_proposed_models.ipynb` |
-| Proposed Model 2 (Tabular MLP - Scenario C) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9123 | Accuracy: 94.38%, Weighted-F1: 0.9440 | `notebooks/05_proposed_models.ipynb` |
-| Proposed Model 3 (TabNet - Scenario C) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9193 | Accuracy: 94.70%, Weighted-F1: 0.9467 | `notebooks/05_proposed_models.ipynb` |
+| Baseline 2 (Random Forest - Scenario A) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.8756 | Accuracy: 89.73%, High Recall: 0.87 | `notebooks/04_model_evaluation.ipynb` |
+| Baseline 3 (XGBoost - Scenario A) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9362 | Accuracy: 95.02%, High Recall: 0.91 | `notebooks/04_model_evaluation.ipynb` |
+| Proposed Model 1 (LightGBM - Scenario A) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9176 | Accuracy: 92.78%, Weighted-F1: 0.9278 | `notebooks/05_proposed_models.ipynb` |
+| Proposed Model 2 (Tabular MLP - Scenario A) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9123 | Accuracy: 94.38%, Weighted-F1: 0.9440 | `notebooks/05_proposed_models.ipynb` |
+| Proposed Model 3 (TabNet - Scenario A) | 80/20 Stratified Split (n_test = 623) | Test Macro-F1: 0.9193 | Accuracy: 94.70%, Weighted-F1: 0.9467 | `notebooks/05_proposed_models.ipynb` |
 
 ### B2. Ablation (Milestone 3)
 | Configuration (component removed / changed) | Main metric | Difference vs full model | Source |
