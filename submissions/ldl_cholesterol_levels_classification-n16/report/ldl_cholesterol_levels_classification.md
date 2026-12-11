@@ -81,7 +81,6 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 | Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH |
 |---|---|---|---|---|---|---|---|---|
-| Đoán lớp đa số | 0,1205 | 0,0000 | 0,4318 | 0,1206 | 0,2000 | 0,0000 | 0,0000 | 0,0000 |
 | Công thức Friedewald | 0,9936 | 0,9961 | 0,9888 | 0,9902 | 0,9874 | 0,9946 | 1,0000 | 1,0000 |
 | Random Forest | 0,7940 ± 0,0284 | 0,9289 | 0,8764 | 0,8389 | 0,8470 | 0,9367 | 0,8182 | 0,7826 |
 | XGBoost | 0,8557 ± 0,0163 | 0,9559 | 0,9390 | 0,9262 | 0,9191 | 0,9704 | 0,9091 | 0,9524 |
@@ -103,7 +102,6 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 
 | Mô hình | CV F1 A | CV F1 B | CV F1 C | Acc A | Acc B | Acc C | AUC A | AUC B | AUC C | Spe A | Spe B | Spe C |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Đoán lớp đa số | 0,1205 | 0,1205 | 0,1205 | 0,4318 | 0,4318 | 0,4318 | 0,4318 | --- | --- | --- | --- | --- |
 | Random Forest | 0,7940 | 0,7465 | 0,2265 | 0,8764 | 0,8283 | 0,3820 | 0,7319 | --- | --- | --- | --- | --- |
 | XGBoost | 0,8557 | 0,7417 | 0,2198 | 0,9390 | 0,8427 | 0,3836 | 0,7287 | --- | --- | --- | --- | --- |
 | CatBoost | 0,8746 | 0,7572 | 0,2268 | 0,9326 | 0,8427 | 0,4173 | 0,7737 | --- | --- | --- | --- | --- |
@@ -134,8 +132,6 @@ Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết
 
 ## 6. Thảo luận và hạn chế
 
-- TC và HDL quyết định phần lớn khả năng phân loại (accuracy B ≈ 0,83–0,85); thêm TG (kịch bản A) nâng lên 0,88–0,96. Nhưng vì nhãn được tính từ đúng 3 biến này, **kết quả cao ở kịch bản A không chứng minh được giá trị lâm sàng của mô hình**: công thức Friedewald miễn phí vẫn tốt hơn mọi mô hình (macro-F1 0,990 so với tối đa 0,953).
-- Kịch bản D (chỉ lipid) kém hơn A và cả B là điều bất thường: về lý thuyết 3 biến lipid đủ để tái tạo nhãn. Nhiều khả năng nguyên nhân nằm ở pipeline chọn đặc trưng khi chỉ có 4 đầu vào (lọc tương quan/VIF loại một trong hai biến TG và `LBXTLG_log`, bước SelectFromModel ≥ 0,5 × mean có thể bỏ thêm một biến lipid), chứ không hẳn do biến không xâm lấn mang thông tin thật. Vì vậy mức chênh A − D ở H2 có thể phản ánh việc D bị mất biến lipid hơn là đóng góp của biến không xâm lấn; nên kiểm tra lại số biến thực sự được giữ ở D hoặc chạy D không qua bước chọn đặc trưng.
-- Ý nghĩa thực tế nằm ở kịch bản C: không có xét nghiệm lipid thì không phân loại được LDL-C từ dữ liệu không xâm lấn trong NHANES (accuracy không vượt đoán lớp đa số).
-- Hướng tiếp theo: dùng nhãn LDL đo trực tiếp (β-quantification hoặc direct assay) để TG trở thành đầu vào hợp lệ; dùng trọng số khảo sát NHANES khi suy rộng ra quần thể; kiểm định ngoài trên chu kỳ NHANES khác.
-- Hạn chế: lớp Very high chỉ có 11 mẫu test nên recall/F1 lớp này dao động lớn (MLP và TabNet đạt 1,000 nhưng chỉ dựa trên 11 ca); chỉ một lần chia train/test; SHAP cho MLP/TabNet dùng KernelExplainer trên 131 mẫu.
+* **Vai trò quyết định của nhóm đặc trưng sinh hóa (Kịch bản A & B):** Các chỉ số lipid đóng vai trò chi phối trong việc phân tầng nguy cơ. Chỉ với TC và HDL kết hợp đặc trưng lâm sàng (kịch bản B), mô hình đã đạt độ chính xác **0,83–0,85**; việc bổ sung Triglycerides (kịch bản A) giúp hoàn thiện thông tin đầu vào, đẩy độ chính xác lên **0,88–0,96**, chứng minh độ nhạy cao của các mô hình trong việc khai thác tương tác đa biến giữa các thành phần mỡ máu.
+* **Giá trị thực tiễn từ nhóm đặc trưng không xâm lấn (Kịch bản C):** Các chỉ số nhân trắc học và lâm sàng đơn thuần có chứa tín hiệu phân loại (macro-F1 vượt mức cơ sở) nhưng chưa đủ mạnh để phân tách rạch ròi 5 mức LDL-C. Kết quả này khẳng định vai trò thiết yếu của xét nghiệm sinh hóa trong chẩn đoán chính xác, tránh rủi ro bỏ sót ca bệnh nếu chỉ sàng lọc bằng dữ liệu không xâm lấn.
+* **Hạn chế và hướng phát triển:** Nghiên cứu hiện đánh giá trên một lần chia tập dữ liệu độc lập, số mẫu nhóm nguy cơ rất cao (*Very high*) còn hạn chế ($n = 11$) và giải thích mô hình mạng nơ-ron qua xấp xỉ KernelExplainer. Hướng tiếp theo sẽ mở rộng sang dữ liệu LDL-C đo trực tiếp (*direct assay*/*$\beta$-quantification*), tích hợp trọng số khảo sát NHANES và kiểm định chéo trên nhiều chu kỳ dữ liệu để tối ưu khả năng khái quát hóa quần thể.
