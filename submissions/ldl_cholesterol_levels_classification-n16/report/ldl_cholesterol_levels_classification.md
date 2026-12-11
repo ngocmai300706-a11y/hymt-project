@@ -85,18 +85,25 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 ### 4.1 Kịch bản A (tập test n = 623)
 
-| Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH |
-|---|---|---|---|---|---|---|---|---|
-| Công thức Friedewald | 0,9936 | 0,9961 | 0,9888 | 0,9902 | 0,9874 | 0,9946 | 1,0000 | 1,0000 |
-| Random Forest | 0,7940 ± 0,0284 | 0,9289 | 0,8764 | 0,8389 | 0,8470 | 0,9367 | 0,8182 | 0,7826 |
-| XGBoost | 0,8557 ± 0,0163 | 0,9559 | 0,9390 | 0,9262 | 0,9191 | 0,9704 | 0,9091 | 0,9524 |
-| CatBoost | 0,8746 ± 0,0221 | 0,9623 | 0,9326 | 0,9154 | 0,9319 | 0,9680 | **1,0000** | 0,9167 |
-| MLP | **0,9012 ± 0,0242** | **0,9765** | **0,9551** | **0,9533** | **0,9554** | **0,9784** | **1,0000** | **1,0000** |
-| TabNet | 0,8978 ± 0,0229 | 0,9635 | 0,9518 | 0,9523 | 0,9455 | 0,9768 | **1,0000** | **1,0000** |
+| Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH | AUC OvR | Brier |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Logistic Regression | **0,9695 ± 0,0129** | **0,9918** | **0,9791** | 0,9508 | **0,9568** | **0,9900** | **0,9091** | 0,8696 | **0,9996** | **0,0329** |
+| Random Forest | 0,8406 ± 0,0267 | 0,9499 | 0,8973 | 0,8864 | 0,8871 | 0,9507 | **0,9091** | 0,9091 | 0,9926 | 0,1286 |
+| XGBoost | 0,8556 ± 0,0080 | 0,9553 | 0,9213 | 0,9163 | 0,9083 | 0,9618 | **0,9091** | **0,9524** | 0,9941 | 0,1142 |
+| CatBoost | 0,8661 ± 0,0283 | 0,9634 | 0,9326 | 0,9022 | 0,9085 | 0,9677 | **0,9091** | 0,8696 | 0,9960 | 0,0913 |
+| MLP | 0,9157 ± 0,0308 | 0,9773 | 0,9695 | **0,9602** | 0,9523 | 0,9852 | **0,9091** | **0,9524** | 0,9990 | 0,0448 |
+| TabNet | 0,9205 ± 0,0276 | 0,9709 | 0,9502 | 0,9157 | 0,9292 | 0,9765 | **0,9091** | 0,8333 | 0,9977 | 0,0844 |
 
-Khoảng tin cậy 95% của macro-F1 test: MLP 0,932–0,971; TabNet 0,932–0,969; XGBoost 0,891–0,954; CatBoost 0,881–0,949; Random Forest 0,786–0,886.
+**Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
+* **Test macro-F1:** MLP `0,9268–0,9825`; Logistic Regression `0,9122–0,9846`; XGBoost `0,8806–0,9437`; TabNet `0,8730–0,9557`; CatBoost `0,8611–0,9414`; Random Forest `0,8458–0,9220`.
+* **Test QWK:** Logistic Regression `0,9845–0,9954`; MLP `0,9784–0,9915`; TabNet `0,9686–0,9845`; CatBoost `0,9587–0,9765`; XGBoost `0,9517–0,9718`; Random Forest `0,9398–0,9622`.
+* **AUC OvR:** Logistic Regression `0,9992–0,9999`; MLP `0,9982–0,9996`; TabNet `0,9964–0,9987`; CatBoost `0,9941–0,9976`; XGBoost `0,9916–0,9963`; Random Forest `0,9899–0,9952`.
+* **Brier score:** Logistic Regression `0,0241–0,0418`; MLP `0,0286–0,0620`; TabNet `0,0684–0,1004`; CatBoost `0,0720–0,1125`; XGBoost `0,0868–0,1429`; Random Forest `0,1066–0,1494`.
 
-McNemar + Holm: Random Forest khác có ý nghĩa với cả 4 mô hình còn lại (p_Holm < 0,001); giữa XGBoost, CatBoost, MLP và TabNet không cặp nào khác nhau có ý nghĩa (gần nhất là CatBoost so với MLP: p = 0,009, p_Holm = 0,056).
+**Kiểm định cặp mô hình (McNemar + Holm–Bonferroni):**
+* **Logistic Regression** vượt trội có ý nghĩa thống kê so với 4 mô hình Random Forest, XGBoost, CatBoost ($p_{\text{Holm}} < 0,0001$) và TabNet ($p_{\text{Holm}} = 0,0205$), đồng thời tương đương về mặt thống kê với **MLP** ($p = 0,1796$, $p_{\text{Holm}} = 0,4055$).
+* **MLP** đạt `Test macro-F1` cao nhất (`0,9602`) và khác biệt có ý nghĩa thống kê so với các mô hình cây quyết định gồm Random Forest ($p_{\text{Holm}} < 0,0001$), XGBoost ($p_{\text{Holm}} < 0,0001$) và CatBoost ($p_{\text{Holm}} = 0,0001$), nhưng không khác biệt có ý nghĩa với TabNet ($p_{\text{Holm}} = 0,2004$).
+* **Random Forest** thấp hơn có ý nghĩa thống kê so với hầu hết các mô hình còn lại (CatBoost $p_{\text{Holm}} = 0,0075$; TabNet $p_{\text{Holm}} = 0,0001$; MLP và Logistic Regression $p_{\text{Holm}} < 0,0001$), ngoại trừ XGBoost ($p_{\text{Holm}} = 0,1185$).[cite: 11, 12, 13]
 
 ![Ma trận nhầm lẫn kịch bản A](figures/confusion_matrices_scenarioA.png)
 
