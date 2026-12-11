@@ -100,6 +100,8 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 * **AUC OvR:** Logistic Regression `0,9992–0,9999`; MLP `0,9982–0,9996`; TabNet `0,9964–0,9987`; CatBoost `0,9941–0,9976`; XGBoost `0,9916–0,9963`; Random Forest `0,9899–0,9952`.
 * **Brier score:** Logistic Regression `0,0241–0,0418`; MLP `0,0286–0,0620`; TabNet `0,0684–0,1004`; CatBoost `0,0720–0,1125`; XGBoost `0,0868–0,1429`; Random Forest `0,1066–0,1494`.
 
+![Calibration chung - Kịch bản A](reports/analysis/calib_overall_A.png)
+
 **Kiểm định cặp mô hình (McNemar + Holm–Bonferroni):**
 * **Logistic Regression** vượt trội có ý nghĩa thống kê so với 4 mô hình Random Forest, XGBoost, CatBoost ($p_{\text{Holm}} < 0,0001$) và TabNet ($p_{\text{Holm}} = 0,0205$), đồng thời tương đương về mặt thống kê với **MLP** ($p = 0,1796$, $p_{\text{Holm}} = 0,4055$).
 * **MLP** đạt `Test macro-F1` cao nhất (`0,9602`) và khác biệt có ý nghĩa thống kê so với các mô hình cây quyết định gồm Random Forest ($p_{\text{Holm}} < 0,0001$), XGBoost ($p_{\text{Holm}} < 0,0001$) và CatBoost ($p_{\text{Holm}} = 0,0001$), nhưng không khác biệt có ý nghĩa với TabNet ($p_{\text{Holm}} = 0,2004$).
