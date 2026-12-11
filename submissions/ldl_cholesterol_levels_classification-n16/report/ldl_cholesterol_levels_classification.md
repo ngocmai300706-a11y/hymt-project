@@ -177,7 +177,7 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | MLP | 0,7519 | 0,9042 | 0,8331 | 0,8093 | 0,8355 | 0,9209 | 0,8182 | 0,8571 | 0,9752 | 0,2407 |
 | TabNet | 0,7578 | 0,9021 | 0,8250 | 0,7663 | 0,7914 | 0,9163 | 0,7273 | 0,6957 | 0,9737 | 0,2410 |
 
- ![Calibration chung - Kịch bản B](figures/calib_B.png
+ ![Calibration chung - Kịch bản B](figures/calib_B.png)
 
 **Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
 * **Test macro-F1:** XGBoost `0,7668–0,8571`; MLP `0,7569–0,8546`; Logistic Regression `0,7618–0,8541`; CatBoost `0,7550–0,8476`; Random Forest `0,7354–0,8434`; TabNet `0,7062–0,8200`.
