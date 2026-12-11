@@ -1,5 +1,5 @@
 """
-data_audit.py - Sinh các bảng cho docs/02_DATA_AUDIT và docs/04 (Data Dictionary).
+data_audit.py .
 
 Chạy:  python src/data_audit.py --data-dir data/raw --out reports/audit
 """
@@ -248,13 +248,9 @@ def build_dataset(merged_full, biopro_cols, use_biopro=False):
     X = X.select_dtypes(include=[np.number])
     trace.append({'step': 'Giữ cột số', 'n_rows': X.shape[0], 'n_cols': X.shape[1]})
     if 'RIDRETH3' in X.columns:
-        X = pd.get_dummies(X, columns=['RIDRETH3'], prefix='RACE', dtype=float)
-    for c in ['DMDMARTZ', 'DMDBORN4']:    # [SỬA] biến định danh -> one-hot
-        if c in X.columns:
-            X = pd.get_dummies(X, columns=[c], prefix=c, dtype=float)
+         X = pd.get_dummies(X, columns=['RIDRETH3'], prefix='RACE', dtype=float)
     X = X.drop(columns=['RIDRETH1'], errors='ignore')
-    trace.append({'step': 'One-hot RIDRETH3, DMDMARTZ, DMDBORN4; bỏ RIDRETH1',
-                  'n_rows': X.shape[0], 'n_cols': X.shape[1]})
+    trace.append({'step': 'One-hot RIDRETH3, bỏ RIDRETH1', 'n_rows': X.shape[0], 'n_cols': X.shape[1]})
     if 'LBXTLG' in X.columns:
          X['LBXTLG_log'] = np.log1p(X['LBXTLG'])
     trace.append({'step': 'Thêm LBXTLG_log', 'n_rows': X.shape[0], 'n_cols': X.shape[1]})
@@ -357,10 +353,12 @@ def selection_stability(X, y, n_splits=5):
     return pd.Series(counts, name=f'số fold được chọn (/{n_splits})').sort_values(ascending=False)
 """
 
-if not os.path.exists('ldl_common.py'):          # chỉ dùng bản dự phòng khi mất file
+# [SỬA] Chỉ dùng bản dự phòng khi MẤT file. Trước đây dòng này luôn ghi đè ldl_common.py bằng bản rút gọn
+# (thiếu bootstrap_ci, mcnemar_exact, evaluate_model...) làm các cột CI95 / baseline bị NaN.
+if not os.path.exists('ldl_common.py'):
     with open('ldl_common.py', 'w', encoding='utf-8') as f:
         f.write(ldl_common_code)
-    print("Không tìm thấy ldl_common.py -> đã tạo từ bản dự phòng.")
+    print("Không tìm thấy ldl_common.py -> đã tạo từ bản dự phòng (rút gọn). Hãy chạy cell ldl_common trước!")
 else:
     print("Đã có ldl_common.py (bản đầy đủ) -> giữ nguyên, không ghi đè.")
 
@@ -368,7 +366,8 @@ else:
 sys.path.insert(0, os.path.abspath('.'))
 
 import matplotlib
-matplotlib.use('Agg')
+if "ipykernel" not in sys.modules:
+    matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -461,4 +460,4 @@ def main(argv=None):
     print('\nĐã lưu kết quả vào reports/audit/')
 
 if __name__ == '__main__':
-    main()
+    main([])
