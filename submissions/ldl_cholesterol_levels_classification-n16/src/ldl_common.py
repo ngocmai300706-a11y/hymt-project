@@ -1,10 +1,7 @@
+%%writefile ldl_common.py
 """
-ldl_common.py - Thành phần dùng chung cho run_analysis.py, run_ablation.py,
-leakage_checks.py, run_shap.py, data_audit.py và tests/.
-
-Giữ nguyên toàn bộ tiền xử lý / pipeline của VERSION 4:
-  missing -> scale -> impute -> var -> corr -> (vif) -> kbest -> (embedded) -> SMOTE -> model
-Phần thêm mới được đánh dấu [MỚI]; chỗ sửa so với VERSION 4 được đánh dấu [SỬA].
+ldl_common.py - Thành phần dùng chung cho toàn bộ pipeline:
+run_analysis.py, run_ablation.py, leakage_checks.py, run_shap.py, data_audit.py và tests/.
 """
 import os
 import warnings
@@ -15,37 +12,39 @@ import pandas as pd
 from imblearn.over_sampling import SMOTE
 from imblearn.pipeline import Pipeline as ImbPipeline
 from scipy.stats import beta as beta_dist
-from sklearn.base import BaseEstimator, ClassifierMixin, TransformerMixin
+from sklearn.linear_model import LogisticRegression
+from sklearn.base import BaseEstimator, ClassifierMixin, TransformerMixin, clone
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_selection import SelectFromModel, VarianceThreshold, f_classif
 from sklearn.impute import KNNImputer
-from sklearn.metrics import (accuracy_score, balanced_accuracy_score, cohen_kappa_score,
-                             f1_score, make_scorer, roc_auc_score)
+from sklearn.metrics import (accuracy_score, average_precision_score, balanced_accuracy_score,
+                             cohen_kappa_score, f1_score, make_scorer, recall_score, roc_auc_score)
 from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
+
 try:
     from catboost import CatBoostClassifier
     HAS_CATBOOST = True
 except ImportError:
     HAS_CATBOOST = False
-    print('Không có catboost -> bỏ qua CatBoost.  Cài: pip install catboost')
+    print('Không có catboost -> bỏ qua CatBoost. Cài: pip install catboost')
 
 try:
     from pytorch_tabnet.tab_model import TabNetClassifier
     HAS_TABNET = True
 except ImportError:
     HAS_TABNET = False
-    print('Không có pytorch-tabnet -> bỏ qua TabNet.  Cài: pip install pytorch-tabnet')
+    print('Không có pytorch-tabnet -> bỏ qua TabNet. Cài: pip install pytorch-tabnet')
 
 warnings.filterwarnings('ignore')
 
 # =====================================================================
-# CẤU HÌNH (giữ nguyên VERSION 4)
+# CẤU HÌNH CƠ BẢN & HẰNG SỐ CHỌN LỌC ĐẶC TRƯNG
 # =====================================================================
 DEFAULT_DATA_DIR = os.environ.get('LDL_DATA_DIR', 'data/raw')
 USE_VIF = True
@@ -57,6 +56,17 @@ VIF_THRESHOLD = 10.0
 K_BEST = 15
 EMBEDDED_THRESHOLD = '0.5*mean'
 
+STAGE_INFO = {
+    'missing': ('Missing-ratio filter', f'thiếu >= {MAX_MISSING_RATIO:.0%} trong dữ liệu huấn luyện'),
+    'var': ('VarianceThreshold', 'cột hằng số (phương sai = 0)'),
+    'corr': ('Correlation filter', f'|r| > {CORR_THRESHOLD} với một đặc trưng đứng trước'),
+    'vif': ('VIF filter', f'VIF > {VIF_THRESHOLD}'),
+    'kbest': ('SelectKBest (ANOVA F)', f'không nằm trong top {K_BEST} điểm F'),
+    'embedded': ('Embedded (RF importance)', f'độ quan trọng < {EMBEDDED_THRESHOLD}'),
+}
+SEL_KEYS = ['missing', 'var', 'corr', 'vif', 'kbest', 'embedded']
+TRANSFORM_KEYS = ['missing', 'scaler', 'imputer', 'var', 'corr', 'vif', 'kbest', 'embedded']
+
 CUT_POINTS = [100, 130, 160, 190]
 CLASS_NAMES = ['Optimal', 'Near optimal', 'Borderline high', 'High', 'Very high']
 CUT_LABELS = ['< 100 mg/dL', '100 - 129 mg/dL', '130 - 159 mg/dL', '160 - 189 mg/dL', '>= 190 mg/dL']
@@ -65,17 +75,14 @@ N_CLASSES = 5
 XPT_FILES = ['DEMO_L', 'BMX_L', 'TRIGLY_L', 'TCHOL_L', 'HDL_L',
              'SMQ_L', 'PAQ_L', 'SLQ_L', 'BPXO_L', 'BIOPRO_L']
 
-# [MỚI] Định nghĩa kịch bản. Gồm cả cột sinh hóa BIOPRO (LBXSCH = TC, LBXSTR = TG) để
-# khi bật USE_BIOPRO các cột này không làm lọt lipid vào kịch bản B/C.
 TC_PREFIX = ('LBXTC', 'LBDTC', 'LBXSCH', 'LBDSCH')
 HDL_PREFIX = ('LBDHDD', 'LBDHDI')
-TG_PREFIX = ('LBXTLG', 'LBDTLG', 'LBXSTR', 'LBDSTR')     # gồm cả LBXTLG_log
+TG_PREFIX = ('LBXTLG', 'LBDTLG', 'LBXSTR', 'LBDSTR')
+
 SCENARIOS = {
-    'A': {'desc': 'Complete (TC + HDL + TG + non-lipid)', 'drop_prefixes': ()},
-    'B': {'desc': 'Excluding TG (TC + HDL + non-lipid)', 'drop_prefixes': TG_PREFIX},
-    'C': {'desc': 'Non-invasive (no lipid profile)', 'drop_prefixes': TC_PREFIX + HDL_PREFIX + TG_PREFIX},
-    'D': {'desc': 'Lipid-only (TC + HDL + TG), dùng cho giả thuyết H2',
-          'keep_only': TC_PREFIX + HDL_PREFIX + TG_PREFIX},
+    'A': {'desc': 'Đầy đủ (Lipid + Non-invasive)', 'drop_prefixes': ()},
+    'B': {'desc': 'Non-invasive + TC/HDL (không TG)', 'drop_prefixes': TG_PREFIX},
+    'C': {'desc': 'Chỉ Non-invasive (không lipid)', 'drop_prefixes': TC_PREFIX + HDL_PREFIX + TG_PREFIX},
 }
 
 FEATURE_DESC = {
@@ -96,7 +103,7 @@ FEATURE_DESC = {
 
 
 # =====================================================================
-# CÁC THÀNH PHẦN TÙY CHỈNH CỦA PIPELINE (giữ nguyên VERSION 4)
+# CÁC THÀNH PHẦN TÙY CHỈNH CỦA PIPELINE
 # =====================================================================
 class MissingColumnFilter(BaseEstimator, TransformerMixin):
     def __init__(self, max_ratio=0.4):
@@ -216,8 +223,6 @@ class TabNetWrapper(BaseEstimator, ClassifierMixin):
 
 
 class CatBoostWrapper(BaseEstimator, ClassifierMixin):
-    """[MỚI] CatBoost đa lớp trả predict (n,1) -> ép về (n,) để mọi chỉ số khớp chiều."""
-
     def __init__(self, iterations=500, learning_rate=0.05, depth=6, random_state=42,
                  auto_class_weights=None):
         self.iterations = iterations
@@ -247,7 +252,6 @@ class CatBoostWrapper(BaseEstimator, ClassifierMixin):
 # ĐỌC DỮ LIỆU + LÀM SẠCH + NHÃN
 # =====================================================================
 def load_merged(data_dir=DEFAULT_DATA_DIR):
-    """Đọc 10 file .xpt, ghép theo SEQN. Trả (merged_full, biopro_cols, inventory)."""
     frames, inventory = {}, []
     for name in XPT_FILES:
         df = pd.read_sas(os.path.join(data_dir, name + '.xpt'))
@@ -274,12 +278,11 @@ class Dataset:
     df_clean: pd.DataFrame
     X_all: pd.DataFrame
     y: pd.Series
-    weights: pd.Series = None                     # trọng số khảo sát (WTSAF*), nếu có
-    trace: list = field(default_factory=list)     # [MỚI] truy vết số cột theo từng bước
+    weights: pd.Series = None
+    trace: list = field(default_factory=list)
 
 
 def label_from_ldl(ldl):
-    """Nhãn 5 lớp ATP III: [<100), [100,130), [130,160), [160,190), [>=190)."""
     return np.digitize(ldl, CUT_POINTS)
 
 
@@ -291,26 +294,19 @@ def build_dataset(merged_full, biopro_cols, use_biopro=False):
     trace.append({'step': 'Lọc hàng: có LDL, tuổi >= 18, BMI 10-90',
                   'n_rows': df.shape[0], 'n_cols': df.shape[1]})
 
-    for col in df.columns:                              # mã "từ chối / không biết" -> NaN
+    for col in df.columns:
         if col.startswith(('PAQ', 'SMQ', 'SLQ')):
             df[col] = df[col].replace([7, 9], np.nan)
         elif col.startswith(('PAD', 'SMD')):
             df[col] = df[col].replace([777, 999, 7777, 9999], np.nan)
 
     y = pd.Series(label_from_ldl(df['LBDLDL']), index=df.index, name='ldlc_level')
-   # [SỬA] mã từ chối/không biết của DEMO (đối chiếu lại codebook DEMO_L)
-    DEMO_CODES = {'DMDEDUC2': [7, 9], 'DMDMARTZ': [77, 99],
-                  'DMDBORN4': [77, 99], 'DMQMILIZ': [7, 9]}
-    for col, codes in DEMO_CODES.items():
-        if col in df.columns:
-            df[col] = df[col].replace(codes, np.nan)
 
     wcols = [c for c in df.columns if c.startswith('WTSAF')]
     weights = df[wcols[0]].copy() if wcols else None
 
     drop_cols = ['SEQN', 'SDDSRVYR', 'RIDSTATR', 'SDMVPSU', 'SDMVSTRA', 'RIDEXMON']
     for col in df.columns:
-        # [SỬA] VERSION 4 dùng 'LBDLDL'; trả về 'LBDLD' để chặn mọi biến LDL khác (vd. LBDLDM)
         if col.startswith('LBDLD'):
             drop_cols.append(col)
         elif col.startswith('WT'):
@@ -330,9 +326,6 @@ def build_dataset(merged_full, biopro_cols, use_biopro=False):
 
     if 'RIDRETH3' in X.columns:
         X = pd.get_dummies(X, columns=['RIDRETH3'], prefix='RACE', dtype=float)
-        for c in ['DMDMARTZ', 'DMDBORN4']:    # [SỬA] biến định danh -> one-hot
-            if c in X.columns:
-                X = pd.get_dummies(X, columns=[c], prefix=c, dtype=float)
     X = X.drop(columns=['RIDRETH1'], errors='ignore')
     trace.append({'step': 'One-hot RIDRETH3, bỏ RIDRETH1', 'n_rows': X.shape[0], 'n_cols': X.shape[1]})
     if 'LBXTLG' in X.columns:
@@ -340,22 +333,21 @@ def build_dataset(merged_full, biopro_cols, use_biopro=False):
     trace.append({'step': 'Thêm LBXTLG_log (số đặc trưng đầu vào cuối cùng)',
                   'n_rows': X.shape[0], 'n_cols': X.shape[1]})
 
-    leaked = [c for c in X.columns if c.startswith('LBDLD')]     # [MỚI] chốt chặn rò rỉ nhãn
+    leaked = [c for c in X.columns if c.startswith('LBDLD')]
     assert not leaked, f'Còn biến LDL trong đặc trưng: {leaked}'
     return Dataset(df_clean=df, X_all=X, y=y, weights=weights, trace=trace)
 
 
 def scenario_columns(columns, sc_key):
+    if sc_key not in SCENARIOS:
+        raise ValueError(f"Kịch bản không hợp lệ: {sc_key}")
     sc = SCENARIOS[sc_key]
     cols = list(columns)
-    if sc.get('keep_only'):
-        return [c for c in cols if c.startswith(sc['keep_only'])]
     pre = sc['drop_prefixes']
     return [c for c in cols if not (pre and c.startswith(pre))]
 
 
 def split_data(ds, test_size=0.2, seed=RANDOM_STATE):
-    """Chia 1 lần trên toàn bộ cột -> mọi kịch bản dùng cùng tập mẫu."""
     return train_test_split(ds.X_all, ds.y, test_size=test_size, random_state=seed, stratify=ds.y)
 
 
@@ -388,7 +380,6 @@ def selection_steps(use_vif=USE_VIF, use_embedded=USE_EMBEDDED, use_corr=True, u
 
 
 def build_pipeline(clf, k_neighbors=5, imbalance='smote', **sel_kwargs):
-    """imbalance: 'smote' (mặc định, như VERSION 4) | 'none'. class_weight đặt ở make_models."""
     steps = selection_steps(**sel_kwargs)
     if imbalance == 'smote':
         steps.append(('smote', SMOTE(random_state=RANDOM_STATE, k_neighbors=k_neighbors)))
@@ -397,9 +388,9 @@ def build_pipeline(clf, k_neighbors=5, imbalance='smote', **sel_kwargs):
 
 
 def make_models(class_weight=None, include=None, skip_tabnet=False):
-    """5 mô hình: Random Forest, XGBoost, CatBoost, MLP, TabNet. class_weight='balanced' áp dụng cho RF/CatBoost."""
     cw = class_weight
     models = {
+        'Logistic Regression': LogisticRegression(max_iter=2000, random_state=RANDOM_STATE, class_weight=cw),
         'Random Forest': RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=1, class_weight=cw),
         'XGBoost': XGBClassifier(random_state=RANDOM_STATE, eval_metric='mlogloss', n_jobs=1),
     }
@@ -416,20 +407,55 @@ def make_models(class_weight=None, include=None, skip_tabnet=False):
 
 
 # =====================================================================
-# BÁO CÁO CHỌN LỌC ĐẶC TRƯNG (giữ nguyên VERSION 4)
+# TINH CHỈNH SIÊU THAM SỐ (RandomizedSearchCV, chỉ trên tập train)
 # =====================================================================
-STAGE_INFO = {
-    'missing': ('Missing-ratio filter', f'thiếu >= {MAX_MISSING_RATIO:.0%} trong dữ liệu huấn luyện'),
-    'var': ('VarianceThreshold', 'cột hằng số (phương sai = 0)'),
-    'corr': ('Correlation filter', f'|r| > {CORR_THRESHOLD} với một đặc trưng đứng trước'),
-    'vif': ('VIF filter', f'VIF > {VIF_THRESHOLD}'),
-    'kbest': ('SelectKBest (ANOVA F)', f'không nằm trong top {K_BEST} điểm F'),
-    'embedded': ('Embedded (RF importance)', f'độ quan trọng < {EMBEDDED_THRESHOLD}'),
+from scipy.stats import loguniform, randint, uniform
+from sklearn.model_selection import RandomizedSearchCV
+
+PARAM_SPACES = {
+    'Logistic Regression': {'clf__C': loguniform(1e-3, 1e2)},
+    'Random Forest': {'clf__n_estimators': randint(100, 600),
+                      'clf__max_depth': [None, 5, 10, 20],
+                      'clf__min_samples_leaf': randint(1, 10),
+                      'clf__max_features': ['sqrt', 'log2', None]},
+    'XGBoost': {'clf__n_estimators': randint(100, 600),
+                'clf__max_depth': randint(2, 8),
+                'clf__learning_rate': loguniform(0.01, 0.3),
+                'clf__subsample': uniform(0.6, 0.4),
+                'clf__colsample_bytree': uniform(0.6, 0.4)},
+    'CatBoost': {'clf__iterations': randint(200, 800),
+                 'clf__depth': randint(3, 9),
+                 'clf__learning_rate': loguniform(0.01, 0.3)},
+    'MLP': {'clf__hidden_layer_sizes': [(32,), (64,), (64, 32), (128, 64), (128, 64, 32)],
+            'clf__alpha': loguniform(1e-5, 1e-2),
+            'clf__learning_rate_init': loguniform(1e-4, 1e-2)},
+    'TabNet': {'clf__lr': loguniform(5e-3, 5e-2),
+               'clf__batch_size': [64, 128, 256]},
 }
-SEL_KEYS = ['missing', 'var', 'corr', 'vif', 'kbest', 'embedded']
-TRANSFORM_KEYS = ['missing', 'scaler', 'imputer', 'var', 'corr', 'vif', 'kbest', 'embedded']
+N_ITER = {'TabNet': 5}          # TabNet chậm -> thử ít tổ hợp hơn
 
 
+def tune_model(name, clf, X_train, y_train, k_neighbors, n_iter=20, cv_folds=3, scoring='f1_macro'):
+    """Tìm siêu tham số tốt nhất bằng CV trên tập train (tập test KHÔNG tham gia).
+    Tìm trên TOÀN BỘ pipeline (chọn đặc trưng + SMOTE + mô hình) nên mỗi fold fit lại mọi bước.
+    Trả về mô hình (chưa fit) đã gắn siêu tham số tốt nhất."""
+    space = PARAM_SPACES.get(name)
+    if not space:
+        return clf
+    search = RandomizedSearchCV(
+        build_pipeline(clone(clf), k_neighbors=k_neighbors), space,
+        n_iter=N_ITER.get(name, n_iter), scoring=scoring,
+        cv=StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=RANDOM_STATE),
+        random_state=RANDOM_STATE, n_jobs=1, refit=False)
+    search.fit(X_train, y_train)
+    best = {k.replace('clf__', ''): v for k, v in search.best_params_.items()}
+    print(f"  [tuning {name}] CV {scoring} tốt nhất = {search.best_score_:.4f} | {best}")
+    return clone(clf).set_params(**best)
+
+
+# =====================================================================
+# BÁO CÁO CHỌN LỌC ĐẶC TRƯNG
+# =====================================================================
 def trace_selection(pipe, input_names):
     current = np.array(input_names)
     dropped, log = [], []
@@ -490,7 +516,6 @@ def selection_stability(X, y, n_splits=5):
 
 
 def transform_through_selection(pipe, X):
-    """Áp dụng tuần tự các bước tiền xử lý/chọn lọc của pipeline đã fit (không áp SMOTE)."""
     Z = np.asarray(X, dtype=float)
     for key in TRANSFORM_KEYS:
         if key in pipe.named_steps:
@@ -499,7 +524,7 @@ def transform_through_selection(pipe, X):
 
 
 # =====================================================================
-# [MỚI] CHỈ SỐ ĐÁNH GIÁ, KHOẢNG TIN CẬY, KIỂM ĐỊNH
+# CHỈ SỐ ĐÁNH GIÁ, KHOẢNG TIN CẬY, KIỂM ĐỊNH
 # =====================================================================
 def qwk(yt, yp):
     return cohen_kappa_score(yt, yp, weights='quadratic')
@@ -540,7 +565,6 @@ def per_class_recall(y_true, y_pred, n_classes=N_CLASSES, class_names=CLASS_NAME
 
 
 def stratified_bootstrap_indices(y, n_boot=2000, seed=RANDOM_STATE):
-    """Chỉ số bootstrap phân tầng theo lớp (dùng chung cho mọi mô hình -> so sánh cặp được)."""
     rng = np.random.default_rng(seed)
     y = np.asarray(y)
     groups = [np.where(y == c)[0] for c in np.unique(y)]
@@ -555,7 +579,6 @@ def bootstrap_ci(y_true, y_pred, idx, fn=macro_f1):
 
 
 def paired_bootstrap_diff(y_true, pred_a, pred_b, idx, fn=macro_f1):
-    """Chênh lệch fn(a) - fn(b) trên cùng các mẫu bootstrap. Trả (diff, lo, hi)."""
     yt, pa, pb = np.asarray(y_true), np.asarray(pred_a), np.asarray(pred_b)
     d = np.array([fn(yt[i], pa[i]) - fn(yt[i], pb[i]) for i in idx])
     return float(fn(yt, pa) - fn(yt, pb)), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))
@@ -573,9 +596,28 @@ def auc_ovr(y_true, proba, n_classes=N_CLASSES):
     except ValueError:
         return np.nan
 
+def macro_sensitivity(y_true, y_pred, n_classes=N_CLASSES):
+    """Sensitivity (recall) trung bình 5 lớp, mỗi lớp OvR."""
+    return float(recall_score(y_true, y_pred, labels=list(range(n_classes)), average='macro', zero_division=0))
+
+
+def macro_specificity(y_true, y_pred, n_classes=N_CLASSES):
+    """Specificity trung bình 5 lớp: với lớp k, TN / (TN + FP) khi coi k là dương tính."""
+    yt, yp = np.asarray(y_true), np.asarray(y_pred)
+    spec = []
+    for k in range(n_classes):
+        neg = yt != k
+        if neg.sum():
+            spec.append(float(((yp != k) & neg).sum() / neg.sum()))
+    return float(np.mean(spec))
+
+
+def pr_auc_ovr(y_true, proba, n_classes=N_CLASSES):
+    """PR-AUC (average precision) OvR, trung bình macro 5 lớp."""
+    Y = np.eye(n_classes)[np.asarray(y_true).astype(int)]
+    return float(average_precision_score(Y, np.asarray(proba), average='macro'))
 
 def mcnemar_exact(y_true, pred_a, pred_b):
-    """McNemar chính xác (nhị thức hai phía) trên độ đúng/sai theo cặp. Trả (b, c, p)."""
     from scipy.stats import binomtest
     yt = np.asarray(y_true)
     a_ok, b_ok = np.asarray(pred_a) == yt, np.asarray(pred_b) == yt
@@ -599,7 +641,6 @@ def holm_adjust(pvals):
 
 
 def corrected_resampled_ttest(diffs, n_train, n_test):
-    """Nadeau-Bengio. diffs: chênh lệch điểm giữa 2 mô hình trên từng lần lặp/fold."""
     from scipy.stats import t as t_dist
     d = np.asarray(diffs, dtype=float)
     k = len(d)
@@ -611,7 +652,6 @@ def corrected_resampled_ttest(diffs, n_train, n_test):
 
 
 def subgroup_table(y_true, y_pred, groups):
-    """Theo nhóm: n, accuracy, macro-F1, recall của High+ (dự đoán >= 3), tỉ lệ dự đoán thấp hơn thực tế."""
     yt, yp = np.asarray(y_true), np.asarray(y_pred)
     g = np.asarray(groups)
     rows = []
@@ -638,11 +678,14 @@ def metrics_from_preds(y_true, y_pred, proba=None, sample_weight=None):
     out['Test QWK'] = om['QWK']
     out['within_1_class'] = om['within_1_class']
     out['MAE_class'] = om['MAE_class']
+    out['Sensitivity (macro)'] = macro_sensitivity(y_true, y_pred)
+    out['Specificity (macro)'] = macro_specificity(y_true, y_pred)
     pc = per_class_recall(y_true, y_pred)
     out['Recall (Very High)'] = float(pc.loc[4, 'recall'])
     out['F1 (Very High)'] = float(f1_score(y_true, y_pred, labels=[4], average=None, zero_division=0)[0])
     if proba is not None:
         out['AUC OvR'] = auc_ovr(y_true, proba)
+        out['PR-AUC OvR'] = pr_auc_ovr(y_true, proba)
         out['Brier'] = brier_multiclass(y_true, proba)
     if sample_weight is not None:
         out['Weighted macro-F1 (survey)'] = f1_score(y_true, y_pred, average='macro', sample_weight=sample_weight)
@@ -651,12 +694,8 @@ def metrics_from_preds(y_true, y_pred, proba=None, sample_weight=None):
 
 
 def evaluate_model(name, clf, X_train, y_train, X_test, y_test, cv, k_neighbors,
-                   boot_idx=None, imbalance='smote', do_cv=True, sample_weight=None, verbose=True,
-                   sel_kwargs=None):
-    """CV 5-fold (macro-F1, weighted-F1, QWK) + fit toàn train + đánh giá test + CI bootstrap."""
-    from sklearn.base import clone
-    pipe = build_pipeline(clone(clf), k_neighbors=k_neighbors, imbalance=imbalance,
-         **(sel_kwargs or {}))
+                   boot_idx=None, imbalance='smote', do_cv=True, sample_weight=None, verbose=True):
+    pipe = build_pipeline(clone(clf), k_neighbors=k_neighbors, imbalance=imbalance)
     row = {'Model': name}
     if do_cv:
         cvr = cross_validate(pipe, X_train, y_train, cv=cv, n_jobs=1,
@@ -672,48 +711,95 @@ def evaluate_model(name, clf, X_train, y_train, X_test, y_test, cv, k_neighbors,
         row['macro-F1 CI95_lo'], row['macro-F1 CI95_hi'] = bootstrap_ci(y_test, y_pred, boot_idx, macro_f1)
         row['QWK CI95_lo'], row['QWK CI95_hi'] = bootstrap_ci(y_test, y_pred, boot_idx, qwk)
         row['Acc CI95_lo'], row['Acc CI95_hi'] = bootstrap_ci(y_test, y_pred, boot_idx, accuracy_score)
+        for col, fn in [('Sensitivity', macro_sensitivity), ('Specificity', macro_specificity)]:
+            row[f'{col} CI95_lo'], row[f'{col} CI95_hi'] = bootstrap_ci(y_test, y_pred, boot_idx, fn)
+        if proba is not None:
+            for col, fn in [('AUC OvR', auc_ovr), ('PR-AUC OvR', pr_auc_ovr), ('Brier', brier_multiclass)]:
+                row[f'{col} CI95_lo'], row[f'{col} CI95_hi'] = bootstrap_ci(y_test, proba, boot_idx, fn)
     if verbose:
         cvtxt = f"CV macro-F1 {row['CV macro-F1']:.4f} ± {row['CV macro-F1 SD']:.4f} | " if do_cv else ''
         print(f"  [{name}] {cvtxt}Test acc {row['Test accuracy']:.4f} | macro-F1 {row['Test macro-F1']:.4f}"
               f" | QWK {row['Test QWK']:.4f}")
     return row, y_pred, proba, pipe
 
-
-def majority_baseline(X_train, y_train, X_test, y_test, cv):
-    """[MỚI] Bộ phân loại đoán lớp đa số (accuracy kỳ vọng ~0.431)."""
-    dm = DummyClassifier(strategy='most_frequent')
-    cvr = cross_validate(dm, X_train, y_train, cv=cv, scoring={'f1_macro': 'f1_macro', 'qwk': qwk_scorer})
-    dm.fit(X_train, y_train)
-    pred = dm.predict(X_test)
-    row = {'Model': 'Majority class', 'CV macro-F1': cvr['test_f1_macro'].mean(),
-           'CV macro-F1 SD': cvr['test_f1_macro'].std(), 'CV QWK': cvr['test_qwk'].mean(),
-           **metrics_from_preds(y_test, pred)}
-    return row, pred
+def add_bootstrap_cols(row, y_true, y_pred, boot_idx):
+    """Thêm CI95 bootstrap cho macro-F1, QWK, Accuracy vào một dòng kết quả."""
+    row['macro-F1 CI95_lo'], row['macro-F1 CI95_hi'] = bootstrap_ci(y_true, y_pred, boot_idx, macro_f1)
+    row['QWK CI95_lo'], row['QWK CI95_hi'] = bootstrap_ci(y_true, y_pred, boot_idx, qwk)
+    row['Acc CI95_lo'], row['Acc CI95_hi'] = bootstrap_ci(y_true, y_pred, boot_idx, accuracy_score)
+    return row
 
 
-def friedewald_ldl(df):
-    return df['LBXTC'] - df['LBDHDD'] - df['LBXTLG'] / 5.0
+# =====================================================================
+# HIỂN THỊ TRỰC TIẾP (INLINE) - bảng, ma trận nhầm lẫn
+# =====================================================================
+def show_table(df, title=None, gradient_cols=None, na_rep='—'):
+    """Notebook: hiện bảng (NaN -> '—'); terminal: in chữ. Không ghi file."""
+    import sys
+    if title:
+        print(f"\n{title}")
+    if 'ipykernel' in sys.modules:
+        from IPython.display import display
+        try:
+            sty = df.style.format(precision=4, na_rep=na_rep).hide(axis='index')
+            if gradient_cols:
+                sty = sty.background_gradient(subset=gradient_cols, cmap='RdYlGn_r', vmin=0, vmax=1)
+            display(sty)
+        except Exception:
+            display(df.round(4))
+    else:
+        print(df.round(4).to_string(index=False))
 
 
-def friedewald_baseline(df_clean, test_index, y_test, X_train=None, y_train=None, cv=None):
-    """[MỚI] Công thức Friedewald (chỉ dùng TC, HDL, TG) làm baseline so sánh.
+def md_image(path, alt=None):
+    """In dòng ảnh Markdown (đường dẫn tương đối, dấu /) để dán thẳng vào báo cáo:
+    ![alt](figures/ten_anh.png)"""
+    import os
+    rel = os.path.relpath(path).replace(os.sep, '/')
+    alt = alt or os.path.splitext(os.path.basename(path))[0]
+    line = f"![{alt}]({rel})"
+    print(f"  {line}")
+    return line
 
-    Công thức không có tham số học nên không có "huấn luyện". Để cột CV macro-F1 / CV macro-F1 SD / CV QWK
-    không bị NaN, truyền X_train, y_train, cv: điểm CV = điểm của công thức trên từng fold validation của train
-    (cùng các fold với mô hình học máy, nên so sánh được).
-    """
-    d = df_clean.loc[test_index]
-    pred = label_from_ldl(friedewald_ldl(d))
-    row = {'Model': 'Friedewald formula'}
-    if X_train is not None and y_train is not None and cv is not None:
-        d_tr = df_clean.loc[X_train.index]
-        pred_tr = label_from_ldl(friedewald_ldl(d_tr))
-        yt = np.asarray(y_train)
-        f1s, qwks = [], []
-        for _, va in cv.split(np.zeros(len(yt)), yt):
-            f1s.append(macro_f1(yt[va], pred_tr[va]))
-            qwks.append(qwk(yt[va], pred_tr[va]))
-        row.update({'CV macro-F1': float(np.mean(f1s)), 'CV macro-F1 SD': float(np.std(f1s)),
-                    'CV QWK': float(np.mean(qwks)), 'CV QWK SD': float(np.std(qwks))})
-    row.update(metrics_from_preds(y_test, pred))
-    return row, pred
+
+def show_fig(fig=None, save_path=None, dpi=150, alt=None):
+    """Lưu hình (nếu có save_path) rồi hiện ngay trong output và đóng."""
+    import os
+    import sys
+    import matplotlib
+    import matplotlib.pyplot as plt
+    fig = fig if fig is not None else plt.gcf()
+    if save_path:
+        os.makedirs(os.path.dirname(save_path) or '.', exist_ok=True)
+        fig.savefig(save_path, dpi=dpi, bbox_inches='tight')
+        md_image(save_path, alt)
+    if 'ipykernel' in sys.modules and 'agg' in matplotlib.get_backend().lower():
+        from IPython.display import display
+        display(fig)
+    else:
+        plt.show()
+    plt.close(fig)
+
+
+def show_confusion_grid(y_true, preds, title=None, ncols=3, save_path=None):
+    """Vẽ ma trận nhầm lẫn của nhiều mô hình thành một lưới hình, hiện trực tiếp (và lưu nếu có save_path).
+    preds: dict {tên mô hình: nhãn dự đoán}."""
+    import math
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
+    names = list(preds)
+    ncols = max(1, min(ncols, len(names)))
+    nrows = math.ceil(len(names) / ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(6.2 * ncols, 5.4 * nrows), squeeze=False)
+    axes = axes.ravel()
+    for ax, name in zip(axes, names):
+        cm = confusion_matrix(y_true, preds[name], labels=list(range(N_CLASSES)))
+        ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=CLASS_NAMES).plot(
+            ax=ax, cmap='Blues', values_format='d', xticks_rotation=25, colorbar=False)
+        ax.set_title(name, fontsize=11, fontweight='bold')
+    for ax in axes[len(names):]:
+        ax.axis('off')
+    if title:
+        fig.suptitle(title, fontsize=13, fontweight='bold')
+    fig.tight_layout()
+    show_fig(fig, save_path=save_path)
