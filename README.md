@@ -93,21 +93,9 @@ Nghiên cứu này có một số hạn chế cần lưu ý khi diễn giải k�
   - Kế hoạch phân tích thống kê được viết sau khi chạy mô hình nên một phần các so sánh là hậu nghiệm.
 - **Khả năng ngoại suy quần thể:** Dữ liệu từ người dân Hoa Kỳ chưa được hiệu chỉnh hay kiểm chứng trên người Việt Nam hoặc các chu kỳ khác.
 
-## Lộ trình nộp
-
-| Mốc | Tuần | Biểu mẫu và sản phẩm của nhóm |
-|---|---|---|
-| **M1** | 4 | **Bản ý tưởng (`01`)**: Xác định bài toán phân loại 5 mức LDL-C từ biến *invasive* và *non-invasive*, câu hỏi nghiên cứu, lựa chọn nguồn dữ liệu NHANES 2021–2023. |
-| **M2** | 8 | **Hoàn thiện (`01`, `02`, `03`, `05`, kế hoạch `04`, sàng lọc đạo đức `07` phần A)**:<br>- Hoàn tất tiền xử lý, gán nhãn `ldlc_level` và ghép các bảng `.xpt` (`DEMO`, `BMX`, `TRIGLY`, `TCHOL`, `HDL`, `SMQ`, v.v.).<br>- Xây dựng đường ống cơ sở (`ImbPipeline` với Imputer, VarianceThreshold, Correlation/VIF Filter). |
-| **M3** | 12 | **Cập nhật (`04`, `05`); nháp `06`; phát hành `v0.5.0`**:<br>- Hoàn thiện quy trình huấn luyện chéo 5-fold CV, chọn đặc trưng (`SelectKBest`, `RF embedded`) và xử lý mất cân bằng dữ liệu (`SMOTE`).<br>- Chạy thực nghiệm cắt bỏ đặc trưng (ablation study) giữa các kịch bản A/B/C/D.<br>- Phát hành phiên bản mã nguồn `v0.5.0` trên GitHub. |
-| **M4** | 15 | **Hoàn tất (`06`, `07` đầy đủ, `08`, khai báo AI, sổ tuyên bố); phát hành `v1.0.0`**:<br>- Hoàn chỉnh báo cáo tổng thể, phân tích kết quả trên tập kiểm thử (`Accuracy`, `Macro-F1`, `QWK`, `Within-1`).<br>- Đóng gói mã nguồn chạy qua `python run.py`, hoàn thiện checklist nộp bài và phát hành `v1.0.0`. |
-
-
 ## Giấy phép
 
-- **Mã nguồn của mẫu và dự án:** Phát hành theo giấy phép MIT ([`LICENSE`](LICENSE)).
-- **Biểu mẫu và tài liệu báo cáo:** Phát hành theo giấy phép Creative Commons Attribution 4.0 International — CC BY 4.0 ([`LICENSE-docs`](LICENSE-docs)).
 - **Dữ liệu nghiên cứu:**
   - Bộ dữ liệu gốc NHANES 2021–2023 thuộc phạm vi công cộng do Trung tâm Thống kê Y tế Quốc gia Hoa Kỳ (NCHS/CDC) cung cấp miễn phí cho mục đích nghiên cứu khoa học, kèm điều khoản bắt buộc không được sử dụng dữ liệu để tái nhận diện danh tính người tham gia khảo sát.
   - Bộ dữ liệu tham khảo trên Kaggle (`rasikaekanayakadevlk/ldl-cholesterol-and-lifestyle-nhanesbased-dataset`): phát hành theo giấy phép [CC0 1.0 Universal (Public Domain Dedication)](https://creativecommons.org/publicdomain/zero/1.0/); dữ liệu có nguồn gốc từ NHANES.
-- Chi tiết quy định bản quyền xem tại: [LICENSE_NOTES.md](LICENSE_NOTES.md).
+
