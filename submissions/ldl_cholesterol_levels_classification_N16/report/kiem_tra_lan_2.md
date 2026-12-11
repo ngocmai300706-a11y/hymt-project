@@ -71,9 +71,9 @@ Applicability to your team's problem: Low applicability for non-invasive risk sc
 ### B2. Ablation (Milestone 3)
 | Configuration (component removed / changed) | Main metric | Difference vs full model | Source |
 |---|---|---|---|
-| Scenario A (Lipid-only) | Test Macro-F1: 0.9089 | -0.0014 (-0.2%) |`submissions/ldl_cholesterol_levels_classification_N16/src/run_ablation.py`|
-| Scenario B (Non-lipid) | Test Macro-F1: 0.2343 | -0.6760 (-74.3%) | `submissions/ldl_cholesterol_levels_classification_N16/src/run_ablation.py` |
-| Scenario C (All features) | Test Macro-F1:0.9246 | Base Reference | `submissions/ldl_cholesterol_levels_classification_N16/src/run_ablation.py` |
+| Scenario A (Non-invase and lipid features) | Test Macro-F1: 0.9089 | -0.0014 (-0.2%) |`submissions/ldl_cholesterol_levels_classification_N16/src/run_ablation.py`|
+| Scenario B (Exclusing TG) | Test Macro-F1: 0.2343 | -0.6760 (-74.3%) | `submissions/ldl_cholesterol_levels_classification_N16/src/run_ablation.py` |
+| Scenario C (non-invasive, excluding lipid profile tests) | Test Macro-F1:0.9246 | Base Reference | `submissions/ldl_cholesterol_levels_classification_N16/src/run_ablation.py` |
 
 ### B3. Comparison with the literature
 | Paper | Their setting | Their result | Our result (B1, Scenario C) | What makes the comparison unfair |
