@@ -3,9 +3,9 @@ run_analysis.py - Mô hình chính (mặc định kịch bản A, seed 42).
 
 Chạy:  python src/run_analysis.py --data-dir data/raw --scenario A --out reports/analysis
 Tuần chọn:
-  --scenario A|B|C|D     kịch bản đầu vào (xem ldl_common.SCENARIOS)
+  --scenario A|B|C       kịch bản đầu vào (xem ldl_common.SCENARIOS)
   --models "Random Forest" XGBoost ...   chỉ chạy một số mô hình
-  --skip-tabnet          bỏ TabNet cho nhanh
+  --skip-tabnet          
   --n-boot 2000          số lần bootstrap phân tầng
   --repeated-cv          thêm CV lặp 5x5 + corrected resampled t-test (Nadeau-Bengio) giữa các mô hình
 """
@@ -15,8 +15,10 @@ import os
 import sys
 import importlib
 
+import sys
 import matplotlib
-matplotlib.use("Agg")
+if "ipykernel" not in sys.modules:      # script/terminal: ghi file; notebook: hiện ảnh trực tiếp
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -31,136 +33,29 @@ from scipy.stats import beta as beta_dist
 sys.path.insert(0, os.path.abspath("."))
 import ldl_common as lc
 
-# Ép buộc tải lại module ldl_common để cập nhật thay đổi hằng số
-importlib.reload(lc)
 
 
-# Khắc phục triệt để lỗi thiếu hàm bổ trợ bằng cách định nghĩa trực tiếp vào lc namespace
-if not hasattr(lc, 'qwk_scorer'):
-    lc.qwk_scorer = make_scorer(cohen_kappa_score, weights='quadratic')
+importlib.reload(lc)   # nạp lại ldl_common.py mới nhất
 
-if not hasattr(lc, 'SEL_KEYS'):
-    lc.SEL_KEYS = ['missing', 'var', 'corr', 'vif', 'kbest', 'embedded']
+# [SỬA] Không còn "vá thầm" bằng hàm dự phòng (từng làm các cột CI95 thành NaN mà không báo lỗi).
+# Nếu ldl_common cũ/rút gọn bị nạp, báo lỗi rõ ràng để chạy lại cell ldl_common rồi Restart kernel.
+_REQUIRED = ['bootstrap_ci', 'add_bootstrap_cols', 'macro_f1', 'qwk', 'qwk_scorer',
+             'stratified_bootstrap_indices',
+             'evaluate_model', 'metrics_from_preds', 'auc_ovr', 'brier_multiclass',
+             'mcnemar_exact', 'holm_adjust', 'show_table', 'show_confusion_grid',
+             'SEL_KEYS', 'STAGE_INFO']
+_missing = [n for n in _REQUIRED if not hasattr(lc, n)]
+if _missing:
+    raise ImportError(f"ldl_common.py đang nạp thiếu: {_missing}. "
+                      "Hãy chạy lại cell ldl_common (%%writefile) rồi Restart kernel.")
 
-if not hasattr(lc, 'STAGE_INFO'):
-    lc.STAGE_INFO = {
-        'missing': ('Missing-ratio filter', 'thiếu >= 40% trong dữ liệu huấn luyện'),
-        'var': ('VarianceThreshold', 'cột hằng số (phương sai = 0)'),
-        'corr': ('Correlation filter', '|r| > 0.85 với một đặc trưng đứng trước'),
-        'vif': ('VIF filter', 'VIF > 10.0'),
-        'kbest': ('SelectKBest (ANOVA F)', 'không nằm trong top 15 điểm F'),
-        'embedded': ('Embedded (RF importance)', 'độ quan trọng < 0.5*mean'),
-    }
-
-if not hasattr(lc, 'stratified_bootstrap_indices'):
-    def stratified_bootstrap_indices(y, n_boot=2000, seed=42):
-        rng = np.random.default_rng(seed)
-        y = np.asarray(y)
-        groups = [np.where(y == c)[0] for c in np.unique(y)]
-        return np.stack([np.concatenate([rng.choice(g, size=len(g), replace=True) for g in groups])
-                         for _ in range(n_boot)])
-    lc.stratified_bootstrap_indices = stratified_bootstrap_indices
-
-if not hasattr(lc, 'qwk'):
-    def qwk(yt, yp):
-        return cohen_kappa_score(yt, yp, weights='quadratic')
-    lc.qwk = qwk
-
-if not hasattr(lc, 'ordinal_metrics'):
-    def ordinal_metrics(y_true, y_pred):
-        yt, yp = np.asarray(y_true), np.asarray(y_pred)
-        return {'within_1_class': float(np.mean(np.abs(yt - yp) <= 1)),
-                'MAE_class': float(np.mean(np.abs(yt - yp))),
-                'QWK': float(cohen_kappa_score(yt, yp, weights='quadratic'))}
-    lc.ordinal_metrics = ordinal_metrics
-
-if not hasattr(lc, 'clopper_pearson'):
-    def clopper_pearson(k, n, alpha=0.05):
-        if n == 0:
-            return np.nan, np.nan
-        lo = 0.0 if k == 0 else beta_dist.ppf(alpha / 2, k, n - k + 1)
-        hi = 1.0 if k == n else beta_dist.ppf(1 - alpha / 2, k + 1, n - k)
-        return float(lo), float(hi)
-    lc.clopper_pearson = clopper_pearson
-
-if not hasattr(lc, 'per_class_recall'):
-    def per_class_recall(y_true, y_pred, n_classes=5, class_names=None):
-        yt, yp = np.asarray(y_true), np.asarray(y_pred)
-        if class_names is None:
-            class_names = ['Optimal', 'Near optimal', 'Borderline high', 'High', 'Very high']
-        rows = []
-        for c in range(n_classes):
-            n = int((yt == c).sum())
-            k = int(((yt == c) & (yp == c)).sum())
-            lo, hi = lc.clopper_pearson(k, n)
-            rows.append({'class': c, 'name': class_names[c], 'n_true': n,
-                         'n_correct': k, 'recall': k / n if n else np.nan, 'CI95_lo': lo, 'CI95_hi': hi})
-        return pd.DataFrame(rows)
-    lc.per_class_recall = per_class_recall
-
-if not hasattr(lc, 'metrics_from_preds'):
-    def metrics_from_preds(y_true, y_pred, proba=None, sample_weight=None):
-        out = {
-            'Test accuracy': accuracy_score(y_true, y_pred),
-            'Test macro-F1': f1_score(y_true, y_pred, average='macro'),
-            'Test weighted-F1': f1_score(y_true, y_pred, average='weighted'),
-            'Test balanced-acc': balanced_accuracy_score(y_true, y_pred),
-        }
-        om = lc.ordinal_metrics(y_true, y_pred)
-        out['Test QWK'] = om['QWK']
-        out['within_1_class'] = om['within_1_class']
-        out['MAE_class'] = om['MAE_class']
-        pc = lc.per_class_recall(y_true, y_pred)
-        out['Recall (Very High)'] = float(pc.loc[4, 'recall'])
-        out['F1 (Very High)'] = float(f1_score(y_true, y_pred, labels=[4], average=None, zero_division=0)[0])
-        return out
-    lc.metrics_from_preds = metrics_from_preds
-
-if not hasattr(lc, 'majority_baseline'):
-    def majority_baseline(X_train, y_train, X_test, y_test, cv):
-        dm = DummyClassifier(strategy='most_frequent')
-        cvr = cross_validate(dm, X_train, y_train, cv=cv, scoring={'f1_macro': 'f1_macro', 'qwk': lc.qwk_scorer})
-        dm.fit(X_train, y_train)
-        pred = dm.predict(X_test)
-        row = {'Model': 'Majority class', 'CV macro-F1': cvr['test_f1_macro'].mean(),
-               'CV macro-F1 SD': cvr['test_f1_macro'].std(), 'CV QWK': cvr['test_qwk'].mean(),
-               **lc.metrics_from_preds(y_test, pred)}
-        return row, pred
-    lc.majority_baseline = majority_baseline
-
-if not hasattr(lc, 'friedewald_baseline'):
-    def friedewald_baseline(df_clean, test_index, y_test):
-        d = df_clean.loc[test_index]
-        pred = lc.label_from_ldl(d['LBXTC'] - d['LBDHDD'] - d['LBXTLG'] / 5.0)
-        return {'Model': 'Friedewald formula', **lc.metrics_from_preds(y_test, pred)}, pred
-    lc.friedewald_baseline = friedewald_baseline
-
-if not hasattr(lc, 'evaluate_model'):
-    def evaluate_model(name, clf, X_train, y_train, X_test, y_test, cv, k_neighbors,
-                       boot_idx=None, imbalance='smote', do_cv=True, sample_weight=None, verbose=True):
-        from sklearn.base import clone
-        pipe = lc.build_pipeline(clone(clf), k_neighbors=k_neighbors, imbalance=imbalance)
-        row = {'Model': name}
-        if do_cv:
-            cvr = cross_validate(pipe, X_train, y_train, cv=cv, n_jobs=1,
-                                 scoring={'f1_macro': 'f1_macro', 'f1_weighted': 'f1_weighted', 'qwk': lc.qwk_scorer})
-            row.update({'CV macro-F1': cvr['test_f1_macro'].mean(), 'CV macro-F1 SD': cvr['test_f1_macro'].std(),
-                        'CV weighted-F1': cvr['test_f1_weighted'].mean(),
-                        'CV QWK': cvr['test_qwk'].mean(), 'CV QWK SD': cvr['test_qwk'].std()})
-        pipe.fit(X_train, y_train)
-        y_pred = np.asarray(pipe.predict(X_test)).ravel()
-        proba = pipe.predict_proba(X_test) if hasattr(pipe, 'predict_proba') else None
-        row.update(lc.metrics_from_preds(y_test, y_pred, proba, sample_weight))
-        if boot_idx is not None:
-            row['macro-F1 CI95_lo'], row['macro-F1 CI95_hi'] = lc.bootstrap_ci(y_test, y_pred, boot_idx, lc.macro_f1) if hasattr(lc, 'bootstrap_ci') else (np.nan, np.nan)
-            row['QWK CI95_lo'], row['QWK CI95_hi'] = lc.bootstrap_ci(y_test, y_pred, boot_idx, lc.qwk) if hasattr(lc, 'bootstrap_ci') else (np.nan, np.nan)
-            row['Acc CI95_lo'], row['Acc CI95_hi'] = lc.bootstrap_ci(y_test, y_pred, boot_idx, accuracy_score) if hasattr(lc, 'bootstrap_ci') else (np.nan, np.nan)
-        if verbose:
-            cvtxt = f"CV macro-F1 {row['CV macro-F1']:.4f} ± {row['CV macro-F1 SD']:.4f} | " if do_cv else ''
-            print(f"  [{name}] {cvtxt}Test acc {row['Test accuracy']:.4f} | macro-F1 {row['Test macro-F1']:.4f}"
-                  f" | QWK {row['Test QWK']:.4f}")
-        return row, y_pred, proba, pipe
-    lc.evaluate_model = evaluate_model
+# Thứ tự cột của bảng tổng kết (giống output V1)
+SUMMARY_ORDER = ['Model', 'CV macro-F1', 'CV macro-F1 SD', 'CV QWK', 'Test accuracy', 'Test macro-F1',
+                 'Test weighted-F1', 'Test balanced-acc', 'Test QWK', 'within_1_class', 'MAE_class',
+                 'Recall (Very High)', 'F1 (Very High)', 'macro-F1 CI95_lo', 'macro-F1 CI95_hi',
+                 'QWK CI95_lo', 'QWK CI95_hi', 'Acc CI95_lo', 'Acc CI95_hi',
+                 'Weighted macro-F1 (survey)', 'Weighted accuracy (survey)',
+                 'CV weighted-F1', 'CV QWK SD', 'AUC OvR', 'Brier']
 
 CLEAN_NAMES = {
     "LBXTC": "Total Cholesterol", "LBDHDD": "HDL Cholesterol", "LBXTLG": "Triglycerides",
@@ -214,7 +109,9 @@ def save_confusion_matrix(y_true, y_pred, out_dir, scenario, model_name):
         index=[f"True: {l}" for l in labels],
         columns=[f"Pred: {l}" for l in labels]
     )
-    cm_df.to_csv(os.path.join(out_dir, f"cm_{scenario}_{safe_name}.csv"))
+    csv_path = os.path.join(out_dir, f"cm_{scenario}_{safe_name}.csv")
+    cm_df.to_csv(csv_path)
+    print(f"  [lưu CSV] {os.path.abspath(csv_path)}")
 
     # 2. Vẽ và lưu ảnh PNG (tương thích với matplotlib.use("Agg"))
     fig, ax = plt.subplots(figsize=(6.5, 5.5))
@@ -222,8 +119,84 @@ def save_confusion_matrix(y_true, y_pred, out_dir, scenario, model_name):
     disp.plot(ax=ax, cmap="Blues", values_format="d", xticks_rotation=25, colorbar=False)
     ax.set_title(f"Confusion Matrix - Scenario {scenario} ({model_name})", fontsize=11, fontweight="bold")
     plt.tight_layout()
-    plt.savefig(os.path.join(out_dir, f"cm_{scenario}_{safe_name}.png"), dpi=200)
+    png_path = os.path.join(out_dir, f"cm_{scenario}_{safe_name}.png")
+    plt.savefig(png_path, dpi=200)
     plt.close(fig)
+    lc.md_image(png_path, f"Confusion matrix - Kịch bản {scenario} ({model_name})")
+
+def _logistic_fit(y, x=None, offset=None, max_iter=100):
+    """Hồi quy logistic 1 biến (Newton-Raphson). x=None: chỉ intercept (dùng offset). Không hội tụ -> NaN."""
+    y = np.asarray(y, float)
+    off = np.zeros_like(y) if offset is None else np.asarray(offset, float)
+    X = np.ones((len(y), 1)) if x is None else np.column_stack([np.ones_like(y), x])
+    beta = np.zeros(X.shape[1])
+    for _ in range(max_iter):
+        with np.errstate(over="ignore"):
+            mu = 1 / (1 + np.exp(-(X @ beta + off)))
+        H = X.T @ (X * (mu * (1 - mu))[:, None])
+        try:
+            step = np.linalg.solve(H, X.T @ (y - mu))
+        except np.linalg.LinAlgError:
+            return np.full(X.shape[1], np.nan)
+        beta += step
+        if np.max(np.abs(step)) < 1e-8:
+            return beta if np.all(np.abs(beta) < 50) else np.full(X.shape[1], np.nan)
+    return np.full(X.shape[1], np.nan)
+
+
+def _calib_stats(y, P):
+    """[intercept (CITL), slope, Brier đa lớp] cho calibration chung (top-label)."""
+    conf = np.clip(P.max(axis=1), 1e-6, 1 - 1e-6)
+    correct = (P.argmax(axis=1) == y).astype(float)
+    lp = np.log(conf / (1 - conf))
+    intercept = _logistic_fit(correct, offset=lp)[0]          # slope cố định = 1
+    slope = _logistic_fit(correct, x=lp)[1]
+    brier = float(np.mean(np.sum((P - np.eye(P.shape[1])[y]) ** 2, axis=1)))
+    return [intercept, slope, brier]
+
+
+def save_overall_calibration(y_true, probas, out_dir, scenario, n_bins=10, min_count=10, n_boot=2000):
+    """Calibration CHUNG cho cả mô hình (top-label / confidence):
+    x = xác suất của lớp được dự đoán (độ tự tin), y = tỉ lệ dự đoán đúng trong bin.
+    Mỗi mô hình 1 đường; bảng ECE, calibration intercept/slope, Brier đa lớp (kèm 95% CI bootstrap)."""
+    y = np.asarray(y_true).astype(int)
+    edges = np.linspace(0, 1, n_bins + 1)
+    boot_idx = lc.stratified_bootstrap_indices(y, n_boot)
+    fig, ax = plt.subplots(figsize=(7.5, 6.5))
+    ax.plot([0, 1], [0, 1], "--", color="grey", lw=1, label="Hoàn hảo")
+    rows = []
+    for name, P in probas.items():
+        P = np.asarray(P)
+        conf = P.max(axis=1)                       # độ tự tin = xác suất lớn nhất
+        correct = (P.argmax(axis=1) == y).astype(float)
+        idx = np.clip(np.digitize(conf, edges[1:-1]), 0, n_bins - 1)
+        xs, ys, ece = [], [], 0.0
+        for b in range(n_bins):
+            m = idx == b
+            if m.any():
+                ece += m.mean() * abs(correct[m].mean() - conf[m].mean())
+            if m.sum() >= min_count:               # chỉ vẽ bin đủ mẫu
+                xs.append(conf[m].mean()); ys.append(correct[m].mean())
+        a, s, br = _calib_stats(y, P)
+        boots = np.array([_calib_stats(y[i], P[i]) for i in boot_idx])
+        lo, hi = np.nanpercentile(boots, [2.5, 97.5], axis=0)
+        ax.plot(xs, ys, "o-", ms=4, lw=1.5, label=f"{name} (slope {s:.2f}, Brier {br:.4f})")
+        rows.append({"Model": name, "ECE": ece,
+                     "Intercept": a, "Intercept CI95": f"[{lo[0]:.3f}, {hi[0]:.3f}]",
+                     "Slope": s, "Slope CI95": f"[{lo[1]:.3f}, {hi[1]:.3f}]",
+                     "Brier đa lớp": br, "Brier CI95": f"[{lo[2]:.4f}, {hi[2]:.4f}]"})
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1.02)
+    ax.set_xlabel("Độ tự tin = xác suất của lớp được dự đoán")
+    ax.set_ylabel("Tỉ lệ dự đoán đúng (accuracy)")
+    ax.set_title(f"Calibration chung (top-label) - Kịch bản {scenario}", fontweight="bold")
+    ax.legend(loc="upper left", fontsize=8.5)
+    fig.tight_layout()
+    lc.show_fig(fig, save_path=os.path.join(out_dir, f"calib_overall_{scenario}.png"),
+                alt=f"Calibration chung - Kịch bản {scenario}")
+    tbl = pd.DataFrame(rows).sort_values("Brier đa lớp")
+    lc.show_table(tbl, f"=== Calibration chung (95% CI bootstrap, B={n_boot}) ===")
+    print("Lý tưởng: intercept = 0, slope = 1 (<1: quá tự tin, >1: quá rụt rè), ECE và Brier càng nhỏ càng tốt.")
+    tbl.to_csv(os.path.join(out_dir, f"calibration_overall_{scenario}.csv"), index=False)
 
 def main():
     ap = argparse.ArgumentParser()
@@ -254,43 +227,48 @@ def main():
     boot_idx = lc.stratified_bootstrap_indices(y_te, args.n_boot)
     results = []
     preds = {}
+    cm_preds = {}
+    probas = {}
     w_te = ds.weights.loc[Xte.index].values if ds.weights is not None else None
-
-    # Baselines
-    maj_row, maj_pred = lc.majority_baseline(Xtr, y_tr, Xte, y_te, cv)
-    results.append(maj_row)
-    fw_row, fw_pred = lc.friedewald_baseline(ds.df_clean, Xte.index, y_te,
-                                             X_train=Xtr, y_train=y_tr, cv=cv)
-    results.append(fw_row)
 
     active_clfs = lc.make_models(include=args.models, skip_tabnet=args.skip_tabnet)
     for name, clf in active_clfs.items():
         print(f"\n--- Đang chạy mô hình: {name} ---")
-        row, y_pred, _, _ = lc.evaluate_model(name, clf, Xtr, y_tr, Xte, y_te, cv, k_nb,
-                                              boot_idx=boot_idx, sample_weight=w_te)
+        clf = lc.tune_model(name, clf, Xtr, y_tr, k_nb)
+        row, y_pred, proba, _ = lc.evaluate_model(name, clf, Xtr, y_tr, Xte, y_te, cv, k_nb,
+                                                  boot_idx=boot_idx, sample_weight=w_te)
         results.append(row)
+        if proba is not None:
+            probas[name] = np.asarray(proba)
         preds[name] = y_pred
-        save_confusion_matrix(y_te, y_pred, args.out, args.scenario, name)
-
+        cm_preds[name] = y_pred
+        save_confusion_matrix(y_te, y_pred, args.out, args.scenario, name)   # vẫn lưu CSV + PNG vào reports
 
     summary = pd.DataFrame(results)
+    summary = summary[[c for c in SUMMARY_ORDER if c in summary.columns] +
+                      [c for c in summary.columns if c not in SUMMARY_ORDER]]
     print("\n=============================================================")
     print("                      TỔNG KẾT HIỆU NĂNG")
     print("=============================================================")
-    print(summary.round(4).to_string(index=False))
+    lc.show_table(summary)                       # NaN còn lại (nếu có) hiển thị là '—'
     summary.to_csv(f"{args.out}/results_summary_{args.scenario}.csv", index=False)
 
-        # [MỚI] So sánh từng cặp mô hình: McNemar + hiệu chỉnh Holm
+    # Ma trận nhầm lẫn: đã lưu từng mô hình vào reports ở trên; ở đây hiện thêm 1 lưới hình ngay trong output
+    lc.show_confusion_grid(y_te, cm_preds, title=f"Ma trận nhầm lẫn - Kịch bản {args.scenario}")
+
+    if probas:
+        save_overall_calibration(y_te, probas, args.out, args.scenario)
+
+    # So sánh từng cặp mô hình: McNemar + hiệu chỉnh Holm (hiện trực tiếp, không lưu CSV)
     mc_rows = []
     for a, b in itertools.combinations(preds, 2):
         n01, n10, p = lc.mcnemar_exact(y_te, preds[a], preds[b])
         mc_rows.append({'A': a, 'B': b, 'A đúng B sai': n01, 'A sai B đúng': n10, 'p': p})
-    mc = pd.DataFrame(mc_rows)
-    mc['p_Holm'] = lc.holm_adjust(mc['p'])
-    mc['có ý nghĩa (p_Holm<0.05)?'] = mc['p_Holm'] < 0.05
-    print("\n=== McNemar + Holm ===")
-    print(mc.round(4).to_string(index=False))
-    mc.to_csv(f"{args.out}/mcnemar_holm_{args.scenario}.csv", index=False)
+    if mc_rows:
+        mc = pd.DataFrame(mc_rows)
+        mc['p_Holm'] = lc.holm_adjust(mc['p'])
+        mc['có ý nghĩa (p_Holm<0.05)?'] = mc['p_Holm'] < 0.05
+        lc.show_table(mc, "=== McNemar + Holm ===", gradient_cols=['p_Holm'])
 
 if __name__ == "__main__":
     main()
