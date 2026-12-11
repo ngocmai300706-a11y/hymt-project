@@ -1,5 +1,5 @@
 """
-leakage_checks.py - Kiểm tra rò rỉ nhãn và so với chance (Bước 5-6 của Sổ tay).
+leakage_checks.py - Kiểm tra rò rỉ nhãn .
 Đã tối ưu chạy độc lập trên Google Colab và triệt tiêu các lỗi thiếu hàm từ ldl_common.
 """
 import argparse
@@ -28,20 +28,12 @@ if not hasattr(lc, "SCENARIOS"):
         "A": {"desc": "Đầy đủ (Lipid + Non-invasive)"},
         "B": {"desc": "Non-invasive + TC/HDL (không TG)"},
         "C": {"desc": "Chỉ Non-invasive (không lipid)"},
-        "D": {"desc": "Chỉ Lipid (TC, HDL, TG)"},
     }
 
 if not hasattr(lc, "macro_f1"):
     lc.macro_f1 = lambda y_true, y_pred: float(
         f1_score(y_true, y_pred, average="macro", zero_division=0)
     )
-
-if not hasattr(lc, "friedewald_ldl"):
-    def _friedewald_ldl(df):
-        # Công thức Friedewald chuẩn (mg/dL): LDL = TC - HDL - (TG / 5)
-        tg_col = "LBXTLG" if "LBXTLG" in df.columns else "LBXTR"
-        return df["LBXTC"] - df["LBDHDD"] - (df[tg_col] / 5.0)
-    lc.friedewald_ldl = _friedewald_ldl
 
 if not hasattr(lc, "label_from_ldl"):
     def _label_from_ldl(ldl_vals):
@@ -55,7 +47,7 @@ TG_COLS = {"LBXTLG", "LBXTLG_log"}
 
 
 def get_strict_scenario_columns(all_cols, sc):
-    """Đảm bảo lọc chính xác đặc trưng theo kịch bản A/B/C/D."""
+    """Đảm bảo lọc chính xác đặc trưng theo kịch bản A/B/C."""
     all_cols = list(all_cols)
     cols = list(lc.scenario_columns(all_cols, sc))
     lipid_in_cols = set(cols) & LIPID_COLS_ALL
@@ -63,8 +55,6 @@ def get_strict_scenario_columns(all_cols, sc):
         cols = [c for c in cols if c not in TG_COLS]
     elif sc == "C" and lipid_in_cols:
         cols = [c for c in cols if c not in LIPID_COLS_ALL]
-    elif sc == "D" and len(cols) > len(LIPID_COLS_ALL):
-        cols = [c for c in all_cols if c in LIPID_COLS_ALL]
     return cols
 
 
@@ -143,34 +133,29 @@ def main(argv=None):
         print(f"[Lưu ý] Không tìm thấy '{args.model}', tự động dùng '{model_name}'.")
     clf = avail_models[model_name]
 
-    # 3. Baseline công thức Friedewald
-    print("=== Baseline công thức Friedewald ===")
-    hat = lc.friedewald_ldl(ds.df_clean)
-    diff = (ds.df_clean["LBDLDL"] - hat).abs()
-    fw = {
-        "n": len(hat),
-        "R2": r2_score(ds.df_clean["LBDLDL"], hat),
-        "median_abs_diff": float(diff.median()),
-        "p95_abs_diff": float(diff.quantile(0.95)),
-    }
-    if hasattr(lc, "friedewald_baseline"):
-        fr_row, _ = lc.friedewald_baseline(ds.df_clean, Xte.index, y_te)
-        fw.update(
-            {
-                "test_accuracy": fr_row["Test accuracy"],
-                "test_macro_F1": fr_row["Test macro-F1"],
-            }
-        )
-    else:
-        hat_te_cls = lc.label_from_ldl(hat.loc[Xte.index])
-        fw.update(
-            {
-                "test_accuracy": accuracy_score(y_te, hat_te_cls),
-                "test_macro_F1": lc.macro_f1(y_te, hat_te_cls),
-            }
-        )
-    print(pd.Series(fw).round(4).to_string())
-    pd.DataFrame([fw]).to_csv(f"{args.out}/friedewald_baseline.csv", index=False)
+    # 3. Baseline: mô hình đơn giản (Random Forest, XGBoost) - KHÔNG chọn lọc đặc trưng, KHÔNG SMOTE
+    #    (chỉ impute trung vị), để đối chiếu với pipeline đầy đủ ở phần dưới.
+    from sklearn.impute import SimpleImputer
+    print("=== Baseline mô hình đơn giản (Random Forest, XGBoost) ===")
+    base_rows = []
+    for bname in ("Random Forest", "XGBoost"):
+        if bname not in avail_models:
+            continue
+        bp = Pipeline([("imputer", SimpleImputer(strategy="median")), ("clf", clone(avail_models[bname]))])
+        bp.fit(Xtr, y_tr)
+        yb = bp.predict(Xte)
+        base_rows.append({
+            "baseline": bname,
+            "n_features": Xtr.shape[1],
+            "test_accuracy": accuracy_score(y_te, yb),
+            "test_macro_F1": lc.macro_f1(y_te, yb),
+            "test_QWK": lc.qwk(y_te, yb),
+        })
+    base_df = pd.DataFrame(base_rows)
+    print(base_df.round(4).to_string(index=False))
+    base_path = f"{args.out}/baseline_models_{args.scenario}.csv"
+    base_df.to_csv(base_path, index=False)
+    print(f"  [lưu CSV] {os.path.abspath(base_path)}")
 
     # 2. Pipeline cố ý rò rỉ
     print(f"\n=== Pipeline cố ý rò rỉ (kịch bản {args.scenario}, {model_name}) ===")
