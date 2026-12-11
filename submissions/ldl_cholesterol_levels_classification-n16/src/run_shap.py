@@ -1,5 +1,5 @@
 """
-run_shap.py - SHAP cho mô hình cây (mặc định XGBoost) trên các đặc trưng đã chọn (claim C06).
+run_shap.py - SHAP cho mô hình cây trên các đặc trưng đã chọn .
 Đã tối ưu chạy trực tiếp trên Google Colab và phòng ngừa lỗi thiếu thuộc tính từ ldl_common.py.
 """
 import argparse
@@ -8,7 +8,8 @@ import os
 import sys
 
 import matplotlib
-matplotlib.use("Agg")
+if "ipykernel" not in sys.modules:      # script/terminal: ghi file; notebook: hiện ảnh trực tiếp
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -18,6 +19,9 @@ import ldl_common as lc
 importlib.reload(lc)
 
 # --- VÁ LỖI TƯƠNG THÍCH CHO ldl_common.py ---
+if not hasattr(lc, "show_fig"):
+    raise ImportError("ldl_common.py chưa có show_fig. Chạy lại cell ldl_common rồi Restart kernel.")
+
 if not hasattr(lc, "SEL_KEYS"):
     lc.SEL_KEYS = ["var", "kbest", "emb"]
 
@@ -46,7 +50,7 @@ TG_COLS = {"LBXTLG", "LBXTLG_log"}
 
 
 def get_strict_scenario_columns(all_cols, sc):
-    """Đảm bảo lọc chính xác đặc trưng theo kịch bản A/B/C/D."""
+    """Đảm bảo lọc chính xác đặc trưng theo kịch bản A/B/C."""
     all_cols = list(all_cols)
     cols = list(lc.scenario_columns(all_cols, sc))
     lipid_in_cols = set(cols) & LIPID_COLS_ALL
@@ -54,8 +58,6 @@ def get_strict_scenario_columns(all_cols, sc):
         cols = [c for c in cols if c not in TG_COLS]
     elif sc == "C" and lipid_in_cols:
         cols = [c for c in cols if c not in LIPID_COLS_ALL]
-    elif sc == "D" and len(cols) > len(LIPID_COLS_ALL):
-        cols = [c for c in all_cols if c in LIPID_COLS_ALL]
     return cols
 
 
@@ -128,22 +130,19 @@ def main(argv=None):
         shap.summary_plot(sv, Z, feature_names=names, plot_type=kind, show=False)
         plt.title(f"SHAP - {args.model}, scenario {args.scenario}, {cls_label}")
         plt.tight_layout()
-        plt.savefig(
-            f'{args.out}/shap_{kind}_{args.scenario}_{args.model.replace(" ", "_")}_c{args.class_index}.png',
-            dpi=150,
-            bbox_inches="tight",
-        )
-        plt.close()
+        shap_png = f'{args.out}/shap_{kind}_{args.scenario}_{args.model.replace(" ", "_")}_c{args.class_index}.png'
+        plt.savefig(shap_png, dpi=150, bbox_inches="tight")
+        lc.md_image(shap_png, f"SHAP {kind} - {args.model}, kịch bản {args.scenario}, {cls_label}")
+        lc.show_fig()                       # lưu xong thì hiện luôn trong output
 
     df_imp = pd.DataFrame(
         {"feature": names, "mean_abs_shap": np.abs(sv).mean(axis=0)}
     ).sort_values("mean_abs_shap", ascending=False)
 
-    df_imp.to_csv(
-        f'{args.out}/shap_importance_{args.scenario}_{args.model.replace(" ", "_")}_c{args.class_index}.csv',
-        index=False,
-    )
-    print(f"Đã lưu SHAP vào {args.out}/")
+    shap_csv = f'{args.out}/shap_importance_{args.scenario}_{args.model.replace(" ", "_")}_c{args.class_index}.csv'
+    df_imp.to_csv(shap_csv, index=False)
+    print(f"  [lưu CSV] {os.path.abspath(shap_csv)}")
+    print(f"Đã lưu SHAP vào {os.path.abspath(args.out)}/")
     print(df_imp.head(10).to_string(index=False))
 
 
