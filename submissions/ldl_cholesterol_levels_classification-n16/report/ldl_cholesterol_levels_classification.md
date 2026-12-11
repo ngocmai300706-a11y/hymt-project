@@ -157,15 +157,15 @@ Toàn bộ các tệp dữ liệu `.xpt` được tải trực tiếp từ cổn
 
 | Tên tệp dữ liệu (`.xpt`) | Nhóm biến khảo sát | Mã băm SHA-256 |
 | :--- | :--- | :--- |
-| `BIOPRO_L.xpt` | Sinh hóa máu chuẩn | `912b345aad6b71d53a3bc299a7f3bb0d5530c9fa5b6c76d2d00103979861a476` |
+| `BIOPRO_L.xpt` | Sinh hóa máu chuẩn | `912b345aad6b71d53a3bc299a7f3bb0d5530e9fa5b6e76d2d00103979861a476` |
 | `BMX_L.xpt` | Chỉ số nhân trắc học (BMI, chiều cao, cân nặng) | `44440c416d9ad709e8b1708a5975378ab4d5b18edc39eb5015c2ae7186500170` |
-| `BPXO_L.xpt` | Huyết áp dao động ký & nhịp tim | `189aa9bed689d2c69cf8d780b01dc85073276fea5694dd52cdf696229f9054a6` |
-| `DEMO_L.xpt` | Nhân khẩu học & trọng số khảo sát (`WTSAF`) | `ca4374a158b493b8b0163c1388da21d57a18d1b97f4bca1178bc87b24fb9a7300` |
+| `BPXO_L.xpt` | Huyết áp dao động ký & nhịp tim | `189aa9bed689d2c69cf8d780b01de85073276fea5694dd52cdf696229f9054a6` |
+| `DEMO_L.xpt` | Nhân khẩu học & trọng số khảo sát (`WTSAF`) | `ca4374a158b493b8b0163e1388da21d57a18d1b9cecff2aa4e2fa2bec494fe23` |
 | `HDL_L.xpt` | Cholesterol HDL (`LBDHDD`) | `c1bb43df5ca366f470b411c043f4aee7ae6552a7f4bca1178bc87b24fb9a7300` |
 | `PAQ_L.xpt` | Hoạt động thể chất & thời gian tĩnh tại | `de34acfed4523f10f52bea06e64ed33c8db973cb38d3539eeceb2b68039248c8` |
 | `SLQ_L.xpt` | Rối loạn & thời lượng giấc ngủ | `918c3258b2f466ac1cae55ea45330c736dbdc573ee4dc72306e3d2b222764741` |
 | `SMQ_L.xpt` | Tình trạng hút thuốc lá | `abbefebfa5585b1e19c079fa14be20c113a4649318070197214b258d05b93c50` |
-| `TCHOL_L.xpt` | Cholesterol toàn phần (`LBXTC`) | `5c3312a555bb8706fd97cbd6fcbc9e78f00bda8d2d149732d9dd368169b25d3` |
+| `TCHOL_L.xpt` | Cholesterol toàn phần (`LBXTC`) | `5c3312e555bb0706fd97cbd63fcbc9e78f00bda8d2d149732d9dd368169b25d3` |
 | `TRIGLY_L.xpt` | Triglyceride & LDL-C mục tiêu (`LBDLDL`) | `77679864c33b98d9b6db528f3a0ac0a15ea34bde9731c04d23bc9801277975f4` |
 
 ---
