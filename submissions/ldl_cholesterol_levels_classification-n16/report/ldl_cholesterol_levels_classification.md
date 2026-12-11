@@ -166,21 +166,24 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 
 ### 4.2 Ablation A/B/C
 
-| Mô hình | CV F1 A | CV F1 B | CV F1 C | Acc A | Acc B | Acc C | AUC A | AUC B | AUC C | Spe A | Spe B | Spe C |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Random Forest | 0,7940 | 0,7465 | 0,2265 | 0,8764 | 0,8283 | 0,3820 | 0,7319 | --- | --- | --- | --- | --- |
-| XGBoost | 0,8557 | 0,7417 | 0,2198 | 0,9390 | 0,8427 | 0,3836 | 0,7287 | --- | --- | --- | --- | --- |
-| CatBoost | 0,8746 | 0,7572 | 0,2268 | 0,9326 | 0,8427 | 0,4173 | 0,7737 | --- | --- | --- | --- | --- |
-| MLP | 0,9012 | 0,7472 | 0,2271 | 0,9551 | 0,8491 | 0,3531 | 0,7673 | --- | --- | --- | --- | --- |
-| TabNet | 0,8978 | 0,7633 | 0,1982 | 0,9518 | 0,8395 | 0,2520 | 0,7913 | --- | --- | --- | --- | --- |
+### So sánh hiệu năng phân loại qua các kịch bản (A, B, C)
 
+| Mô hình | Macro-F1 (A) | Macro-F1 (B) | Macro-F1 (C) | QWK (A) | QWK (B) | QWK (C) | AUC (A) | AUC (B) | AUC (C) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression | 0,951 | 0,806 | 0,200 | **0,990** | 0,927 | 0,047 | **1,000** | **0,977** | 0,562 |
+| Random Forest | 0,886 | 0,790 | 0,275 | 0,951 | **0,930** | 0,196 | 0,993 | 0,975 | 0,582 |
+| XGBoost | 0,916 | **0,810** | 0,249 | 0,962 | 0,926 | 0,162 | 0,994 | **0,977** | 0,586 |
+| CatBoost | 0,902 | 0,799 | **0,282** | 0,968 | 0,928 | **0,215** | 0,996 | 0,976 | **0,609** |
+| MLP | **0,960** | 0,809 | 0,234 | 0,985 | 0,921 | 0,164 | 0,999 | 0,975 | 0,607 |
+| TabNet | 0,916 | 0,766 | 0,226 | 0,977 | 0,916 | 0,115 | 0,998 | 0,974 | 0,570 |
+| *Mức ngẫu nhiên (Chance level)* | *0,200* | *0,200* | *0,200* | *0,000* | *0,000* | *0,000* | *0,500* | *0,500* | *0,500* |
 
-- Hai chỉ số Cholesterol toàn phần (TC) và HDL-C đóng vai trò nền tảng trong việc định hình ranh giới phân tầng nguy cơ. Ngay cả khi loại bỏ hoàn toàn Triglycerides ở **Kịch bản B**, các mô hình vẫn duy trì được độ chính xác ở mức **0,83–0,85**, chứng tỏ cặp chỉ số TC–HDL kết hợp thông tin lâm sàng đã nắm giữ phần lớn thông tin phân biệt giữa các nhóm rối loạn lipid.
-- **Vai trò tinh chỉnh ranh giới của Triglycerides (Kịch bản A so với B):**
-   Việc bổ sung chỉ số Triglycerides (TG) ở **Kịch bản A** giúp hoàn thiện bức tranh chuyển hóa lipid, đẩy độ chính xác lên mức **0,88–0,96** và cải thiện có ý nghĩa thống kê chỉ số *macro-F1* trên tất cả các mô hình (ủng hộ giả thuyết **H1**). Sự cải thiện này cho thấy TG đóng vai trò quan trọng trong việc giảm nhầm lẫn giữa các phân nhóm nguy cơ kề nhau.
-- **Giới hạn của dữ liệu không xâm lấn trong sàng lọc cộng đồng (Kịch bản C):** 
-   Khi loại bỏ toàn bộ ba chỉ số xét nghiệm mỡ máu (**Kịch bản C**), hiệu năng phân tầng sụt giảm đáng kể so với kịch bản đầy đủ (ủng hộ giả thuyết **H2**). Mặc dù các đặc trưng nhân trắc học và thông tin lâm sàng cơ bản có chứa tín hiệu phân loại, mức độ thông tin này chưa đủ mạnh để phân tách rạch ròi 5 mức nguy cơ LDL-C. Kết quả này khẳng định xét nghiệm sinh hóa máu là yêu cầu bắt buộc trong chẩn đoán xác định, giúp tránh nguy cơ bỏ sót bệnh nhân thuộc nhóm nguy cơ cao nếu chỉ dựa vào sàng lọc không xâm lấn.
+**Nhận xét:**
 
+* **Vai trò nền tảng của cặp chỉ số TC và HDL-C (Kịch bản B):** Hai chỉ số Cholesterol toàn phần (`TC`) và `HDL-C` đóng vai trò cốt lõi trong việc định hình ranh giới phân tầng nguy cơ. Ngay cả khi loại bỏ hoàn toàn Triglycerides ở **Kịch bản B**, các mô hình vẫn duy trì được khả năng phân biệt rất cao với `Macro-F1` đạt **0,766–0,810**, `QWK` đạt **0,916–0,930** và `AUC` đạt **0,974–0,977**, chứng tỏ cặp chỉ số `TC–HDL` kết hợp thông tin lâm sàng đã nắm giữ phần lớn thông tin phân biệt giữa các nhóm rối loạn lipid.
+* **Vai trò tinh chỉnh ranh giới của Triglycerides (Kịch bản A so với B):** Việc bổ sung chỉ số Triglycerides (`TG`) ở **Kịch bản A** giúp hoàn thiện bức tranh chuyển hóa lipid, đẩy `Macro-F1` lên mức **0,886–0,960**, `QWK` đạt **0,951–0,990** và `AUC` tiệm cận mức tối đa **0,993–1,000** trên tất cả các mô hình (ủng hộ giả thuyết **H1**). Sự cải thiện rõ rệt này cho thấy `TG` đóng vai trò quyết định trong việc giảm nhầm lẫn giữa các phân nhóm nguy cơ kề nhau.
+* **Giới hạn của dữ liệu không xâm lấn trong sàng lọc cộng đồng (Kịch bản C):** Khi loại bỏ toàn bộ ba chỉ số xét nghiệm mỡ máu (**Kịch bản C**), hiệu năng phân tầng sụt giảm mạnh về sát ngưỡng ngẫu nhiên (`Macro-F1` đạt **0,200–0,282**, `QWK` đạt **0,047–0,215**, `AUC` đạt **0,562–0,609**) so với kịch bản đầy đủ (ủng hộ giả thuyết **H2**). Mặc dù các đặc trưng nhân trắc học và thông tin lâm sàng cơ bản có chứa tín hiệu phân loại, mức độ thông tin này chưa đủ mạnh để phân tách rạch ròi 5 mức nguy cơ LDL-C. Kết quả này khẳng định xét nghiệm sinh hóa máu là yêu cầu bắt buộc trong chẩn đoán xác định, giúp tránh nguy cơ bỏ sót bệnh nhân thuộc nhóm nguy cơ cao nếu chỉ dựa vào sàng lọc không xâm lấn.
+  
 ### 4.3 SHAP (lớp Very high, kịch bản A)
 
 Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết áp tâm trương 6,0 · chiều cao 6,0 · thu nhập 6,0 · cánh tay 6,2 · mạch 6,6 · tuổi 7,8. TC đứng đầu ở cả 5 mô hình; 3 biến lipid chiếm 3 hạng đầu ở cả 5 mô hình.
