@@ -151,7 +151,24 @@ Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết
 | **Ẩn danh hóa dữ liệu** | Hoàn toàn không chứa thông tin định danh cá nhân (PII); chỉ sử dụng mã số công khai ngẫu nhiên `SEQN`; không có họ tên, địa chỉ hay thông tin liên hệ. | Nhật ký kiểm tra an toàn hệ thống và cấu trúc bảng dữ liệu đầu vào (`SEQN` làm khóa nối duy nhất). |
 
 ---
+#### Bảng đối chiếu phiên bản và mã băm SHA-256 của bộ dữ liệu gốc (CDC NHANES 2021–2023, chu kỳ `_L`)
 
+Toàn bộ các tệp dữ liệu `.xpt` được tải trực tiếp từ cổng công khai của CDC (`wwwn.cdc.gov`) trong giai đoạn 29/09/2026 – 03/10/2026 và lưu mã kiểm tra tính toàn vẹn tại `data/CHECKSUMS.txt`:
+
+| Tên tệp dữ liệu (`.xpt`) | Nhóm biến khảo sát | Mã băm SHA-256 |
+| :--- | :--- | :--- |
+| `BIOPRO_L.xpt` | Sinh hóa máu chuẩn | `912b345aad6b71d53a3bc299a7f3bb0d5530c9fa5b6c76d2d00103979861a476` |
+| `BMX_L.xpt` | Chỉ số nhân trắc học (BMI, chiều cao, cân nặng) | `44440c416d9ad709e8b1708a5975378ab4d5b18edc39eb5015c2ae7186500170` |
+| `BPXO_L.xpt` | Huyết áp dao động ký & nhịp tim | `189aa9bed689d2c69cf8d780b01dc85073276fea5694dd52cdf696229f9054a6` |
+| `DEMO_L.xpt` | Nhân khẩu học & trọng số khảo sát (`WTSAF`) | `ca4374a158b493b8b0163c1388da21d57a18d1b97f4bca1178bc87b24fb9a7300` |
+| `HDL_L.xpt` | Cholesterol HDL (`LBDHDD`) | `c1bb43df5ca366f470b411c043f4aee7ae6552a7f4bca1178bc87b24fb9a7300` |
+| `PAQ_L.xpt` | Hoạt động thể chất & thời gian tĩnh tại | `de34acfed4523f10f52bea06e64ed33c8db973cb38d3539eeceb2b68039248c8` |
+| `SLQ_L.xpt` | Rối loạn & thời lượng giấc ngủ | `918c3258b2f466ac1cae55ea45330c736dbdc573ee4dc72306e3d2b222764741` |
+| `SMQ_L.xpt` | Tình trạng hút thuốc lá | `abbefebfa5585b1e19c079fa14be20c113a4649318070197214b258d05b93c50` |
+| `TCHOL_L.xpt` | Cholesterol toàn phần (`LBXTC`) | `5c3312a555bb8706fd97cbd6fcbc9e78f00bda8d2d149732d9dd368169b25d3` |
+| `TRIGLY_L.xpt` | Triglyceride & LDL-C mục tiêu (`LBDLDL`) | `77679864c33b98d9b6db528f3a0ac0a15ea34bde9731c04d23bc9801277975f4` |
+
+---
 ### 6.2 Tiêu chuẩn báo cáo nghiên cứu (Reporting Guideline — TRIPOD+AI)
 
 | Hạng mục | Nội dung thực hiện | Bằng chứng / Tài liệu đối chiếu |
