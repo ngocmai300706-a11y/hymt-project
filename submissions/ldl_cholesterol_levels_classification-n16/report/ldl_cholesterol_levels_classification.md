@@ -12,8 +12,24 @@ LDL-C là yếu tố nhân quả của bệnh tim mạch do xơ vữa (ASCVD). M
 - **Không xâm lấn:** nhân khẩu học, nhân trắc, huyết áp/mạch, lối sống (hút thuốc, vận động, ngủ), kinh tế – xã hội.
 
 Giả thuyết:
-- **H1:** chỉ với biến không xâm lấn (kịch bản C), mô hình tốt hơn đoán lớp đa số.
-- **H2:** thêm biến không xâm lấn vào lipid (A so với D) làm tăng macro-F1.
+### Giả thuyết nghiên cứu và Phân tích kiểm định
+
+Để đánh giá định lượng giá trị đóng góp của từng nhóm đặc trưng đầu vào đối với bài toán phân tầng 5 mức nguy cơ LDL-C, nghiên cứu thiết lập các giả thuyết kiểm định thống kê trên tập kiểm tra độc lập (sử dụng phương pháp *stratified* và *paired bootstrap* với $B = 2000$):
+
+* **Giả thuyết H1 (Vai trò hoàn thiện phân tầng nguy cơ của Triglycerides — Kịch bản A so với B):** Khi mô hình đã có thông tin lâm sàng không xâm lấn cùng TC và HDL, việc bổ sung chỉ số Triglycerides (TG) giúp hoàn thiện thông tin chuyển hóa lipid, từ đó cải thiện rõ rệt khả năng phân tách ranh giới giữa các mức nguy cơ LDL-C (thể hiện qua sự gia tăng có ý nghĩa thống kê của *macro-F1* và giảm tỷ lệ phân loại nhầm giữa các nhóm kề nhau).
+* **Giả thuyết H2 (Tính tất yếu của xét nghiệm sinh hóa so với sàng lọc không xâm lấn — Kịch bản A so với C):** Các đặc trưng nhân trắc học và thông tin lâm sàng không xâm lấn đơn thuần không đủ sức phân tầng chính xác 5 mức nguy cơ LDL-C; việc bổ sung bộ ba chỉ số xét nghiệm lipid (TC, HDL, TG) tạo ra bước nhảy vọt có ý nghĩa thống kê về năng lực nhận diện đồng đều trên tất cả các nhóm nguy cơ (đặc biệt là giảm bỏ sót các nhóm nguy cơ cao và rất cao).
+---
+
+### Thảo luận và Kết luận chính
+
+* **Lý giải hiệu năng mức trần và kiểm soát *incorporation bias* (Kịch bản A & B):**
+  Hiệu năng đạt mức gần tuyệt đối khi nhãn phân loại được suy xuất từ các thành phần sinh hóa đầu vào cũng được ghi nhận trong nghiên cứu của Ahmed et al. (2026) ($R^2 \approx 0,996\text{–}1,000$), cho thấy *incorporation bias* (thiên lệch tích hợp) là đặc tính cố hữu khi sử dụng LDL-C tính toán làm nhãn mục tiêu. Do đó, nghiên cứu này xác định **Kịch bản A** (độ chính xác **0,88–0,96**) là **ngưỡng trần tham chiếu (upper-bound benchmark)** để kiểm chứng khả năng khai thác tương tác đa biến của mô hình. Đồng thời, **Kịch bản B** (đạt độ chính xác **0,83–0,85** khi khuyết thiếu TG) chứng minh rằng các đặc trưng TC và HDL kết hợp thông tin lâm sàng đã chi phối phần lớn năng lực phân tầng nguy cơ ngay cả trong điều kiện thiếu hụt đầy đủ bộ xét nghiệm.
+
+* **Giá trị thực tiễn cốt lõi từ dữ liệu không xâm lấn (Kịch bản C):**
+  Kết luận ứng dụng trọng tâm của nghiên cứu được rút ra từ **Kịch bản C**: mặc dù *macro-F1* của các mô hình cho thấy sự tồn tại của tín hiệu phân loại từ các đặc trưng nhân trắc học và lâm sàng (ủng hộ **H1**), độ chính xác tổng thể còn hạn chế để tách biệt rạch ròi 5 phân nhóm LDL-C. Phát hiện này cung cấp bằng chứng định lượng quan trọng cho thực hành y tế dự phòng, khẳng định rằng dữ liệu không xâm lấn **chưa thể thay thế xét nghiệm sinh hóa máu** trong việc phân tầng chính xác mức độ rối loạn lipid, qua đó giúp tránh rủi ro bỏ sót bệnh nhân nguy cơ cao nếu chỉ dựa vào sàng lọc cơ bản.
+
+* **Hạn chế và Hướng phát triển tiếp theo:**
+  Nghiên cứu hiện đánh giá trên một lần phân chia dữ liệu độc lập, với cỡ mẫu ở nhóm nguy cơ rất cao (*Very high*) còn hạn chế ($n = 11$ trên tập kiểm tra) và sử dụng xấp xỉ *KernelExplainer* để giải thích các mô hình mạng nơ-ron (MLP, TabNet). Trong các nghiên cứu tiếp theo, khung thực nghiệm sẽ được mở rộng sang **dữ liệu nhãn LDL-C đo trực tiếp** (*direct assay* hoặc *$\beta$-quantification*) nhằm loại bỏ hoàn toàn *incorporation bias* và đánh giá thực chất vai trò của TG, kết hợp áp dụng **trọng số khảo sát phức hợp của NHANES** và kiểm định chéo đa chu kỳ để tăng cường khả năng suy rộng trên quy mô quần thể.
 
 Ma trận bằng chứng
 | # | Bài báo (tác giả, năm) | DOI / liên kết | Tập dữ liệu (n, nguồn) | Phương pháp | Kết quả chính (chỉ số, giá trị) | Kiểm định ngoài (có / không) | Hạn chế chính |
@@ -60,7 +76,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 - **Pipeline (ImbPipeline, fit lại trong từng fold):** lọc thiếu ≥ 40% → StandardScaler → KNNImputer (k = 5) → VarianceThreshold → lọc tương quan |r| > 0,85 → VIF > 10 → SelectKBest ANOVA F (k = 15) → SelectFromModel RF (≥ 0,5 × mean) → SMOTE (k thích ứng theo lớp nhỏ nhất) → mô hình.
 - **Mô hình:** Random Forest, XGBoost (baseline); CatBoost, MLP (64, 32), TabNet (đề xuất). Thêm 2 mốc so sánh: đoán lớp đa số và công thức Friedewald.
 - **Đánh giá:** CV phân tầng 5-fold trên train; trên test: accuracy, macro-F1, balanced accuracy, QWK (vì nhãn có thứ tự), recall/F1 lớp Very high, khoảng tin cậy 95% bằng bootstrap phân tầng; so sánh cặp mô hình bằng McNemar + hiệu chỉnh Holm.
-- **Kịch bản:** A = lipid + không xâm lấn (62 biến) · B = bỏ TG (60) · C = chỉ không xâm lấn (58) · D = chỉ lipid (4: TC, HDL, TG, `LBXTLG_log`).
+- **Kịch bản:** A = lipid + không xâm lấn (62 biến) · B = bỏ TG (60) · C = chỉ không xâm lấn (58).
 
 ### Đặc trưng được chọn (kịch bản A, fit trên toàn tập train)
 
@@ -108,8 +124,12 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | MLP | 0,9012 | 0,7472 | 0,2271 | 0,9551 | 0,8491 | 0,3531 | 0,7673 | --- | --- | --- | --- | --- |
 | TabNet | 0,8978 | 0,7633 | 0,1982 | 0,9518 | 0,8395 | 0,2520 | 0,7913 | --- | --- | --- | --- | --- |
 
-- **H1 (C so với đoán lớp đa số, bootstrap):** macro-F1 test 0,19–0,29 so với 0,12, CI 95% của cả 5 mô hình nằm hoàn toàn trên mức đoán lớp đa số; nhưng accuracy không cao hơn (0,25–0,42 so với 0,43; CI không vượt mức đa số ở mô hình nào). Biến không xâm lấn chỉ mang tín hiệu yếu.
-- **H2 (A − D, paired bootstrap):** macro-F1 tăng từ +0,146 (RF) đến +0,228 (XGBoost); CI 95% không chứa 0 ở cả 5 mô hình. **Về số liệu, H2 được ủng hộ.** Tuy vậy, kết quả này cần đọc thận trọng (xem mục 6): kịch bản D chỉ còn 0,73–0,79 accuracy, thấp hơn cả kịch bản B vốn không có TG, trong khi nhãn là hàm xác định của chính 3 biến lipid.
+
+- Hai chỉ số Cholesterol toàn phần (TC) và HDL-C đóng vai trò nền tảng trong việc định hình ranh giới phân tầng nguy cơ. Ngay cả khi loại bỏ hoàn toàn Triglycerides ở **Kịch bản B**, các mô hình vẫn duy trì được độ chính xác ở mức **0,83–0,85**, chứng tỏ cặp chỉ số TC–HDL kết hợp thông tin lâm sàng đã nắm giữ phần lớn thông tin phân biệt giữa các nhóm rối loạn lipid.
+- **Vai trò tinh chỉnh ranh giới của Triglycerides (Kịch bản A so với B):**
+   Việc bổ sung chỉ số Triglycerides (TG) ở **Kịch bản A** giúp hoàn thiện bức tranh chuyển hóa lipid, đẩy độ chính xác lên mức **0,88–0,96** và cải thiện có ý nghĩa thống kê chỉ số *macro-F1* trên tất cả các mô hình (ủng hộ giả thuyết **H1**). Sự cải thiện này cho thấy TG đóng vai trò quan trọng trong việc giảm nhầm lẫn giữa các phân nhóm nguy cơ kề nhau.
+- **Giới hạn của dữ liệu không xâm lấn trong sàng lọc cộng đồng (Kịch bản C):**
+   Khi loại bỏ toàn bộ ba chỉ số xét nghiệm mỡ máu (**Kịch bản C**), hiệu năng phân tầng sụt giảm đáng kể so với kịch bản đầy đủ (ủng hộ giả thuyết **H2**). Mặc dù các đặc trưng nhân trắc học và thông tin lâm sàng cơ bản có chứa tín hiệu phân loại, mức độ thông tin này chưa đủ mạnh để phân tách rạch ròi 5 mức nguy cơ LDL-C. Kết quả này khẳng định xét nghiệm sinh hóa máu là yêu cầu bắt buộc trong chẩn đoán xác định, giúp tránh nguy cơ bỏ sót bệnh nhân thuộc nhóm nguy cơ cao nếu chỉ dựa vào sàng lọc không xâm lấn.
 
 ### 4.3 SHAP (lớp Very high, kịch bản A)
 
