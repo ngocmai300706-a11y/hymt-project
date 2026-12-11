@@ -102,6 +102,17 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 ![Calibration chung - Kịch bản A](reports/analysis/calib_overall_A.png)
 
+### Kết quả đánh giá hiệu chuẩn (Calibration) tổng quát (95% CI bootstrap, $B = 2,000$)
+
+| Mô hình | ECE | Intercept | Intercept 95% CI | Slope | Slope 95% CI | Brier đa lớp | Brier 95% CI |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression | 0,0226 | 0,9673 | [0,485, 1,688] | 3,7392 | [2,329, 8,379] | **0,0329** | [0,0241, 0,0418] |
+| MLP | **0,0113** | -0,2763 | [-0,845, 0,406] | **0,8434** | [0,623, 1,299] | 0,0448 | [0,0286, 0,0620] |
+| TabNet | 0,0441 | 0,8248 | [0,495, 1,267] | 1,7115 | [1,287, 2,444] | 0,0844 | [0,0684, 0,1004] |
+| CatBoost | 0,0162 | **0,0829** | [-0,223, 0,447] | 1,3142 | [1,043, 1,732] | 0,0913 | [0,0720, 0,1125] |
+| XGBoost | 0,0348 | -0,8577 | [-1,248, -0,423] | 0,7390 | [0,605, 0,922] | 0,1142 | [0,0868, 0,1429] |
+| Random Forest | 0,0432 | 0,1769 | [-0,062, 0,467] | 1,8504 | [1,412, 2,555] | 0,1286 | [0,1066, 0,1494] |
+
 **Kiểm định cặp mô hình (McNemar + Holm–Bonferroni):**
 * **Logistic Regression** vượt trội có ý nghĩa thống kê so với 4 mô hình Random Forest, XGBoost, CatBoost ($p_{\text{Holm}} < 0,0001$) và TabNet ($p_{\text{Holm}} = 0,0205$), đồng thời tương đương về mặt thống kê với **MLP** ($p = 0,1796$, $p_{\text{Holm}} = 0,4055$).
 * **MLP** đạt `Test macro-F1` cao nhất (`0,9602`) và khác biệt có ý nghĩa thống kê so với các mô hình cây quyết định gồm Random Forest ($p_{\text{Holm}} < 0,0001$), XGBoost ($p_{\text{Holm}} < 0,0001$) và CatBoost ($p_{\text{Holm}} = 0,0001$), nhưng không khác biệt có ý nghĩa với TabNet ($p_{\text{Holm}} = 0,2004$).
