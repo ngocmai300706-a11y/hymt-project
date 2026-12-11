@@ -1,7 +1,5 @@
 # LDL-C Level Classification from Invasive and Non-Invasive Determinants
 
-Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSDS)**.
-
 ## 1. Mục tiêu dự án
 - **Bài toán y sinh:** Phân loại 5 mức nồng độ LDL-C theo phân tầng NCEP ATP III (`Optimal` < 100; `Near optimal` 100–129; `Borderline high` 130–159; `High` 160–189; `Very high` ≥ 190 mg/dL) dựa trên nhóm biến xét nghiệm lipid máu (*invasive*) và nhóm biến không xâm lấn (*non-invasive*: nhân khẩu học, nhân trắc, huyết áp/mạch, lối sống, kinh tế xã hội).
 - **Câu hỏi nghiên cứu chính:** Có thể phân loại chính xác 5 mức LDL-C từ biến *invasive* và *non-invasive* hay không, và nhóm biến *non-invasive* đóng góp thêm giá trị dự báo bao nhiêu khi đã có chỉ số xét nghiệm lipid?
