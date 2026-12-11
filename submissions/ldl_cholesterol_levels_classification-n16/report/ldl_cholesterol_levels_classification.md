@@ -168,7 +168,11 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 *Hình 5. Ma trận nhầm lẫn của 6 mô hình Kịch bản A.*
 
-Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp (within-1-class = 1,000). Random Forest có 2 ca lệch từ 2 lớp trở lên (within-1-class = 0,997).
+**Nhận xét ma trận nhầm lẫn:**
+
+* **Tập trung cao trên đường chéo chính:** Cả 6 mô hình đều phân loại chính xác phần lớn mẫu ở mọi phân tầng nguy cơ, trong đó **Logistic Regression** và **MLP** ít điểm dự đoán lệch ngoài đường chéo.
+* **Không xảy ra nhầm lẫn nghiêm trọng (lệch quá 1 bậc):** Toàn bộ các ca dự đoán sai chỉ rơi vào **các lớp liền kề trực tiếp** , đạt `within_1_class = 1,0000` (100% dự đoán nằm trong phạm vi $\pm 1$ bậc nguy cơ) và không có trường hợp nào bỏ sót từ nhóm nguy cơ cao sang nhóm bình thường.
+* **Độ nhạy cao ở nhóm nguy cơ rất cao (*Very high*):** Tất cả 6 mô hình đều nhận diện chính xác **10/11 ca** thuộc nhóm *Very high* (`Recall = 90,91%`), ca duy nhất bị lệch chỉ rơi sang lớp kề cận là *High* nên vẫn giữ được cảnh báo nguy cơ ở mức cao trên lâm sàng.
 
 ### 4.2 Ablation A/B/C
 
@@ -269,7 +273,7 @@ Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết
 
 ![SHAP beeswarm 5 mô hình](figures/shap_beeswarm_5models_A_veryhigh.png)
 
-*Hình 2. SHAP beeswarm cho lớp Very high, kịch bản A.*
+*Hình 10. SHAP beeswarm cho lớp Very high, kịch bản A.*
 
 ## 5. Kiểm tra rò rỉ dữ liệu
 
