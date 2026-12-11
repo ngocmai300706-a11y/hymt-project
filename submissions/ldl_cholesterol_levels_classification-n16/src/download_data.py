@@ -1,6 +1,6 @@
 """
 download_data.py - Tải các file NHANES 2021-2023 (.xpt, hậu tố _L) vào data/raw/ và ghi ngày tải.
-Chạy: python src/download_data.py [--out data/raw]
+Chạy: python scripts/download_data.py [--out data/raw]
 LƯU Ý: URL theo mẫu của CDC; hãy kiểm tra lại trên trang NHANES 2021-2023 nếu CDC đổi đường dẫn.
 """
 import argparse
