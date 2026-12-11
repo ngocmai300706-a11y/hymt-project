@@ -1,19 +1,25 @@
-# ===== SHAP CHO CẢ 5 MÔ HÌNH, LỚP VERY HIGH (4) =====
+# ===== SHAP CHO CẢ 5 MÔ HÌNH, LỚP VERY HIGH (4) - lưu vào reports/shap VÀ hiện trực tiếp trong output =====
 import os
 import numpy as np
 import pandas as pd
+import sys
 import matplotlib
-matplotlib.use("Agg")
+if "ipykernel" not in sys.modules:
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import shap
-import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import shap
+except ImportError:
+    import subprocess
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "shap"])
+    import shap
 import ldl_common as lc
 
 SC = "A"            # kịch bản: "A" hoặc "C"
 CLS = 4             # 4 = Very high
 OUT = "reports/shap"
 os.makedirs(OUT, exist_ok=True)
+print(f"Thư mục lưu SHAP: {os.path.abspath(OUT)}")
 
 # --- Dữ liệu (cùng cách chia với mọi cell khác) ---
 merged, bio, _ = lc.load_merged(lc.DEFAULT_DATA_DIR)
@@ -53,10 +59,12 @@ def save_summary(sv, Z, names, model_name):
         plt.title(f"SHAP summary - {model_name}, kịch bản {SC}, lớp {label}")
         plt.tight_layout()
         plt.savefig(f"{OUT}/shap_{kind}_{tag}.png", dpi=150, bbox_inches="tight")
-        plt.close()
+        lc.md_image(f"{OUT}/shap_{kind}_{tag}.png", f"SHAP {kind} - {model_name}, kịch bản {SC}, lớp {label}")
+        lc.show_fig()
     imp = pd.DataFrame({"feature": names, "mean_abs_shap": np.abs(sv).mean(axis=0)})
     imp = imp.sort_values("mean_abs_shap", ascending=False)
     imp.to_csv(f"{OUT}/shap_importance_{tag}.csv", index=False)
+    print(f"  [lưu CSV] {os.path.abspath(OUT)}/shap_importance_{tag}.csv")
     return imp
 
 
@@ -84,7 +92,8 @@ for name in ["Random Forest", "XGBoost", "CatBoost"]:
         plt.title(f"SHAP - XGBoost, kịch bản {SC}, tất cả các lớp")
         plt.tight_layout()
         plt.savefig(f"{OUT}/shap_bar_allclasses_{SC}_XGBoost.png", dpi=150, bbox_inches="tight")
-        plt.close()
+        lc.md_image(f"{OUT}/shap_bar_allclasses_{SC}_XGBoost.png", f"SHAP bar - XGBoost, kịch bản {SC}, tất cả các lớp")
+        lc.show_fig()
 
 # --- 2) Mạng nơ-ron (MLP, TabNet): KernelExplainer (xấp xỉ, chậm hơn) ---
 rng = np.random.default_rng(lc.RANDOM_STATE)
@@ -112,3 +121,30 @@ rank_table = rank_table.sort_values("Thứ hạng TB")
 print(f"\n=== Thứ hạng SHAP theo mô hình - kịch bản {SC}, lớp {lc.CLASS_NAMES[CLS]} ===")
 print(rank_table.round(1).to_string())
 rank_table.to_csv(f"{OUT}/shap_rank_compare_{SC}_c{CLS}.csv")
+print(f"  [lưu CSV] {os.path.abspath(OUT)}/shap_rank_compare_{SC}_c{CLS}.csv")
+
+
+# --- 4) Hình ghép BEESWARM của các mô hình (hiện trong output + lưu vào figures/) ---
+import math
+import matplotlib.image as mpimg
+
+FIG_DIR = "figures"
+os.makedirs(FIG_DIR, exist_ok=True)
+label_slug = lc.CLASS_NAMES[CLS].lower().replace(" ", "")          # "Very high" -> "veryhigh"
+bees = [(m, f"{OUT}/shap_dot_{SC}_{m.replace(' ', '_')}_c{CLS}.png") for m in ranking]
+bees = [(m, f) for m, f in bees if os.path.exists(f)]
+if bees:
+    ncol = 3
+    nrow = math.ceil(len(bees) / ncol)
+    fig, axes = plt.subplots(nrow, ncol, figsize=(7 * ncol, 5.5 * nrow), squeeze=False)
+    axes = axes.ravel()
+    for ax, (m, f) in zip(axes, bees):
+        ax.imshow(mpimg.imread(f))
+        ax.set_title(m, fontsize=16, fontweight="bold")
+        ax.axis("off")
+    for ax in axes[len(bees):]:
+        ax.axis("off")
+    fig.suptitle(f"SHAP beeswarm - kịch bản {SC}, lớp {lc.CLASS_NAMES[CLS]}", fontsize=20, fontweight="bold")
+    fig.tight_layout()
+    lc.show_fig(fig, save_path=f"{FIG_DIR}/shap_beeswarm_5models_{SC}_{label_slug}.png", dpi=150,
+                alt="SHAP beeswarm 5 mô hình")
