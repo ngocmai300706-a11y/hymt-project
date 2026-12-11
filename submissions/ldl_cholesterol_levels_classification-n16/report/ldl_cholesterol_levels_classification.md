@@ -118,7 +118,7 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 - Hai chỉ số Cholesterol toàn phần (TC) và HDL-C đóng vai trò nền tảng trong việc định hình ranh giới phân tầng nguy cơ. Ngay cả khi loại bỏ hoàn toàn Triglycerides ở **Kịch bản B**, các mô hình vẫn duy trì được độ chính xác ở mức **0,83–0,85**, chứng tỏ cặp chỉ số TC–HDL kết hợp thông tin lâm sàng đã nắm giữ phần lớn thông tin phân biệt giữa các nhóm rối loạn lipid.
 - **Vai trò tinh chỉnh ranh giới của Triglycerides (Kịch bản A so với B):**
    Việc bổ sung chỉ số Triglycerides (TG) ở **Kịch bản A** giúp hoàn thiện bức tranh chuyển hóa lipid, đẩy độ chính xác lên mức **0,88–0,96** và cải thiện có ý nghĩa thống kê chỉ số *macro-F1* trên tất cả các mô hình (ủng hộ giả thuyết **H1**). Sự cải thiện này cho thấy TG đóng vai trò quan trọng trong việc giảm nhầm lẫn giữa các phân nhóm nguy cơ kề nhau.
-- **Giới hạn của dữ liệu không xâm lấn trong sàng lọc cộng đồng (Kịch bản C):**
+- **Giới hạn của dữ liệu không xâm lấn trong sàng lọc cộng đồng (Kịch bản C):** 
    Khi loại bỏ toàn bộ ba chỉ số xét nghiệm mỡ máu (**Kịch bản C**), hiệu năng phân tầng sụt giảm đáng kể so với kịch bản đầy đủ (ủng hộ giả thuyết **H2**). Mặc dù các đặc trưng nhân trắc học và thông tin lâm sàng cơ bản có chứa tín hiệu phân loại, mức độ thông tin này chưa đủ mạnh để phân tách rạch ròi 5 mức nguy cơ LDL-C. Kết quả này khẳng định xét nghiệm sinh hóa máu là yêu cầu bắt buộc trong chẩn đoán xác định, giúp tránh nguy cơ bỏ sót bệnh nhân thuộc nhóm nguy cơ cao nếu chỉ dựa vào sàng lọc không xâm lấn.
 
 ### 4.3 SHAP (lớp Very high, kịch bản A)
