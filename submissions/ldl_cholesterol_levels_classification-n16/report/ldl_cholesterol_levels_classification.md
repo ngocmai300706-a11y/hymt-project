@@ -37,7 +37,8 @@ Giả thuyết:
 | 12 | Al Dhuhli et al. (2026) | DOI: 10.1016/j.plabm.2026.e00524 | Huyết thanh lâm sàng (n=303) | ANN, Hồi quy tuyến tính, Hồi quy Ridge, so sánh với 10 công thức truyền thống | ANN, Hồi quy tuyến tính và Ridge đạt hệ số tương quan cao nhất ($R = 0.97$); ANN cho độ lệch trung bình thấp nhất (0.04 mM); các công thức Puavilai và DeLong cũng cho tương quan mạnh ($r \approx 0.97$) | Không | Dựa trên tập dữ liệu phòng xét nghiệm mà thiếu các đoàn hệ kiểm định ngoài rộng lớn hơn |
 | 13 | Sezer et al. (2024) | DOI: 10.1016/j.clinbiochem.2024.110791 | LIS của AECH ($n = 55.756, 60.217$) | Gradient Boosting, Random Forests, SVM, Cây quyết định + XAI (SHAP + LIME) | $r = 0.98$ | Không | Lỗi ranh giới (Boundary Error) khi dự đoán giá trị LDL-C liên tục thông qua hồi quy và ánh xạ thủ công chúng sang các phân mức ATP III |
 
-Khoảng trống 
+### Khoảng trống 
+
 | Mã | Khoảng trống nghiên cứu | Bằng chứng | Hướng giải quyết của nhóm |
 |---|---|---|---|
 | G1 | **Các mô hình hiện tại chỉ dựa vào xét nghiệm máu lipid đã bỏ sót nhiều biến số lâm sàng và nhân khẩu học quan trọng, tạo ra khoảng trống về tính cá nhân hóa của mô hình, độ ổn định theo phân nhóm và khả năng tổng quát hóa trên nhiều quần thể.** | #9, #10, #11 | Bổ sung các yếu tố quyết định không xâm lấn (*non-invasive determinants*) và đánh giá vai trò của chúng trong việc ước tính các phân mức LDL-C. |
