@@ -180,7 +180,7 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 ### Kịch bản B (Non-invasive + TC/HDL, không TG)
 
 **Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
-* **Test macro-F1:** XGBoost `0,7668–0,8571`; MLP `0,7588–0,8546`; Logistic Regression `0,7618–0,8541`; CatBoost `0,7550–0,8476`; Random Forest `0,7354–0,8434`; TabNet `0,7062–0,8200`.
+* **Test macro-F1:** XGBoost `0,7668–0,8571`; MLP `0,7569–0,8546`; Logistic Regression `0,7618–0,8541`; CatBoost `0,7550–0,8476`; Random Forest `0,7354–0,8434`; TabNet `0,7062–0,8200`.
 * **Test QWK:** Random Forest `0,9167–0,9432`; CatBoost `0,9146–0,9411`; Logistic Regression `0,9133–0,9413`; XGBoost `0,9131–0,9398`; MLP `0,9076–0,9338`; TabNet `0,9020–0,9297`.
 * **AUC OvR:** XGBoost `0,9716–0,9830`; Logistic Regression `0,9703–0,9825`; CatBoost `0,9705–0,9821`; MLP `0,9692–0,9812`; Random Forest `0,9679–0,9808`; TabNet `0,9674–0,9796`.
 * **Brier score:** XGBoost `0,1884–0,2483`; Logistic Regression `0,1911–0,2498`; CatBoost `0,1908–0,2501`; Random Forest `0,1934–0,2568`; MLP `0,2028–0,2774`; TabNet `0,2133–0,2692`.
