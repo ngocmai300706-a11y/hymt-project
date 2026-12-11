@@ -81,7 +81,8 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 9 biến cuối: TC, HDL, TG, tuổi, chiều cao, huyết áp tâm trương, mạch, chiều dài cánh tay, tỉ lệ thu nhập/ngưỡng nghèo. Qua 5 fold, TC, TG, HDL, huyết áp tâm trương, cánh tay và tỉ lệ thu nhập được chọn ở cả 5/5 fold; vận động mạnh 4/5, thời gian ngủ và mạch 3/5.
 
-  ![Đặc trưng mô hình dùng - kịch bản A](figures/selection_feature_A.png)
+![Đặc trưng mô hình dùng - kịch bản A](figures/selection_feature_A.png)
+*Hình 1. Độ quan trọng của các biến đặc trưng được chọn lọc cuối cùng, Kịch bản A.*
 
 ### Đặc trưng được chọn (kịch bản B, fit trên toàn tập train)
 
@@ -97,6 +98,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 **9 biến cuối:** TC (`LBXTC`), HDL (`LBDHDD`), tuổi (`RIDAGEYR`), chiều cao (`BMXHT`), huyết áp tâm trương (`BPXODI1`), mạch (`BPXOPLS1`), chiều dài cánh tay (`BMXARML`), tỉ lệ thu nhập/ngưỡng nghèo (`INDFMPIR`), và tần suất vận động mạnh (`PAD790Q`). Trong đó, **Cholesterol toàn phần (`LBXTC`)** đóng góp mức độ quan trọng vượt trội (`RF importance = 0,4685`, `F-score = 1940,72`, $p < 0,0001$), theo sau là **HDL (`LBDHDD`)** (`RF importance = 0,0744`, $p = 0,0042$) và nhóm chỉ số nhân trắc – huyết áp.
 
 ![Đặc trưng mô hình dùng - kịch bản B](figures/selection_feature_B.png)
+*Hình 2. Độ quan trọng của các biến đặc trưng được chọn lọc cuối cùng, Kịch bản B.*
 
 ### Đặc trưng được chọn (kịch bản C, fit trên toàn tập train)
 
@@ -112,6 +114,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 **10 biến cuối:** chiều cao (`BMXHT`), tuổi (`RIDAGEYR`), huyết áp tâm trương (`BPXODI1`), chiều dài đùi trên (`BMXLEG`), chiều dài cánh tay (`BMXARML`), mạch (`BPXOPLS1`), tỉ lệ thu nhập/ngưỡng nghèo (`INDFMPIR`), thời lượng ngủ ngày thường (`SLD012`), tần suất vận động mạnh (`PAD790Q`), và trình độ học vấn (`DMDEDUC2`). Khi loại bỏ hoàn toàn các chỉ số lipid máu, mức độ đóng góp được phân bổ đồng đều hơn giữa nhóm chỉ số nhân trắc – huyết áp (`BMXHT`: `0,1106`; `RIDAGEYR`: `0,1104`; `BPXODI1`: `0,1065`, $p < 0,0001$) và các yếu tố lối sống – kinh tế xã hội (`INDFMPIR`: `0,0939`, $p = 0,0010$; `SLD012`: `0,0756`; `PAD790Q`: `0,0666`).
 
 ![Đặc trưng mô hình dùng - kịch bản C](figures/selection_feature_C.png)
+*Hình 3. Độ quan trọng của các biến đặc trưng được chọn lọc cuối cùng, Kịch bản C.*
 
 ## 4. Kết quả
 
@@ -133,8 +136,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 * **Brier score:** Logistic Regression `0,0241–0,0418`; MLP `0,0286–0,0620`; TabNet `0,0684–0,1004`; CatBoost `0,0720–0,1125`; XGBoost `0,0868–0,1429`; Random Forest `0,1066–0,1494`.
 
 ![Calibration chung - Kịch bản A](figures/calib_A.png)
-
-*Hình 1. Ma trận nhầm lẫn của 5 mô hình, kịch bản A, tập test.*
+*Hình 4. Đường cong hiệu chuẩn của 6 mô hình Kịch bản A.*
 
 ### Kết quả đánh giá hiệu chuẩn (Calibration) tổng quát (95% CI bootstrap, $B = 2,000$)
 
@@ -159,8 +161,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 * **Giá trị tham chiếu:** Kịch bản A thiết lập **mốc hiệu năng chuẩn** khi có đầy đủ xét nghiệm lipid nền, làm cơ sở đối chiếu định lượng trực tiếp cho các kịch bản sàng lọc tiết kiệm chi phí và không xâm lấn (Kịch bản B và C).
 
 ![Ma trận nhầm lẫn kịch bản A](figures/cfm_A.png)
-
-*Hình 2. Ma trận nhầm lẫn của 5 mô hình, kịch bản A, tập test.*
+*Hình 5. Ma trận nhầm lẫn của 6 mô hình Kịch bản A.*
 
 Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp (within-1-class = 1,000). Random Forest có 2 ca lệch từ 2 lớp trở lên (within-1-class = 0,997).
 
@@ -177,13 +178,14 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | MLP | 0,7519 | 0,9042 | 0,8331 | 0,8093 | 0,8355 | 0,9209 | 0,8182 | 0,8571 | 0,9752 | 0,2407 |
 | TabNet | 0,7578 | 0,9021 | 0,8250 | 0,7663 | 0,7914 | 0,9163 | 0,7273 | 0,6957 | 0,9737 | 0,2410 |
 
- ![Calibration chung - Kịch bản B](figures/calib_B.png)
-
 **Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
 * **Test macro-F1:** XGBoost `0,7668–0,8571`; MLP `0,7569–0,8546`; Logistic Regression `0,7618–0,8541`; CatBoost `0,7550–0,8476`; Random Forest `0,7354–0,8434`; TabNet `0,7062–0,8200`.
 * **Test QWK:** Random Forest `0,9167–0,9432`; CatBoost `0,9146–0,9411`; Logistic Regression `0,9133–0,9413`; XGBoost `0,9131–0,9398`; MLP `0,9076–0,9338`; TabNet `0,9020–0,9297`.
 * **AUC OvR:** XGBoost `0,9716–0,9830`; Logistic Regression `0,9703–0,9825`; CatBoost `0,9705–0,9821`; MLP `0,9692–0,9812`; Random Forest `0,9679–0,9808`; TabNet `0,9674–0,9796`.
 * **Brier score:** XGBoost `0,1884–0,2483`; Logistic Regression `0,1911–0,2498`; CatBoost `0,1908–0,2501`; Random Forest `0,1934–0,2568`; MLP `0,2028–0,2774`; TabNet `0,2133–0,2692`.
+
+![Calibration chung - Kịch bản B](figures/calib_B.png)
+*Hình 6. Đường cong hiệu chuẩn của 6 mô hình Kịch bản B.*
 
 #### Kết quả đánh giá hiệu chuẩn (Calibration) Kịch bản B (95% CI bootstrap, $B = 2,000$)
 
@@ -197,6 +199,7 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | TabNet | 0,0219 | 0,0780 | [-0,132, 0,313] | 1,1176 | [0,827, 1,523] | 0,2410 | [0,2133, 0,2692] |
 
 ![Confusion matrix - Kịch bản B](figures/cfm_B.png)
+*Hình 7. Ma trận nhầm lẫn của 6 mô hình Kịch bản B.*
 
 ---
 
@@ -218,6 +221,7 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 * **Brier score:** XGBoost `0,6740–0,7158`; Random Forest `0,6856–0,7189`; CatBoost `0,6902–0,7199`; MLP `0,7387–0,7841`; TabNet `0,7620–0,8136`; Logistic Regression `0,7796–0,8013`.
 
  ![Calibration chung - Kịch bản C](figures/calib_C.png)
+ *Hình 8. Đường cong hiệu chuẩn của 6 mô hình Kịch bản C.*
 
 #### Kết quả đánh giá hiệu chuẩn (Calibration) Kịch bản C (95% CI bootstrap, $B = 2,000$)
 
@@ -231,6 +235,7 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | TabNet | 0,1475 | -0,6880 | [-0,867, -0,513] | 0,0968 | [-0,096, 0,405] | 0,7884 | [0,7620, 0,8136] |
 
 ![Confusion matrix - Kịch bản C](figures/cfm_C.png)
+*Hình 9. Ma trận nhầm lẫn của 6 mô hình Kịch bản C.*
 
 ### So sánh hiệu năng phân loại qua các kịch bản (A, B, C)
 
