@@ -1,6 +1,6 @@
 """
 make_checksums.py - SHA-256 cho mọi file trong data/raw/ -> data/CHECKSUMS.txt
-Chạy: python src/make_checksums.py [--raw data/raw] [--out data/CHECKSUMS.txt]
+Chạy: python scripts/make_checksums.py [--raw data/raw] [--out data/CHECKSUMS.txt]
 """
 import argparse
 import hashlib
