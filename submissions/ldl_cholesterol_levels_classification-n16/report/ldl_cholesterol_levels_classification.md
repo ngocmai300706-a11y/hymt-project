@@ -329,70 +329,70 @@ Dữ liệu và mã nguồn của nghiên cứu này được tự đánh giá t
 
 ---
 
-## A.2 TRIPOD+AI — Bảng kiểm báo cáo 27 mục
+## 6.2 TRIPOD+AI — Bảng kiểm báo cáo 27 mục
 
 Do nghiên cứu này phát triển và kiểm định nội bộ các mô hình dự báo có giám sát cho bài toán phân tầng nguy cơ lâm sàng đa lớp, bộ tiêu chuẩn **TRIPOD+AI** (27 mục; D = phát triển mô hình, E = đánh giá mô hình) là khung chuẩn báo cáo phù hợp thay vì các hướng dẫn độ chính xác chẩn đoán (STARD-AI) hay triển khai lâm sàng giai đoạn sớm (DECIDE-AI). Bảng A.4 đối chiếu từng mục của TRIPOD+AI với các phần tương ứng trong bài báo theo 4 mức trạng thái: **Yes** (Báo cáo đầy đủ), **Partial** (Báo cáo một phần), **No** (Chưa báo cáo) và **N/A** (Không áp dụng).
 
 ### Bảng A.4. Đối chiếu mức độ tuân thủ TRIPOD+AI (27 mục)
 
-| Mục | Tóm tắt yêu cầu báo cáo | Vị trí trong bài | Trạng thái |
+| Mục | Tóm tắt yêu cầu báo cáo | Vị trí trong báo cáo Git | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| **1** | Tiêu đề: xác định rõ việc phát triển/đánh giá mô hình, quần thể mục tiêu và biến kết cục | Trang tiêu đề | **Yes** |
-| **2** | Tóm tắt cấu trúc theo chuẩn TRIPOD+AI for Abstracts | Tóm tắt (Abstract) | **Partial** (định dạng IEEE súc tích; cô đọng bảng kiểm 13 mục) |
-| **3a** | Bối cảnh y tế, vai trò chẩn đoán/tiên lượng và các mô hình hiện có | Mục I | **Yes** |
-| **3b** | Quần thể mục tiêu, lộ trình chăm sóc lâm sàng và đối tượng sử dụng dự kiến | Mục I, II-A | **Partial** (đã xác định người trưởng thành mục tiêu; quy trình người dùng cuối nêu ngắn gọn) |
-| **3c** | Các bất bình đẳng sức khỏe đã biết giữa các phân nhóm nhân khẩu học | Mục I, IV-E | **Yes** |
-| **4** | Mục tiêu nghiên cứu: phát triển mô hình, kiểm định hay cả hai | Mục I | **Yes** |
-| **5a** | Nguồn dữ liệu, lý do lựa chọn và tính đại diện | Mục II-A | **Yes** (phân mẫu nhịn ăn NHANES 2021–2023) |
-| **5b** | Thời gian nghiên cứu, giai đoạn thu tuyển và kết thúc theo dõi | Mục II-A | **Yes** (nghiên cứu cắt ngang 2021–2023; một thời điểm) |
-| **6a** | Bối cảnh nghiên cứu, số lượng và địa điểm các trung tâm | Mục II-A | **Yes** (khảo sát MEC đa điểm tại Hoa Kỳ) |
-| **6b** | Tiêu chí lựa chọn và loại trừ đối tượng | Mục II-A | **Yes** (người trưởng thành $\ge 18$ tuổi, có LDL-C hợp lệ, BMI $10\text{–}90\text{ kg/m}^2$) |
-| **6c** | Các điều trị đã nhận và cách thức xử lý trong mô hình | Mục II-B | **Partial** (giữ lại biến chỉ báo dùng thuốc hạ mỡ máu ở Kịch bản B/C) |
-| **7** | Tiền xử lý dữ liệu, kiểm soát chất lượng và tính nhất quán giữa các nhóm | Mục II-B, II-C | **Yes** (kiểm tra qua `data_audit.py`, làm sạch qua `build_dataset`) |
-| **8a** | Định nghĩa biến kết cục, khung thời gian và phương pháp đánh giá | Mục II-A | **Yes** (ngưỡng LDL-C 5 phân mức NCEP ATP III tại thời điểm khám) |
+| **1** | Tiêu đề: xác định rõ việc phát triển/đánh giá mô hình, quần thể mục tiêu và biến kết cục | Phần mở đầu (Tiêu đề) | **Yes** |
+| **2** | Tóm tắt cấu trúc theo chuẩn TRIPOD+AI for Abstracts | Phần mở đầu | **Partial** (định dạng README súc tích; nêu mục tiêu, dữ liệu và tính tái lập) |
+| **3a** | Bối cảnh y tế, vai trò chẩn đoán/tiên lượng và các mô hình hiện có | Mục 1 (Bài toán & Ma trận bằng chứng) | **Yes** (tổng hợp 13 nghiên cứu và 4 khoảng trống G1–G4) |
+| **3b** | Quần thể mục tiêu, lộ trình chăm sóc lâm sàng và đối tượng sử dụng dự kiến | Mục 1, Mục 7 | **Partial** (xác định người trưởng thành $\ge 18$ tuổi; định hướng sàng lọc cộng đồng) |
+| **3c** | Các bất bình đẳng sức khỏe đã biết giữa các phân nhóm nhân khẩu học | Mục 1 (Ma trận bằng chứng) | **Partial** (đề cập qua các nghiên cứu dịch tễ NHANES/KNHANES/MASHAD) |
+| **4** | Mục tiêu nghiên cứu: phát triển mô hình, kiểm định hay cả hai | Mục 1 (Giả thuyết H1, H2) | **Yes** |
+| **5a** | Nguồn dữ liệu, lý do lựa chọn và tính đại diện | Mục 2, Mục 6 (Bảng A.1) | **Yes** (CDC NHANES 2021–2023, 10 tệp `.xpt` chu kỳ `_L`) |
+| **5b** | Thời gian nghiên cứu, giai đoạn thu tuyển và kết thúc theo dõi | Mục 6 (Bảng A.1, A.3) | **Yes** (khảo sát cắt ngang 2021–2023; tải dữ liệu 29/09–03/10/2026) |
+| **6a** | Bối cảnh nghiên cứu, số lượng và địa điểm các trung tâm | Mục 6 (Bảng A.3) | **Yes** (khảo sát MEC đa điểm cấp quốc gia tại Hoa Kỳ) |
+| **6b** | Tiêu chí lựa chọn và loại trừ đối tượng | Mục 2 | **Yes** (có LDL-C hợp lệ, tuổi $\ge 18$, BMI $10\text{–}90\text{ kg/m}^2$; $3,996 \rightarrow 3,115$) |
+| **6c** | Các điều trị đã nhận và cách thức xử lý trong mô hình | Mục 2 | **Partial** (loại biến cờ/định danh theo miền; giữ lại các biến lâm sàng số hợp lệ) |
+| **7** | Tiền xử lý dữ liệu, kiểm soát chất lượng và tính nhất quán giữa các nhóm | Mục 2, Mục 3, Mục 5 | **Yes** (mã hóa giá trị từ chối/không biết thành `NaN`, kiểm toán cột và bộ test `test_pipeline`) |
+| **8a** | Định nghĩa biến kết cục, khung thời gian và phương pháp đánh giá | Mục 1, Mục 2 | **Yes** (5 phân mức NCEP ATP III: $<100, 100\text{–}129, 130\text{–}159, 160\text{–}189, \ge 190\text{ mg/dL}$) |
 | **8b** | Trình độ chuyên môn và đặc điểm của người đánh giá kết cục | — | **N/A** (suy xuất từ xét nghiệm chuẩn hóa của phòng thí nghiệm CDC) |
 | **8c** | Làm mù (blinding) trong đánh giá kết cục | — | **N/A** (đo lường tự động trong phòng thí nghiệm) |
-| **9a** | Lựa chọn các biến dự báo ứng viên ban đầu | Mục II-B | **Yes** (62 biến phân chia vào các Kịch bản A–C) |
-| **9b** | Định nghĩa biến dự báo và thời điểm đo lường | Mục II-B | **Yes** (đo tại lần khám MEC ban đầu; ghi nhận trong `data_dictionary.md`) |
+| **9a** | Lựa chọn các biến dự báo ứng viên ban đầu | Mục 2, Mục 3 | **Yes** (62 biến chia thành 3 kịch bản: A = 62, B = 60, C = 58) |
+| **9b** | Định nghĩa biến dự báo và thời điểm đo lường | Mục 2, Mục 3, Mục 6 | **Yes** (đo tại lần khám MEC ban đầu; liệt kê trong Bảng A.1 & A.3) |
 | **9c** | Làm mù/đánh giá các biến dự báo | — | **N/A** (bộ câu hỏi chuẩn hóa, nhân trắc học và xét nghiệm) |
-| **10** | Luận giải cỡ mẫu nghiên cứu | Mục II-A | **Partial** (cố định theo phân nhóm nhịn ăn đủ điều kiện của NHANES; không tính lực mẫu tiên nghiệm) |
-| **11** | Xử lý dữ liệu khuyết thiếu | Mục II-C | **Yes** (loại biến thiếu $> 40\%$; điền khuyết `KNNImputer` với $k = 5$ trong từng fold) |
-| **12a** | Cách sử dụng dữ liệu và chiến lược chia tập huấn luyện/kiểm tra | Mục II-C | **Yes** (chia phân tầng 80/20: $n = 2,492$ train / $n = 623$ test; `random_state = 42`) |
-| **12b** | Biến đổi và chuẩn hóa các biến dự báo | Mục II-C | **Yes** (`ImbPipeline` 6 bước: `StandardScaler`, `VarianceThreshold=0`, $r > 0.85$, $\text{VIF} > 10.0$, `SelectKBest(K=15)` + `SelectFromModel` RF 200 cây $\rightarrow$ 9 biến ở Kịch bản A) |
-| **12c** | Các loại mô hình, bước xây dựng, tinh chỉnh và kiểm định nội bộ | Mục II-D | **Yes** (LR, RF, XGBoost, CatBoost, MLP, TabNet; 3-fold Stratified CV `RandomizedSearchCV`, `n_iter=20` / `n_iter=5` cho TabNet) |
-| **12d** | Tính không đồng nhất giữa các cụm (bệnh viện, khu vực) | Mục V | **Partial** (khảo sát quốc gia đơn nhất; đánh giá độ nhạy với trọng số khảo sát `WTSAF`) |
-| **12e** | Các thước đo hiệu năng, biểu đồ và so sánh mô hình | Mục II-E, III | **Yes** (`macro-F1`, `QWK`, `Accuracy`, `Sensitivity`, `Specificity`, `ROC-AUC`, `PR-AUC`, kiểm định Exact McNemar–Holm) |
-| **12f** | Cập nhật hoặc tái hiệu chuẩn mô hình | Mục III-D | **Partial** (đánh giá hiệu chuẩn độ tin cậy nhãn cao nhất qua ECE, CITL, Calibration Slope, Multiclass Brier score) |
-| **12g** | Phương pháp tính toán dự đoán trong quá trình đánh giá | Mục II-D | **Yes** (xuất xác suất lớp / `predict_proba` argmax) |
-| **13** | Xử lý mất cân bằng lớp | Mục II-C | **Yes** (`ImbPipeline` áp dụng `SMOTE` thích ứng với `k_neighbors` $\le 5$ bên trong từng fold huấn luyện) |
-| **14** | Phương pháp đánh giá tính công bằng và phân tích dưới nhóm | Mục III-E | **Yes** (đánh giá phân tầng theo giới tính, nhóm tuổi và chủng tộc/sắc tộc) |
-| **15** | Định dạng đầu ra mô hình và lựa chọn ngưỡng phân loại | Mục II-A, II-D | **Yes** (5 phân mức nguy cơ thứ tự; ngưỡng cố định ATP III cho mô hình hồi quy cơ sở) |
-| **16** | Sự khác biệt giữa dữ liệu phát triển và dữ liệu đánh giá | Mục II-C | **Yes** (tập kiểm tra giữ lại phân tầng nội bộ từ cùng một quần thể) |
-| **17** | Phê duyệt đạo đức và sự đồng thuận của người tham gia | Mục II-A | **Yes** (Hội đồng Đạo đức Nghiên cứu NCHS phê duyệt; dữ liệu công khai đã ẩn danh) |
-| **18a** | Nguồn tài trợ | Tuyên bố (Declarations) | **Yes** (không nhận tài trợ bên ngoài) |
-| **18b** | Xung đột lợi ích | Tuyên bố (Declarations) | **Yes** (nhóm tác giả tuyên bố không có xung đột lợi ích) |
+| **10** | Luận giải cỡ mẫu nghiên cứu | Mục 2, Mục 7 | **Partial** (cố định theo phân mẫu nhịn ăn NHANES; nêu rõ hạn chế $n = 11$ ca *Very high* ở tập test) |
+| **11** | Xử lý dữ liệu khuyết thiếu | Mục 3 | **Yes** (loại biến thiếu $\ge 40\%$; điền khuyết `KNNImputer` với $k = 5$ trong từng fold) |
+| **12a** | Cách sử dụng dữ liệu và chiến lược chia tập huấn luyện/kiểm tra | Mục 3 | **Yes** (chia phân tầng 80/20: train $n = 2,492$ / test $n = 623$; `random_state = 42`) |
+| **12b** | Biến đổi và chuẩn hóa các biến dự báo | Mục 3 | **Yes** (`ImbPipeline`: `StandardScaler`, `VarianceThreshold`, $|r| > 0,85$, $\text{VIF} > 10$, `SelectKBest(k=15)` + `SelectFromModel` RF $\rightarrow$ 9 biến ở A/B, 10 biến ở C) |
+| **12c** | Các loại mô hình, bước xây dựng, tinh chỉnh và kiểm định nội bộ | Mục 3 | **Yes** (Logistic Regression, RF, XGBoost, CatBoost, MLP, TabNet; 5-fold Stratified CV trên tập train) |
+| **12d** | Tính không đồng nhất giữa các cụm (bệnh viện, khu vực) | Mục 7 | **Partial** (khảo sát quốc gia đơn nhất; tích hợp trọng số `WTSAF` và đa chu kỳ nêu ở hướng phát triển) |
+| **12e** | Các thước đo hiệu năng, biểu đồ và so sánh mô hình | Mục 3, Mục 4 (4.1–4.2) | **Yes** (`accuracy`, `macro-F1`, `balanced acc`, `QWK`, `Recall/F1 VH`, `AUC OvR`, `Brier`, McNemar–Holm) |
+| **12f** | Cập nhật hoặc tái hiệu chuẩn mô hình | Mục 4 (4.1–4.2) | **Partial** (đánh giá hiệu chuẩn qua đường cong calibration, ECE, Intercept, Slope, Brier score) |
+| **12g** | Phương pháp tính toán dự đoán trong quá trình đánh giá | Mục 3, Mục 4 | **Yes** (dự đoán nhãn đa lớp trực tiếp và xuất xác suất lớp để tính AUC/Brier/Calibration) |
+| **13** | Xử lý mất cân bằng lớp | Mục 3, Mục 5 | **Yes** (`SMOTE` với $k$ thích ứng theo lớp nhỏ nhất đặt bên trong từng fold của `ImbPipeline`) |
+| **14** | Phương pháp đánh giá tính công bằng và phân tích dưới nhóm | Mục 1 (G1), Mục 7 | **No** (chưa tách bảng hiệu năng theo phân nhóm nhân khẩu học; ghi nhận ở hướng mở rộng đa quần thể) |
+| **15** | Định dạng đầu ra mô hình và lựa chọn ngưỡng phân loại | Mục 1, Mục 3 | **Yes** (phân loại trực tiếp 5 phân mức nguy cơ ATP III; đối chiếu thêm mốc công thức Friedewald) |
+| **16** | Sự khác biệt giữa dữ liệu phát triển và dữ liệu đánh giá | Mục 3 | **Yes** (tập test 20% giữ lại phân tầng từ cùng quần thể NHANES 2021–2023) |
+| **17** | Phê duyệt đạo đức và sự đồng thuận của người tham gia | Mục 6 (Bảng A.1, A.3) | **Yes** (dữ liệu công khai NCHS/CDC đã ẩn danh hoàn toàn qua `SEQN`) |
+| **18a** | Nguồn tài trợ | — | **N/A** (đồ án nghiên cứu học thuật của nhóm sinh viên, không nhận tài trợ bên ngoài) |
+| **18b** | Xung đột lợi ích | — | **N/A** (nhóm tác giả không có xung đột lợi ích) |
 | **18c** | Tính sẵn có của đề cương nghiên cứu | — | **No** (không công bố đề cương tiền đăng ký riêng) |
 | **18d** | Đăng ký nghiên cứu | — | **No** (không đăng ký trên sổ bộ thử nghiệm lâm sàng) |
-| **18e** | Tuyên bố chia sẻ dữ liệu | Mục II-G | **Yes** (đường dẫn công khai CDC và mã băm SHA-256 tại `data/CHECKSUMS.txt`) |
-| **18f** | Tuyên bố chia sẻ mã nguồn | Mục II-G | **Yes** (kho mã nguồn Python khép kín sẽ công bố sau khi bài được chấp nhận) |
+| **18e** | Tuyên bố chia sẻ dữ liệu | Phần mở đầu, Mục 6 | **Yes** (dữ liệu công khai CDC và mã băm SHA-256 trong `data/CHECKSUMS.txt`) |
+| **18f** | Tuyên bố chia sẻ mã nguồn | Phần mở đầu, Mục 6 | **Yes** (toàn bộ script trong `src/`, `seed 42` và hướng dẫn tái lập trong `README.md`) |
 | **19** | Sự tham gia của bệnh nhân và cộng đồng | — | **No** (phân tích thứ cấp từ dữ liệu khảo sát công khai) |
-| **20a** | Lưu đồ người tham gia và số lượng có/không có biến kết cục | Mục II-A | **Yes** (sàng lọc 3,996 ca nhịn ăn $\rightarrow N = 3,115$ mẫu hợp lệ; báo cáo đầy đủ phân bố lớp) |
-| **20b** | Đặc điểm người tham gia và tóm tắt dữ liệu khuyết thiếu | Mục II-A, II-B | **Yes** (báo cáo đặc điểm nhân khẩu học nền và kiểm toán dữ liệu thiếu) |
-| **20c** | So sánh phân bố giữa tập huấn luyện và tập kiểm tra | Mục II-C | **Yes** (chia phân tầng bảo toàn chính xác tỷ lệ các lớp) |
-| **21** | Số lượng người tham gia và biến cố trong từng phân tích | Mục II-A, III | **Yes** (báo cáo đầy đủ cho cả 3 kịch bản loại trừ biến: A, B và C) |
-| **22** | Đặc tả đầy đủ của mô hình cho dự đoán cá thể | Mục II-D | **Partial** (công bố siêu tham số và pipeline; trọng số mô hình lưu trong kho mã nguồn) |
-| **23a** | Ước lượng hiệu năng kèm khoảng tin cậy 95% (95% CI), bao gồm các dưới nhóm | Mục III | **Yes** (báo cáo 95% CI qua 2,000 lần lặp stratified bootstrap) |
-| **23b** | Tính không đồng nhất hiệu năng giữa các cụm | Mục III-F | **Partial** (báo cáo kiểm tra độ nhạy có trọng số khảo sát `WTSAF`) |
-| **24** | Kết quả cập nhật/tái hiệu chuẩn mô hình | Mục III-D | **Partial** (báo cáo các chỉ số hiệu chuẩn; không áp dụng tái hiệu chuẩn hậu nghiệm) |
-| **25** | Diễn giải kết quả, bao gồm tính công bằng và giá trị ứng dụng lâm sàng | Mục IV | **Yes** |
-| **26** | Hạn chế, nguồn gây sai lệch và khả năng khái quát hóa | Mục IV-D | **Yes** |
-| **27a** | Xử lý dữ liệu đầu vào kém chất lượng khi triển khai thực tế | Mục IV-D | **No** (nghiên cứu đối sánh thuật toán; chưa triển khai thành công cụ lâm sàng) |
-| **27b** | Yêu cầu tương tác người dùng và chuyên môn lâm sàng cần thiết | Mục IV-D | **Partial** (diễn giải lâm sàng được thảo luận trong Mục Thảo luận) |
-| **27c** | Các bước nghiên cứu tiếp theo cho tính ứng dụng lâm sàng | Mục V | **Yes** (kiểm chứng ngoại suy đa quần thể, bao gồm quần thể người Việt Nam) |
+| **20a** | Lưu đồ người tham gia và số lượng có/không có biến kết cục | Mục 2 | **Yes** ($3,996 \rightarrow 3,115$ mẫu hợp lệ; báo cáo đầy đủ số lượng và tỷ lệ 5 lớp mục tiêu) |
+| **20b** | Đặc điểm người tham gia và tóm tắt dữ liệu khuyết thiếu | Mục 2, Mục 3 | **Partial** (báo cáo số biến bị loại do thiếu $\ge 40\%$; chưa kèm bảng thống kê nhân khẩu học nền) |
+| **20c** | So sánh phân bố giữa tập huấn luyện và tập kiểm tra | Mục 3 | **Yes** (chia phân tầng `stratify=y` bảo toàn tỷ lệ 5 lớp: 2,492 train / 623 test) |
+| **21** | Số lượng người tham gia và biến cố trong từng phân tích | Mục 2, Mục 3, Mục 4 | **Yes** (báo cáo xuyên suốt 3 kịch bản A, B, C với $n = 623$ test và $11$ ca *Very high*) |
+| **22** | Đặc tả đầy đủ của mô hình cho dự đoán cá thể | Phần mở đầu, Mục 3 | **Yes** (công bố đầy đủ kiến trúc pipeline, siêu tham số và mã nguồn trong `src/`) |
+| **23a** | Ước lượng hiệu năng kèm khoảng tin cậy 95% (95% CI), bao gồm các dưới nhóm | Mục 4 (4.1–4.2) | **Yes** (báo cáo 95% CI qua 2,000 lần lặp stratified bootstrap cho các chỉ số chính và hiệu chuẩn) |
+| **23b** | Tính không đồng nhất hiệu năng giữa các cụm | Mục 7 | **No** (chưa chạy đánh giá có trọng số `WTSAF`; đề xuất ở bước phát triển tiếp theo) |
+| **24** | Kết quả cập nhật/tái hiệu chuẩn mô hình | Mục 4 (4.1–4.2) | **Partial** (báo cáo các chỉ số hiệu chuẩn ECE, Intercept, Slope, Brier; không tái hiệu chuẩn hậu nghiệm) |
+| **25** | Diễn giải kết quả, bao gồm tính công bằng và giá trị ứng dụng lâm sàng | Mục 4, Mục 7 | **Yes** (diễn giải SHAP, vai trò TC/HDL/TG và giới hạn của dữ liệu không xâm lấn) |
+| **26** | Hạn chế, nguồn gây sai lệch và khả năng khái quát hóa | Mục 6 (A.3), Mục 7 | **Yes** (nêu rõ hạn chế đơn lần chia tập, cỡ mẫu lớp *Very high* nhỏ và thiếu kiểm định ngoài) |
+| **27a** | Xử lý dữ liệu đầu vào kém chất lượng khi triển khai thực tế | Mục 7 | **No** (nghiên cứu đối sánh thuật toán; chưa triển khai thành công cụ lâm sàng) |
+| **27b** | Yêu cầu tương tác người dùng và chuyên môn lâm sàng cần thiết | Mục 7 | **Partial** (nhấn mạnh vai trò hỗ trợ sàng lọc, cần xét nghiệm sinh hóa để chẩn đoán xác định) |
+| **27c** | Các bước nghiên cứu tiếp theo cho tính ứng dụng lâm sàng | Mục 7 | **Yes** (mở rộng sang dữ liệu đo trực tiếp $\beta$-quantification, tích hợp trọng số NHANES và kiểm định đa chu kỳ) |
 
 ---
 
-## A.3 PROBAST+AI — Đánh giá nguy cơ sai lệch và tính ứng dụng
+## 6.3 PROBAST+AI — Đánh giá nguy cơ sai lệch và tính ứng dụng
 
 Nguy cơ sai lệch (*risk of bias*) và tính ứng dụng (*applicability*) được tự đánh giá bằng công cụ **PROBAST+AI** trên 4 miền, sử dụng các mã tín hiệu tiêu chuẩn: **Y** (*Có*), **PY** (*Có thể có*), **PN** (*Có thể không*), **N** (*Không*) và **NI** (*Không có thông tin*).
 
@@ -422,6 +422,7 @@ Nhìn chung, nguy cơ sai lệch phân tích ở mức **Thấp – Trung bình*
 ## A.4 Tóm tắt nhanh kết quả kiểm toán
 
 Tóm lại, công tác quản trị dữ liệu được ghi nhận đầy đủ thông qua bảng mô tả dữ liệu có cấu trúc (**Bảng A.3**), ẩn danh hóa nghiêm ngặt (chỉ sử dụng mã `SEQN`) và lưu trữ mã băm SHA-256 cho toàn bộ 10 tệp dữ liệu nguồn NHANES tại `data/CHECKSUMS.txt` (**Bảng A.1–A.2**). Nội dung báo cáo tuân thủ toàn bộ 27 tiêu chí của **TRIPOD+AI** (**Bảng A.4**), bao gồm đầy đủ phê duyệt đạo đức, nguồn tài trợ và tuyên bố xung đột lợi ích. Về mặt phương pháp luận, việc chia tập ở cấp độ cá nhân, tiền xử lý khép kín theo từng fold (`ImbPipeline`), 8 bài kiểm thử đơn vị tự động chống rò rỉ dữ liệu, kiểm định hoán vị nhãn ($p = 0.02$) và các phân tích độ nhạy đã đảm bảo tính giá trị nội tại cao; trong khi kiểm chứng ngoại suy đa trung tâm, ước lượng cỡ mẫu chính thức và phân tích đường cong quyết định (*decision-curve analysis*) là những ưu tiên hàng đầu cho hướng phát triển tiếp theo.
+
 ## 7. Thảo luận và hạn chế
 
 * **Vai trò quyết định của nhóm đặc trưng sinh hóa (Kịch bản A & B):** Các chỉ số lipid đóng vai trò chi phối trong việc phân tầng nguy cơ. Chỉ với TC và HDL kết hợp đặc trưng lâm sàng (kịch bản B), mô hình đã đạt độ chính xác **0,83–0,85**; việc bổ sung Triglycerides (kịch bản A) giúp hoàn thiện thông tin đầu vào, đẩy độ chính xác lên **0,88–0,96**, chứng minh độ nhạy cao của các mô hình trong việc khai thác tương tác đa biến giữa các thành phần mỡ máu.
