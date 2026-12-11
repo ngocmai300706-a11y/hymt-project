@@ -133,7 +133,6 @@ Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết
 
 | Kiểm tra | Kết quả | Ý nghĩa |
 |---|---|---|
-| Công thức Friedewald so với nhãn NHANES | R² = 0,9999; sai lệch trung vị 0,2 mg/dL (p95: 0,4) | Nhãn LDL-C của NHANES được tính từ TC, HDL, TG ⇒ kịch bản A/D thực chất là học lại công thức (rò rỉ nhãn theo cách tạo nhãn) |
 | Pipeline đúng (C, RF) | macro-F1 0,237 | Mốc tham chiếu |
 | Rò rỉ (a): chọn đặc trưng trên toàn bộ dữ liệu | 0,203 | Không làm tăng điểm ở dữ liệu này |
 | Rò rỉ (b): SMOTE trước khi chia | 0,775 | Thổi phồng hơn 3 lần ⇒ lý do đặt SMOTE trong pipeline |
