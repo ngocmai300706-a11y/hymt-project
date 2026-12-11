@@ -177,7 +177,7 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | MLP | 0,7519 | 0,9042 | 0,8331 | 0,8093 | 0,8355 | 0,9209 | 0,8182 | 0,8571 | 0,9752 | 0,2407 |
 | TabNet | 0,7578 | 0,9021 | 0,8250 | 0,7663 | 0,7914 | 0,9163 | 0,7273 | 0,6957 | 0,9737 | 0,2410 |
 
-### Kịch bản B (Non-invasive + TC/HDL, không TG)
+ ![Calibration chung - Kịch bản B](figures/calib_B.png
 
 **Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
 * **Test macro-F1:** XGBoost `0,7668–0,8571`; MLP `0,7569–0,8546`; Logistic Regression `0,7618–0,8541`; CatBoost `0,7550–0,8476`; Random Forest `0,7354–0,8434`; TabNet `0,7062–0,8200`.
@@ -196,6 +196,8 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | MLP | 0,0643 | -0,7380 | [-0,995, -0,457] | 0,6870 | [0,548, 0,871] | 0,2407 | [0,2028, 0,2774] |
 | TabNet | 0,0219 | 0,0780 | [-0,132, 0,313] | 1,1176 | [0,827, 1,523] | 0,2410 | [0,2133, 0,2692] |
 
+![Confusion matrix - Kịch bản B](figures/cfm_B.png)
+
 ---
 
 ### Kết quả thực nghiệm Kịch bản C (Chỉ Non-invasive, không lipid)
@@ -209,13 +211,13 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | MLP | 0,2330 | 0,1331 | 0,3210 | 0,2337 | 0,2584 | 0,1640 | 0,0909 | 0,0302 | 0,6070 | 0,7623 |
 | TabNet | 0,2038 | 0,1046 | 0,3066 | 0,2260 | 0,2071 | 0,1146 | 0,1818 | 0,0645 | 0,5698 | 0,7884 |
 
-### Kịch bản C (Chỉ Non-invasive, không lipid)
-
 **Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
 * **Test macro-F1:** CatBoost `0,2465–0,3243`; Random Forest `0,2404–0,3124`; XGBoost `0,2192–0,2777`; MLP `0,2047–0,2644`; TabNet `0,1945–0,2610`; Logistic Regression `0,1733–0,2297`.
 * **Test QWK:** CatBoost `0,1430–0,2915`; Random Forest `0,1239–0,2727`; MLP `0,0988–0,2340`; XGBoost `0,0882–0,2355`; TabNet `0,0482–0,1837`; Logistic Regression `-0,0091–0,1010`.
 * **AUC OvR:** CatBoost `0,5687–0,6498`; MLP `0,5640–0,6476`; XGBoost `0,5392–0,6315`; Random Forest `0,5395–0,6227`; TabNet `0,5282–0,6105`; Logistic Regression `0,5138–0,6081`.
 * **Brier score:** XGBoost `0,6740–0,7158`; Random Forest `0,6856–0,7189`; CatBoost `0,6902–0,7199`; MLP `0,7387–0,7841`; TabNet `0,7620–0,8136`; Logistic Regression `0,7796–0,8013`.
+
+ ![Calibration chung - Kịch bản C](figures/calib_C.png)
 
 #### Kết quả đánh giá hiệu chuẩn (Calibration) Kịch bản C (95% CI bootstrap, $B = 2,000$)
 
@@ -228,7 +230,7 @@ Với XGBoost, CatBoost, MLP và TabNet, mọi lỗi đều chỉ lệch 1 lớp
 | MLP | 0,1163 | -0,5385 | [-0,717, -0,363] | 0,1894 | [-0,002, 0,556] | 0,7623 | [0,7387, 0,7841] |
 | TabNet | 0,1475 | -0,6880 | [-0,867, -0,513] | 0,0968 | [-0,096, 0,405] | 0,7884 | [0,7620, 0,8136] |
 
-
+![Confusion matrix - Kịch bản C](figures/cfm_C.png)
 
 ### So sánh hiệu năng phân loại qua các kịch bản (A, B, C)
 
