@@ -1,11 +1,13 @@
 """
-run_ablation.py - Kịch bản A/B/C (+ D: lipid-only cho H2), phân tích độ nhạy và lưu Confusion Matrix.
+run_ablation.py - Kịch bản A/B/C, phân tích độ nhạy và lưu Confusion Matrix.
 """
 import argparse
 import os
 
+import sys
 import matplotlib
-matplotlib.use("Agg")
+if "ipykernel" not in sys.modules:      # script/terminal: ghi file; notebook: hiện ảnh trực tiếp
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -16,11 +18,13 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_m
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 
+import importlib
 import ldl_common as lc
+importlib.reload(lc)   # luôn nạp ldl_common.py mới nhất
 
 
 def get_scenario_cols(all_cols, sc):
-    """Lọc đặc trưng chính xác cho từng kịch bản A, B, C, D."""
+    """Lọc đặc trưng chính xác cho từng kịch bản A, B, C."""
     tc_prefixes = getattr(lc, 'TC_PREFIX', ('LBXTC', 'LBDTC', 'LBXSCH', 'LBDSCH'))
     hdl_prefixes = getattr(lc, 'HDL_PREFIX', ('LBDHDD', 'LBDHDI'))
     tg_prefixes = getattr(lc, 'TG_PREFIX', ('LBXTLG', 'LBDTLG', 'LBXSTR', 'LBDSTR'))
@@ -32,8 +36,6 @@ def get_scenario_cols(all_cols, sc):
         return [c for c in all_cols if not c.startswith(tg_prefixes)]
     elif sc == 'C':
         return [c for c in all_cols if not c.startswith(all_lipid_prefixes)]
-    elif sc == 'D':
-        return [c for c in all_cols if c.startswith(all_lipid_prefixes)]
     else:
         raise ValueError(f"Kịch bản không hợp lệ: {sc}")
 
@@ -50,7 +52,9 @@ def save_confusion_matrix(y_true, y_pred, out_dir, scenario, model_name):
         index=[f'True: {l}' for l in labels],
         columns=[f'Pred: {l}' for l in labels]
     )
-    cm_df.to_csv(os.path.join(out_dir, f'cm_{scenario}_{safe_name}.csv'))
+    csv_path = os.path.join(out_dir, f'cm_{scenario}_{safe_name}.csv')
+    cm_df.to_csv(csv_path)
+    print(f'  [lưu CSV] {os.path.abspath(csv_path)}')
 
     # 2. Vẽ và lưu biểu đồ PNG
     fig, ax = plt.subplots(figsize=(6.5, 5.5))
@@ -58,8 +62,10 @@ def save_confusion_matrix(y_true, y_pred, out_dir, scenario, model_name):
     disp.plot(ax=ax, cmap='Blues', values_format='d', xticks_rotation=25, colorbar=False)
     ax.set_title(f'Confusion Matrix - Scenario {scenario} ({model_name})', fontsize=11, fontweight='bold')
     plt.tight_layout()
-    plt.savefig(os.path.join(out_dir, f'cm_{scenario}_{safe_name}.png'), dpi=200)
+    png_path = os.path.join(out_dir, f'cm_{scenario}_{safe_name}.png')
+    plt.savefig(png_path, dpi=200)
     plt.close(fig)
+    lc.md_image(png_path, f'Confusion matrix - Kịch bản {scenario} ({model_name})')
 
 
 def run_scenarios(ds, split, scenarios, model_names, skip_tabnet, n_boot, out_dir):
@@ -68,12 +74,12 @@ def run_scenarios(ds, split, scenarios, model_names, skip_tabnet, n_boot, out_di
     boot_idx = lc.stratified_bootstrap_indices(y_test, n_boot)
     k_nb = lc.smote_k(y_train)
     rows, preds = [], {}
-
+    cm_by_sc = {}
+    probas_by_sc = {}
     sc_desc = {
         'A': 'Đầy đủ (Lipid + Non-invasive)',
         'B': 'Non-invasive + TC/HDL (không TG)',
-        'C': 'Chỉ Non-invasive (không lipid)',
-        'D': 'Chỉ Lipid (TC, HDL, TG)'
+        'C': 'Chỉ Non-invasive (không lipid)'
     }
 
     for sc in scenarios:
@@ -83,21 +89,25 @@ def run_scenarios(ds, split, scenarios, model_names, skip_tabnet, n_boot, out_di
         print('\n' + '=' * 70)
         print(f'  SCENARIO {sc}: {desc}  ({len(cols)} đặc trưng đầu vào)')
         print('=' * 70)
+        print(f"  Đặc trưng đầu vào ({len(cols)}): {', '.join(cols[:40])}{' ...' if len(cols) > 40 else ''}")
 
-        brow, bpred = lc.majority_baseline(Xtr, y_train, Xte, y_test, cv)
-        rows.append({'Scenario': sc, **brow})
-        preds[(sc, 'Majority class')] = bpred
 
         for name, clf in lc.make_models(include=model_names, skip_tabnet=skip_tabnet).items():
-            NO_SEL = dict(use_corr=False, use_vif=False, use_kbest=False, use_embedded=False)
-            sk = NO_SEL if sc == 'D' else None
-            w_te = ds.weights.loc[Xte.index].values if ds.weights is not None else None
-            row, yp, _, _ = lc.evaluate_model(name, clf, Xtr, y_train, Xte, y_test, cv, k_nb,
-                                              boot_idx=boot_idx, sample_weight=w_te, sel_kwargs=sk)
+            clf = lc.tune_model(name, clf, Xtr, y_train, k_nb)
+            row, yp, proba, _ = lc.evaluate_model(name, clf, Xtr, y_train, Xte, y_test, cv, k_nb, boot_idx=boot_idx)
+            if proba is not None:
+                probas_by_sc.setdefault(sc, {})[name] = np.asarray(proba)
             rows.append({'Scenario': sc, **row})
             preds[(sc, name)] = yp
-            # Lưu ma trận nhầm lẫn vào reports/ablation
-            save_confusion_matrix(y_test, yp, out_dir, sc, name)
+            cm_by_sc.setdefault(sc, {})[name] = yp
+            save_confusion_matrix(y_test, yp, out_dir, sc, name)    # vẫn lưu CSV + PNG vào reports/ablation
+
+        # Ma trận nhầm lẫn của kịch bản này: hiện thêm 1 lưới hình trong output
+        if cm_by_sc.get(sc):
+            lc.show_confusion_grid(y_test, cm_by_sc[sc], title=f"Ma trận nhầm lẫn - Kịch bản {sc}")
+            # Calibration chung cho kịch bản này (A đã có ở run_analysis nên bỏ qua)
+        if sc != 'A' and probas_by_sc.get(sc):
+            save_overall_calibration(y_test, probas_by_sc[sc], out_dir, sc)
 
     return pd.DataFrame(rows), preds, (y_test, boot_idx)
 
@@ -113,28 +123,7 @@ def wide_table(res, scenarios=('A', 'B', 'C')):
     return wide.rename_axis('Model')
 
 
-def h2_added_value(preds, y_test, boot_idx, model_names):
-    """H2: macro-F1 của kịch bản A (lipid + non-lipid) trừ kịch bản D (chỉ lipid), CI bootstrap cặp."""
-    rows = []
-    for m in model_names:
-        if ('A', m) in preds and ('D', m) in preds:
-            d, lo, hi = lc.paired_bootstrap_diff(y_test, preds[('A', m)], preds[('D', m)], boot_idx)
-            rows.append({'Model': m, 'macroF1(A) - macroF1(D)': d, 'CI95_lo': lo, 'CI95_hi': hi,
-                         'CI chứa 0 (không đổi)?': bool(lo <= 0 <= hi)})
-    return pd.DataFrame(rows)
 
-
-def h1_vs_majority(res):
-    """H1: macro-F1 kịch bản C so với đoán lớp đa số (kèm CI bootstrap của mô hình)."""
-    c = res[res.Scenario == 'C'].set_index('Model')
-    base = c.loc['Majority class', 'Test macro-F1']
-    out = c.drop(index='Majority class')[['Test macro-F1', 'macro-F1 CI95_lo', 'macro-F1 CI95_hi',
-                                          'Test accuracy', 'Acc CI95_lo', 'Acc CI95_hi']].copy()
-    out['majority macro-F1'] = base
-    out['majority accuracy'] = c.loc['Majority class', 'Test accuracy']
-    out['macro-F1 CI cao hơn majority?'] = out['macro-F1 CI95_lo'] > base
-    out['Acc CI cao hơn majority?'] = out['Acc CI95_lo'] > out['majority accuracy']
-    return out.reset_index()
 
 
 # ---------------------------------------------------------------------
@@ -237,7 +226,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--data-dir', default=lc.DEFAULT_DATA_DIR)
     ap.add_argument('--out', default='reports/ablation')
-    ap.add_argument('--scenarios', nargs='*', default=['A', 'B', 'C', 'D'])
+    ap.add_argument('--scenarios', nargs='*', default=['A', 'B', 'C'])
     ap.add_argument('--models', nargs='*', default=None)
     ap.add_argument('--skip-tabnet', action='store_true')
     ap.add_argument('--n-boot', type=int, default=2000)
@@ -256,36 +245,13 @@ def main(argv=None):
     res.to_csv(f'{args.out}/results_ablation_long.csv', index=False)
     print('\n=== TỔNG KẾT (dài) ===')
     print(res[['Scenario', 'Model', 'CV macro-F1', 'CV QWK', 'Test accuracy', 'Test macro-F1',
-               'Test QWK', 'within_1_class']].round(4).to_string(index=False))
+               'Test QWK', 'within_1_class', 'AUC OvR', 'Brier']].round(4).to_string(index=False))
 
     abc = [s for s in ('A', 'B', 'C') if s in args.scenarios]
     wide = wide_table(res, abc)
     wide.round(4).to_csv(f'{args.out}/results_table_wide.csv')
     print('\n=== BẢNG RỘNG (như bảng báo cáo) ===')
     print(wide.round(4).to_string())
-
-    names = [m for m in res['Model'].unique() if m != 'Majority class']
-    if 'A' in args.scenarios and 'D' in args.scenarios:
-        h2 = h2_added_value(preds, y_te, boot_idx, names)
-        h2.to_csv(f'{args.out}/h2_added_value.csv', index=False)
-        print('\n=== H2: giá trị bổ sung của biến non-invasive (A so với D) ===')
-        print(h2.round(4).to_string(index=False))
-    if 'C' in args.scenarios:
-        h1 = h1_vs_majority(res)
-        h1.to_csv(f'{args.out}/h1_vs_majority.csv', index=False)
-        print('\n=== H1: kịch bản C so với đoán lớp đa số ===')
-        print(h1.round(4).to_string(index=False))
-        h1b_rows = []
-        for m in names:
-            for metric, fn in [('macro-F1', lc.macro_f1), ('accuracy', accuracy_score)]:
-                d, lo, hi = lc.paired_bootstrap_diff(y_te, preds[('C', m)],
-                                                     preds[('C', 'Majority class')], boot_idx, fn=fn)
-                h1b_rows.append({'Model': m, 'metric': metric, 'C - majority': d,
-                                 'CI95_lo': lo, 'CI95_hi': hi, 'hơn majority?': lo > 0})
-        h1b = pd.DataFrame(h1b_rows)
-        print('\n=== H1 (paired bootstrap): C trừ majority ===')
-        print(h1b.round(4).to_string(index=False))
-        h1b.to_csv(f'{args.out}/h1_paired_bootstrap.csv', index=False)
 
     if args.sensitivity:
         k_nb = lc.smote_k(y_train)
@@ -304,9 +270,10 @@ def main(argv=None):
         }
         for k, df in parts.items():
             df.to_csv(f'{args.out}/sensitivity_{k}.csv', index=False)
+            lc.show_table(df, f"=== Độ nhạy: {k} ===")
         print(f'\nĐã lưu sensitivity_*.csv vào {args.out}/')
     print(f'\nĐã lưu kết quả và ma trận nhầm lẫn vào {args.out}/')
 
 
 if __name__ == '__main__':
-    main()
+    main(['--sensitivity'])
