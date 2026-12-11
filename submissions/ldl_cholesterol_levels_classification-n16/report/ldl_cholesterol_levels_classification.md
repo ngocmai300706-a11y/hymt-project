@@ -132,7 +132,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 * **AUC OvR:** Logistic Regression `0,9992–0,9999`; MLP `0,9982–0,9996`; TabNet `0,9964–0,9987`; CatBoost `0,9941–0,9976`; XGBoost `0,9916–0,9963`; Random Forest `0,9899–0,9952`.
 * **Brier score:** Logistic Regression `0,0241–0,0418`; MLP `0,0286–0,0620`; TabNet `0,0684–0,1004`; CatBoost `0,0720–0,1125`; XGBoost `0,0868–0,1429`; Random Forest `0,1066–0,1494`.
 
-![Calibration chung - Kịch bản A](reports/analysis/calib_overall_A.png)
+![Calibration chung - Kịch bản A](figures/calib_A.png)
 
 *Hình 1. Ma trận nhầm lẫn của 5 mô hình, kịch bản A, tập test.*
 
@@ -158,7 +158,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 * **Độ tin cậy xác suất dự báo (Calibration):** **MLP** (`ECE = 0,0113`, `Slope = 0,8434 [0,623; 1,299]`) và **CatBoost** (`ECE = 0,0162`, `Slope = 1,3142 [1,043; 1,732]`) cho độ hiệu chuẩn xác suất tốt nhất với khoảng tin cậy 95% của hệ số góc đều bao chứa giá trị lý tưởng $1,0$, đảm bảo xác suất đầu ra phản ánh sát xác suất thực tế trên lâm sàng.
 * **Giá trị tham chiếu:** Kịch bản A thiết lập **mốc hiệu năng chuẩn** khi có đầy đủ xét nghiệm lipid nền, làm cơ sở đối chiếu định lượng trực tiếp cho các kịch bản sàng lọc tiết kiệm chi phí và không xâm lấn (Kịch bản B và C).
 
-![Ma trận nhầm lẫn kịch bản A](figures/confusion_matrices_scenarioA.png)
+![Ma trận nhầm lẫn kịch bản A](figures/confusion_matrix_A.png)
 
 *Hình 2. Ma trận nhầm lẫn của 5 mô hình, kịch bản A, tập test.*
 
