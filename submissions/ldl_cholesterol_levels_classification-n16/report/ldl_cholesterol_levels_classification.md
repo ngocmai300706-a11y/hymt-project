@@ -81,7 +81,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 9 biến cuối: TC, HDL, TG, tuổi, chiều cao, huyết áp tâm trương, mạch, chiều dài cánh tay, tỉ lệ thu nhập/ngưỡng nghèo. Qua 5 fold, TC, TG, HDL, huyết áp tâm trương, cánh tay và tỉ lệ thu nhập được chọn ở cả 5/5 fold; vận động mạnh 4/5, thời gian ngủ và mạch 3/5.
 
-  ![Đặc trưng mô hình dùng - kịch bản A](report/figures/selection_feature_A.png)
+  ![Đặc trưng mô hình dùng - kịch bản A](figures/selection_feature_A.png)
 
 ### Đặc trưng được chọn (kịch bản B, fit trên toàn tập train)
 
@@ -96,7 +96,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 **9 biến cuối:** TC (`LBXTC`), HDL (`LBDHDD`), tuổi (`RIDAGEYR`), chiều cao (`BMXHT`), huyết áp tâm trương (`BPXODI1`), mạch (`BPXOPLS1`), chiều dài cánh tay (`BMXARML`), tỉ lệ thu nhập/ngưỡng nghèo (`INDFMPIR`), và tần suất vận động mạnh (`PAD790Q`). Trong đó, **Cholesterol toàn phần (`LBXTC`)** đóng góp mức độ quan trọng vượt trội (`RF importance = 0,4685`, `F-score = 1940,72`, $p < 0,0001$), theo sau là **HDL (`LBDHDD`)** (`RF importance = 0,0744`, $p = 0,0042$) và nhóm chỉ số nhân trắc – huyết áp.
 
-![Đặc trưng mô hình dùng - kịch bản B](report/figures/selection_feature_B.png)
+![Đặc trưng mô hình dùng - kịch bản B](figures/selection_feature_B.png)
 
 ### Đặc trưng được chọn (kịch bản C, fit trên toàn tập train)
 
@@ -111,7 +111,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 **10 biến cuối:** chiều cao (`BMXHT`), tuổi (`RIDAGEYR`), huyết áp tâm trương (`BPXODI1`), chiều dài đùi trên (`BMXLEG`), chiều dài cánh tay (`BMXARML`), mạch (`BPXOPLS1`), tỉ lệ thu nhập/ngưỡng nghèo (`INDFMPIR`), thời lượng ngủ ngày thường (`SLD012`), tần suất vận động mạnh (`PAD790Q`), và trình độ học vấn (`DMDEDUC2`). Khi loại bỏ hoàn toàn các chỉ số lipid máu, mức độ đóng góp được phân bổ đồng đều hơn giữa nhóm chỉ số nhân trắc – huyết áp (`BMXHT`: `0,1106`; `RIDAGEYR`: `0,1104`; `BPXODI1`: `0,1065`, $p < 0,0001$) và các yếu tố lối sống – kinh tế xã hội (`INDFMPIR`: `0,0939`, $p = 0,0010$; `SLD012`: `0,0756`; `PAD790Q`: `0,0666`).
 
-![Đặc trưng mô hình dùng - kịch bản C](report/figures/selection_feature_C.png)
+![Đặc trưng mô hình dùng - kịch bản C](figures/selection_feature_C.png)
 
 ## 4. Kết quả
 
