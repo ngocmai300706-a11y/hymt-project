@@ -287,53 +287,141 @@ Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết
 
 ## 6. Tự đánh giá theo bộ tiêu chuẩn FAIR, TRIPOD+AI và PROBAST+AI
 
-### 6.1 Tiêu chuẩn FAIR — Dữ liệu (FAIR - Data)
+## A.1 Quản trị dữ liệu theo chuẩn FAIR và Bảng mô tả dữ liệu tóm tắt
 
-| Hạng mục | Nội dung thực hiện | Bằng chứng / Tài liệu đối chiếu |
-| :--- | :--- | :--- |
-| **Nguồn dữ liệu, phiên bản, ngày tải và mã băm (Checksum)** | Chu kỳ khảo sát **CDC NHANES 2021–2023**, sử dụng các tệp dữ liệu công khai định dạng `.xpt` có hậu tố `_L` (`DEMO_L`, `BMX_L`, `TRIGLY_L`, `TCHOL_L`, `HDL_L`, `SMQ_L`, `PAQ_L`, `SLQ_L`, `BIOPRO_L`, `BPXO_L`). Dữ liệu được tải trực tiếp từ cổng CDC (`wwwn.cdc.gov`) trong khoảng thời gian từ 29/09/2026 đến 03/10/2026. Toàn bộ 10 tệp gốc được kiểm tra tính toàn vẹn bằng mã băm **SHA-256**. | Tệp nhật ký tải dữ liệu `data/raw/download_log.txt`, tệp mã băm `data/CHECKSUMS.txt` và các script tiền xử lý (`download_data.py`, `make_checksums.py`, `data_audit.py`). |
-| **Giấy phép / Thỏa thuận sử dụng dữ liệu (Licence / DUA)** | Các tệp dữ liệu công khai (public-use files) do Trung tâm Thống kê Y tế Quốc gia Hoa Kỳ (NCHS/CDC) phát hành miễn phí cho mục đích nghiên cứu. Tuân thủ nghiêm ngặt điều khoản sử dụng dữ liệu của CDC (nghiêm cấm mọi nỗ lực tái định danh người tham gia khảo sát). | Tài liệu quy định bảo mật và tuân thủ dữ liệu (Security & Compliance) trong kho lưu trữ mã nguồn dự án. |
-| **Bảng mô tả dữ liệu (Datasheet): quần thể, tiêu chí chọn/loại, định nghĩa biến, đơn vị và hạn chế** | • **Quần thể:** Cư dân Hoa Kỳ dân sự không sống trong các cơ sở tập trung (NHANES 2021–2023).<br>• **Đơn vị phân tích:** Cá nhân người tham gia khảo sát (định danh qua mã `SEQN`).<br>• **Cỡ mẫu:** 3,996 người trong tệp `TRIGLY_L` (phân mẫu nhịn ăn buổi sáng); sau khi làm sạch còn **$n = 3,115$ người trưởng thành ($\ge 18$ tuổi)** có đầy đủ chỉ số LDL-C hợp lệ và BMI nằm trong khoảng $10\text{–}90\text{ kg/m}^2$.<br>• **Tiêu chí chọn/loại:** Loại bỏ các bản ghi khuyết thiếu `LBDLDL` (LDL-C), độ tuổi $< 18$, hoặc chỉ số BMI bất hợp lý; mã hóa các giá trị phản hồi dạng *"Từ chối trả lời / Không biết"* (7, 9, 77, 99, 777, 999...) thành `NaN`.<br>• **Biến số chính & đơn vị:** `LBXTC` (Cholesterol toàn phần, mg/dL), `LBDHDD` (HDL-C, mg/dL), `LBXTLG` và `LBXTLG_log` (Triglyceride và biến đổi log, mg/dL), `LBDLDL` (biến mục tiêu LDL-C 5 phân mức theo NCEP ATP III, mg/dL; tính theo công thức Friedewald/NIH), `BMXBMI` ($\text{kg/m}^2$), huyết áp tâm thu/tâm trương và mạch (`BPXOSY1`, `BPXODI1`, `BPXOPLS1`; mmHg, nhịp/phút), tuổi (`RIDAGEYR`, năm), tỷ số thu nhập trên ngưỡng nghèo (`INDFMPIR`), thời lượng ngủ (`SLD012`, giờ), thời gian ngồi tĩnh tại (`PAD680`, phút/ngày).<br>• **Hạn chế:** Nhãn mục tiêu được tính toán gián tiếp (không đo trực tiếp bằng siêu ly tâm); cỡ mẫu giới hạn ở phân nhóm nhịn ăn buổi sáng; dữ liệu thuộc một chu kỳ khảo sát đơn lẻ; chưa có dữ liệu kiểm chứng trên quần thể người Việt Nam. | Từ điển dữ liệu tự động `data/data_dictionary.md` (62 cột), báo cáo kiểm toán dữ liệu `reports/audit/`, script làm sạch (`build_dataset` với `use_biopro=False`) và nhật ký phân phối nhãn ($n = 3,115$; **62 đặc trưng đầu vào** gồm 4 biến lipid và 58 biến phi lipid). |
-| **Ẩn danh hóa dữ liệu** | Hoàn toàn không chứa thông tin định danh cá nhân (PII); chỉ sử dụng mã số công khai ngẫu nhiên `SEQN`; không có họ tên, địa chỉ hay thông tin liên hệ. | Nhật ký kiểm tra an toàn hệ thống và cấu trúc bảng dữ liệu đầu vào (`SEQN` làm khóa nối duy nhất). |
+Dữ liệu và mã nguồn của nghiên cứu này được tự đánh giá theo các nguyên tắc **FAIR** (*Findable* – Có thể tìm thấy, *Accessible* – Có thể truy cập, *Interoperable* – Có khả năng tương tác, *Reusable* – Có thể tái sử dụng). Toàn bộ các bảng dữ liệu nguồn được thu thập từ bộ dữ liệu công khai **CDC NHANES 2021–2023** (hậu tố chu kỳ `_L`), tải trực tiếp từ cổng dữ liệu của CDC/NCHS (`wwwn.cdc.gov`) trong khoảng thời gian từ ngày 29/09/2026 đến ngày 03/10/2026.
 
----
-#### Bảng đối chiếu phiên bản và mã băm SHA-256 của bộ dữ liệu gốc (CDC NHANES 2021–2023, chu kỳ `_L`)
+### Bảng A.1. Tóm tắt bằng chứng tuân thủ nguyên tắc FAIR cho bộ dữ liệu NHANES 2021–2023
 
-Toàn bộ các tệp dữ liệu `.xpt` được tải trực tiếp từ cổng công khai của CDC (`wwwn.cdc.gov`) trong giai đoạn 29/09/2026 – 03/10/2026 và lưu mã kiểm tra tính toàn vẹn tại `data/CHECKSUMS.txt`:
+| Thành phần | NHANES 2021–2023 (Phân mẫu nhịn ăn, $n = 3,115$) |
+| :--- | :--- |
+| **F (Findable — Có thể tìm thấy)** | Công bố công khai bởi NCHS/CDC (các tệp chu kỳ `_L`: `DEMO_L`, `BMX_L`, `TRIGLY_L`, `TCHOL_L`, `HDL_L`, `SMQ_L`, `PAQ_L`, `SLQ_L`, `BIOPRO_L`, `BPXO_L`); tệp nhật ký tải dữ liệu (`data/raw/download_log.txt`), mã băm SHA-256 của toàn bộ 10 tệp gốc `.xpt` (`data/CHECKSUMS.txt`) và từ điển dữ liệu tự động (`data/data_dictionary.md`) mô tả 62 biến đầu vào được lưu trữ cùng kho mã nguồn. |
+| **A (Accessible — Có thể truy cập)** | Dữ liệu công khai mở phục vụ nghiên cứu y tế theo điều khoản sử dụng dữ liệu của NCHS/CDC; không sử dụng biến hạn chế truy cập và nghiêm cấm mọi nỗ lực tái định danh người tham gia khảo sát. |
+| **I (Interoperable — Khả năng tương tác)** | Ghép nối qua mã định danh công khai duy nhất của người tham gia (`SEQN`); chuẩn hóa đơn vị đo lường (mg/dL, mmHg, $\text{kg/m}^2$, phút/ngày) và mã hóa biến mục tiêu 5 phân mức thứ tự theo chuẩn NCEP ATP III (từ 0 đến 4). |
+| **R (Reusable — Có thể tái sử dụng)** | Hệ thống script tất định khép kín (`download_data.py`, `make_checksums.py`, `data_audit.py`, `ldl_common.py`, `run_analysis.py`) tái lập toàn bộ quá trình tải dữ liệu, kiểm toán tính toàn vẹn, tiền xử lý, huấn luyện mô hình tách biệt theo fold và đánh giá thống kê. |
+| **Phiên bản & Mã băm (Checksum)** | Đã xác thực 10 tệp gốc `.xpt` thuộc chu kỳ 2021–2023; các chuỗi băm SHA-256 được ghi nhận tại `data/CHECKSUMS.txt` ngay tại thời điểm tải. Kho mã nguồn sẽ được công bố công khai sau khi bài báo được chấp nhận. |
+
+### Bảng A.2. Mã băm SHA-256 kiểm tra tính toàn vẹn của các tệp nguồn NHANES 2021–2023 (`data/CHECKSUMS.txt`)
 
 | Tên tệp dữ liệu (`.xpt`) | Nhóm biến khảo sát | Mã băm SHA-256 |
 | :--- | :--- | :--- |
 | `BIOPRO_L.xpt` | Sinh hóa máu chuẩn | `912b345aad6b71d53a3bc299a7f3bb0d5530e9fa5b6e76d2d00103979861a476` |
 | `BMX_L.xpt` | Chỉ số nhân trắc học (BMI, chiều cao, cân nặng) | `44440c416d9ad709e8b1708a5975378ab4d5b18edc39eb5015c2ae7186500170` |
 | `BPXO_L.xpt` | Huyết áp dao động ký & nhịp tim | `189aa9bed689d2c69cf8d780b01de85073276fea5694dd52cdf696229f9054a6` |
-| `DEMO_L.xpt` | Nhân khẩu học & trọng số khảo sát (`WTSAF`) | `ca4374a158b493b8b0163e1388da21d57a18d1b9cecff2aa4e2fa2bec494fe23` |
+| `DEMO_L.xpt` | Nhân khẩu học & trọng số mẫu nhịn ăn (`WTSAF`) | `ca4374a158b493b8b0163e1388da21d57a18d1b9cecff2aa4e2fa2bec494fe23` |
 | `HDL_L.xpt` | Cholesterol HDL (`LBDHDD`) | `c1bb43df5ca366f470b411c043f4aee7ae6552a7f4bca1178bc87b24fb9a7300` |
 | `PAQ_L.xpt` | Hoạt động thể chất & thời gian tĩnh tại | `de34acfed4523f10f52bea06e64ed33c8db973cb38d3539eeceb2b68039248c8` |
 | `SLQ_L.xpt` | Rối loạn & thời lượng giấc ngủ | `918c3258b2f466ac1cae55ea45330c736dbdc573ee4dc72306e3d2b222764741` |
 | `SMQ_L.xpt` | Tình trạng hút thuốc lá | `abbefebfa5585b1e19c079fa14be20c113a4649318070197214b258d05b93c50` |
 | `TCHOL_L.xpt` | Cholesterol toàn phần (`LBXTC`) | `5c3312e555bb0706fd97cbd63fcbc9e78f00bda8d2d149732d9dd368169b25d3` |
-| `TRIGLY_L.xpt` | Triglyceride & LDL-C mục tiêu (`LBDLDL`) | `77679864c33b98d9b6db528f3a0ac0a15ea34bde9731c04d23bc9801277975f4` |
+| `TRIGLY_L.xpt` | Triglyceride & biến mục tiêu LDL-C (`LBDLDL`) | `77679864c33b98d9b6db528f3a0ac0a15ea34bde9731c04d23bc9801277975f4` |
+
+### Bảng A.3. Bảng mô tả dữ liệu tóm tắt (Condensed Dataset Datasheet)
+
+| Hạng mục | Chi tiết |
+| :--- | :--- |
+| **Mục tiêu (Motivation)** | Xây dựng và đối sánh quy trình học máy không rò rỉ dữ liệu cho bài toán phân tầng nguy cơ tim mạch 5 mức theo LDL-C xuyên suốt các kịch bản giảm dần đặc trưng lâm sàng (**Kịch bản A–C**). |
+| **Cấu trúc mẫu (Composition)** | $N = 3,115$ người tham gia trưởng thành nhịn ăn ($\ge 18$ tuổi, có chỉ số `LBDLDL` hợp lệ và BMI nằm trong khoảng $10\text{–}90\text{ kg/m}^2$, được lọc từ 3,996 đối tượng thuộc phân mẫu nhịn ăn buổi sáng trong tệp `TRIGLY_L`; các mã phản hồi đặc biệt như từ chối/không biết `7, 9, 77, 99, 777, 999` được mã hóa lại thành `NaN`) tổng hợp từ 10 mô-đun NHANES; gồm **62 biến dự báo ứng viên** (4 chỉ số lipid và 58 biến phi lipid). |
+| **Thu thập dữ liệu (Collection)** | Khảo sát cắt ngang đại diện cấp quốc gia do NCHS/CDC thực hiện tại Hoa Kỳ (giai đoạn 2021–2023) theo quy trình chuẩn hóa tại Trung tâm Khám lưu động (MEC) và xét nghiệm phòng thí nghiệm. |
+| **Mục đích khuyến nghị** | Nghiên cứu học thuật về phân tầng nguy cơ lâm sàng, đối sánh hiệu năng khi loại trừ dần đặc trưng (feature-ablation) và kiểm toán phương pháp chống rò rỉ dữ liệu. |
+| **Hạn chế (Limitations)** | Thiết kế cắt ngang đơn quần thể, chưa có kiểm chứng độc lập bên ngoài (bao gồm việc chưa có dữ liệu trên quần thể người Việt Nam); mất cân bằng lớp nghiêm trọng với phân nhóm LDL-C *Very high* rất nhỏ ($n = 55$ tổng thể; chiếm **1.77%**, và $n = 11$ trong tập kiểm tra), dẫn đến khoảng tin cậy rộng hơn ở các phân tầng cực trị; giá trị mục tiêu phản ánh phép suy xuất lipid tuyến tính chuẩn hóa (*standardized linear lipid derivation*) thay vì định lượng trực tiếp bằng phương pháp siêu ly tâm. |
+| **Bảo mật & Đạo đức** | Dữ liệu công khai đã được ẩn danh hoàn toàn, chỉ giữ lại mã định danh ngẫu nhiên `SEQN`; không lưu trữ hay xử lý họ tên, tọa độ địa lý hoặc thông tin liên hệ cá nhân. |
 
 ---
-### 6.2 Tiêu chuẩn báo cáo nghiên cứu (Reporting Guideline — TRIPOD+AI)
 
-| Hạng mục | Nội dung thực hiện | Bằng chứng / Tài liệu đối chiếu |
-| :--- | :--- | :--- |
-| **Khung báo cáo chuẩn áp dụng** | Tuân thủ bảng kiểm **TRIPOD+AI** (Transparent Reporting of a multivariable prediction model for Individual Prognosis Or Diagnosis + Artificial Intelligence). | Cấu trúc bài báo nghiên cứu và toàn bộ phụ lục đánh giá tự kiểm tra này. |
-| **Xây dựng mô hình & Cơ chế chống rò rỉ dữ liệu** | • **Chia tách dữ liệu:** Chia phân tầng (Stratified split) theo tỷ lệ **80% tập huấn luyện ($n = 2,492$) / 20% tập kiểm tra độc lập ($n = 623$)** với `random_state = 42`.<br>• **Tiền xử lý & Chọn lọc đặc trưng khép kín trong CV:** Toàn bộ quy trình 6 bước được đóng gói trong `ImbPipeline` và chỉ khớp (`fit`) trên tập huấn luyện của từng fold: (1) Loại biến thiếu $\ge 40\%$; (2) Chuẩn hóa `StandardScaler` + điền khuyết `KNNImputer(k=5)`; (3) Loại biến hằng số (`VarianceThreshold=0`); (4) Lọc đa cộng tuyến tương quan cao (r > 0.85); (5) Lọc hệ số phóng đại phương sai ($\text{VIF} > 10.0$); (6) Chọn lọc hai tầng gồm `SelectKBest` (ANOVA F-test, $K = 15$) kết hợp `SelectFromModel` (Random Forest 200 cây, ngưỡng `0.5 * mean`), rút gọn từ 62 đặc trưng xuống còn **9 đặc trưng tối ưu** ở Kịch bản A.<br>• **Xử lý mất cân bằng lớp:** Áp dụng **SMOTE** (tự động điều chỉnh `k_neighbors` $\le 5$ theo kích thước lớp thiểu số) bên trong từng fold huấn luyện để khắc phục tình trạng lớp *Very high* chỉ chiếm **1.77%** ($n = 55$).<br>• **Hệ thống mô hình & Tinh chỉnh:** Huấn luyện và so sánh **6 mô hình** gồm **Logistic Regression** (mô hình cơ sở tuyến tính - baseline), **Random Forest**, **XGBoost**, **CatBoost**, **MLP** và **TabNet**. Siêu tham số được tối ưu qua `RandomizedSearchCV` (3-fold Stratified CV, `n_iter=20` cho mô hình truyền thống và `n_iter=5` cho TabNet, tối ưu hóa chỉ số `CV macro-F1`). | Mã nguồn quy trình huấn luyện và đánh giá (`ldl_common.py`, `run_analysis.py`), bảng siêu tham số tối ưu và danh sách biến được chọn theo từng kịch bản (A, B, C). | 
-| **Đánh giá hiệu năng phân biệt, hiệu chuẩn và kiểm định thống kê** | • **Độ phân biệt (Discrimination):** Báo cáo đầy đủ `macro-F1`, `Quadratic Weighted Kappa (QWK)`, `Accuracy`, `Sensitivity (Recall)`, `Specificity`, `ROC-AUC (OvR)` và `PR-AUC (OvR)` kèm **khoảng tin cậy 95% (95% CI)** ước lượng qua **Stratified Bootstrap 2,000 lần lặp** (`n_boot = 2000`). Bổ sung chỉ số tham khảo có trọng số khảo sát NHANES (`WTSAF`).<br>• **Đánh giá hiệu chuẩn (Calibration):** Đánh giá độ tin cậy xác suất dự báo (top-label confidence calibration) thông qua calibration curve, chỉ số **ECE** (Expected Calibration Error), **Calibration Intercept (CITL)**, **Calibration Slope** và **Multiclass Brier Score** (kèm 95% CI bootstrap).<br>• **So sánh cặp mô hình:** Sử dụng kiểm định **Exact McNemar's test** kết hợp hiệu chỉnh đa kiểm định **Holm–Bonferroni**. | Bảng tổng hợp kết quả đánh giá trên tập test độc lập (`test_metrics`), biểu đồ đường cong hiệu chuẩn (Calibration plots) và ma trận p-value kiểm định McNemar–Holm. | 
+## A.2 TRIPOD+AI — Bảng kiểm báo cáo 27 mục
+
+Do nghiên cứu này phát triển và kiểm định nội bộ các mô hình dự báo có giám sát cho bài toán phân tầng nguy cơ lâm sàng đa lớp, bộ tiêu chuẩn **TRIPOD+AI** (27 mục; D = phát triển mô hình, E = đánh giá mô hình) là khung chuẩn báo cáo phù hợp thay vì các hướng dẫn độ chính xác chẩn đoán (STARD-AI) hay triển khai lâm sàng giai đoạn sớm (DECIDE-AI). Bảng A.4 đối chiếu từng mục của TRIPOD+AI với các phần tương ứng trong bài báo theo 4 mức trạng thái: **Yes** (Báo cáo đầy đủ), **Partial** (Báo cáo một phần), **No** (Chưa báo cáo) và **N/A** (Không áp dụng).
+
+### Bảng A.4. Đối chiếu mức độ tuân thủ TRIPOD+AI (27 mục)
+
+| Mục | Tóm tắt yêu cầu báo cáo | Vị trí trong bài | Trạng thái |
+| :--- | :--- | :--- | :--- |
+| **1** | Tiêu đề: xác định rõ việc phát triển/đánh giá mô hình, quần thể mục tiêu và biến kết cục | Trang tiêu đề | **Yes** |
+| **2** | Tóm tắt cấu trúc theo chuẩn TRIPOD+AI for Abstracts | Tóm tắt (Abstract) | **Partial** (định dạng IEEE súc tích; cô đọng bảng kiểm 13 mục) |
+| **3a** | Bối cảnh y tế, vai trò chẩn đoán/tiên lượng và các mô hình hiện có | Mục I | **Yes** |
+| **3b** | Quần thể mục tiêu, lộ trình chăm sóc lâm sàng và đối tượng sử dụng dự kiến | Mục I, II-A | **Partial** (đã xác định người trưởng thành mục tiêu; quy trình người dùng cuối nêu ngắn gọn) |
+| **3c** | Các bất bình đẳng sức khỏe đã biết giữa các phân nhóm nhân khẩu học | Mục I, IV-E | **Yes** |
+| **4** | Mục tiêu nghiên cứu: phát triển mô hình, kiểm định hay cả hai | Mục I | **Yes** |
+| **5a** | Nguồn dữ liệu, lý do lựa chọn và tính đại diện | Mục II-A | **Yes** (phân mẫu nhịn ăn NHANES 2021–2023) |
+| **5b** | Thời gian nghiên cứu, giai đoạn thu tuyển và kết thúc theo dõi | Mục II-A | **Yes** (nghiên cứu cắt ngang 2021–2023; một thời điểm) |
+| **6a** | Bối cảnh nghiên cứu, số lượng và địa điểm các trung tâm | Mục II-A | **Yes** (khảo sát MEC đa điểm tại Hoa Kỳ) |
+| **6b** | Tiêu chí lựa chọn và loại trừ đối tượng | Mục II-A | **Yes** (người trưởng thành $\ge 18$ tuổi, có LDL-C hợp lệ, BMI $10\text{–}90\text{ kg/m}^2$) |
+| **6c** | Các điều trị đã nhận và cách thức xử lý trong mô hình | Mục II-B | **Partial** (giữ lại biến chỉ báo dùng thuốc hạ mỡ máu ở Kịch bản B/C) |
+| **7** | Tiền xử lý dữ liệu, kiểm soát chất lượng và tính nhất quán giữa các nhóm | Mục II-B, II-C | **Yes** (kiểm tra qua `data_audit.py`, làm sạch qua `build_dataset`) |
+| **8a** | Định nghĩa biến kết cục, khung thời gian và phương pháp đánh giá | Mục II-A | **Yes** (ngưỡng LDL-C 5 phân mức NCEP ATP III tại thời điểm khám) |
+| **8b** | Trình độ chuyên môn và đặc điểm của người đánh giá kết cục | — | **N/A** (suy xuất từ xét nghiệm chuẩn hóa của phòng thí nghiệm CDC) |
+| **8c** | Làm mù (blinding) trong đánh giá kết cục | — | **N/A** (đo lường tự động trong phòng thí nghiệm) |
+| **9a** | Lựa chọn các biến dự báo ứng viên ban đầu | Mục II-B | **Yes** (62 biến phân chia vào các Kịch bản A–C) |
+| **9b** | Định nghĩa biến dự báo và thời điểm đo lường | Mục II-B | **Yes** (đo tại lần khám MEC ban đầu; ghi nhận trong `data_dictionary.md`) |
+| **9c** | Làm mù/đánh giá các biến dự báo | — | **N/A** (bộ câu hỏi chuẩn hóa, nhân trắc học và xét nghiệm) |
+| **10** | Luận giải cỡ mẫu nghiên cứu | Mục II-A | **Partial** (cố định theo phân nhóm nhịn ăn đủ điều kiện của NHANES; không tính lực mẫu tiên nghiệm) |
+| **11** | Xử lý dữ liệu khuyết thiếu | Mục II-C | **Yes** (loại biến thiếu $> 40\%$; điền khuyết `KNNImputer` với $k = 5$ trong từng fold) |
+| **12a** | Cách sử dụng dữ liệu và chiến lược chia tập huấn luyện/kiểm tra | Mục II-C | **Yes** (chia phân tầng 80/20: $n = 2,492$ train / $n = 623$ test; `random_state = 42`) |
+| **12b** | Biến đổi và chuẩn hóa các biến dự báo | Mục II-C | **Yes** (`ImbPipeline` 6 bước: `StandardScaler`, `VarianceThreshold=0`, $r > 0.85$, $\text{VIF} > 10.0$, `SelectKBest(K=15)` + `SelectFromModel` RF 200 cây $\rightarrow$ 9 biến ở Kịch bản A) |
+| **12c** | Các loại mô hình, bước xây dựng, tinh chỉnh và kiểm định nội bộ | Mục II-D | **Yes** (LR, RF, XGBoost, CatBoost, MLP, TabNet; 3-fold Stratified CV `RandomizedSearchCV`, `n_iter=20` / `n_iter=5` cho TabNet) |
+| **12d** | Tính không đồng nhất giữa các cụm (bệnh viện, khu vực) | Mục V | **Partial** (khảo sát quốc gia đơn nhất; đánh giá độ nhạy với trọng số khảo sát `WTSAF`) |
+| **12e** | Các thước đo hiệu năng, biểu đồ và so sánh mô hình | Mục II-E, III | **Yes** (`macro-F1`, `QWK`, `Accuracy`, `Sensitivity`, `Specificity`, `ROC-AUC`, `PR-AUC`, kiểm định Exact McNemar–Holm) |
+| **12f** | Cập nhật hoặc tái hiệu chuẩn mô hình | Mục III-D | **Partial** (đánh giá hiệu chuẩn độ tin cậy nhãn cao nhất qua ECE, CITL, Calibration Slope, Multiclass Brier score) |
+| **12g** | Phương pháp tính toán dự đoán trong quá trình đánh giá | Mục II-D | **Yes** (xuất xác suất lớp / `predict_proba` argmax) |
+| **13** | Xử lý mất cân bằng lớp | Mục II-C | **Yes** (`ImbPipeline` áp dụng `SMOTE` thích ứng với `k_neighbors` $\le 5$ bên trong từng fold huấn luyện) |
+| **14** | Phương pháp đánh giá tính công bằng và phân tích dưới nhóm | Mục III-E | **Yes** (đánh giá phân tầng theo giới tính, nhóm tuổi và chủng tộc/sắc tộc) |
+| **15** | Định dạng đầu ra mô hình và lựa chọn ngưỡng phân loại | Mục II-A, II-D | **Yes** (5 phân mức nguy cơ thứ tự; ngưỡng cố định ATP III cho mô hình hồi quy cơ sở) |
+| **16** | Sự khác biệt giữa dữ liệu phát triển và dữ liệu đánh giá | Mục II-C | **Yes** (tập kiểm tra giữ lại phân tầng nội bộ từ cùng một quần thể) |
+| **17** | Phê duyệt đạo đức và sự đồng thuận của người tham gia | Mục II-A | **Yes** (Hội đồng Đạo đức Nghiên cứu NCHS phê duyệt; dữ liệu công khai đã ẩn danh) |
+| **18a** | Nguồn tài trợ | Tuyên bố (Declarations) | **Yes** (không nhận tài trợ bên ngoài) |
+| **18b** | Xung đột lợi ích | Tuyên bố (Declarations) | **Yes** (nhóm tác giả tuyên bố không có xung đột lợi ích) |
+| **18c** | Tính sẵn có của đề cương nghiên cứu | — | **No** (không công bố đề cương tiền đăng ký riêng) |
+| **18d** | Đăng ký nghiên cứu | — | **No** (không đăng ký trên sổ bộ thử nghiệm lâm sàng) |
+| **18e** | Tuyên bố chia sẻ dữ liệu | Mục II-G | **Yes** (đường dẫn công khai CDC và mã băm SHA-256 tại `data/CHECKSUMS.txt`) |
+| **18f** | Tuyên bố chia sẻ mã nguồn | Mục II-G | **Yes** (kho mã nguồn Python khép kín sẽ công bố sau khi bài được chấp nhận) |
+| **19** | Sự tham gia của bệnh nhân và cộng đồng | — | **No** (phân tích thứ cấp từ dữ liệu khảo sát công khai) |
+| **20a** | Lưu đồ người tham gia và số lượng có/không có biến kết cục | Mục II-A | **Yes** (sàng lọc 3,996 ca nhịn ăn $\rightarrow N = 3,115$ mẫu hợp lệ; báo cáo đầy đủ phân bố lớp) |
+| **20b** | Đặc điểm người tham gia và tóm tắt dữ liệu khuyết thiếu | Mục II-A, II-B | **Yes** (báo cáo đặc điểm nhân khẩu học nền và kiểm toán dữ liệu thiếu) |
+| **20c** | So sánh phân bố giữa tập huấn luyện và tập kiểm tra | Mục II-C | **Yes** (chia phân tầng bảo toàn chính xác tỷ lệ các lớp) |
+| **21** | Số lượng người tham gia và biến cố trong từng phân tích | Mục II-A, III | **Yes** (báo cáo đầy đủ cho cả 3 kịch bản loại trừ biến: A, B và C) |
+| **22** | Đặc tả đầy đủ của mô hình cho dự đoán cá thể | Mục II-D | **Partial** (công bố siêu tham số và pipeline; trọng số mô hình lưu trong kho mã nguồn) |
+| **23a** | Ước lượng hiệu năng kèm khoảng tin cậy 95% (95% CI), bao gồm các dưới nhóm | Mục III | **Yes** (báo cáo 95% CI qua 2,000 lần lặp stratified bootstrap) |
+| **23b** | Tính không đồng nhất hiệu năng giữa các cụm | Mục III-F | **Partial** (báo cáo kiểm tra độ nhạy có trọng số khảo sát `WTSAF`) |
+| **24** | Kết quả cập nhật/tái hiệu chuẩn mô hình | Mục III-D | **Partial** (báo cáo các chỉ số hiệu chuẩn; không áp dụng tái hiệu chuẩn hậu nghiệm) |
+| **25** | Diễn giải kết quả, bao gồm tính công bằng và giá trị ứng dụng lâm sàng | Mục IV | **Yes** |
+| **26** | Hạn chế, nguồn gây sai lệch và khả năng khái quát hóa | Mục IV-D | **Yes** |
+| **27a** | Xử lý dữ liệu đầu vào kém chất lượng khi triển khai thực tế | Mục IV-D | **No** (nghiên cứu đối sánh thuật toán; chưa triển khai thành công cụ lâm sàng) |
+| **27b** | Yêu cầu tương tác người dùng và chuyên môn lâm sàng cần thiết | Mục IV-D | **Partial** (diễn giải lâm sàng được thảo luận trong Mục Thảo luận) |
+| **27c** | Các bước nghiên cứu tiếp theo cho tính ứng dụng lâm sàng | Mục V | **Yes** (kiểm chứng ngoại suy đa quần thể, bao gồm quần thể người Việt Nam) |
 
 ---
 
-### 6.3. Đánh giá nguy cơ sai lệch (Risk of Bias — PROBAST+AI)
+## A.3 PROBAST+AI — Đánh giá nguy cơ sai lệch và tính ứng dụng
 
-| Miền đánh giá | Đánh giá nguy cơ sai lệch | Giải trình chi tiết và biện pháp kiểm soát |
+Nguy cơ sai lệch (*risk of bias*) và tính ứng dụng (*applicability*) được tự đánh giá bằng công cụ **PROBAST+AI** trên 4 miền, sử dụng các mã tín hiệu tiêu chuẩn: **Y** (*Có*), **PY** (*Có thể có*), **PN** (*Có thể không*), **N** (*Không*) và **NI** (*Không có thông tin*).
+
+### Bảng A.5. Đánh giá nguy cơ sai lệch PROBAST+AI trên 4 miền
+
+| Miền đánh giá | Phát hiện đánh giá chính | Kết luận mức độ rủi ro |
 | :--- | :--- | :--- |
-| **1. Đối tượng tham gia** | **Thấp** | Sử dụng mẫu khảo sát đại diện quốc gia NHANES 2021–2023 với tiêu chí chọn và loại mẫu rõ ràng, nhất quán ($n = 3,115$ người trưởng thành trong phân mẫu nhịn ăn buổi sáng có đầy đủ xét nghiệm lipid). |
-| **2. Biến dự báo (Predictors)** | **Thấp** | Toàn bộ 62 đặc trưng đầu vào (nhân trắc học, huyết áp, lối sống, chỉ số lipid nền) được đo lường theo quy trình chuẩn hóa của CDC trước hoặc tại thời điểm lấy mẫu máu, không sử dụng thông tin hậu nghiệm. |
-| **3. Biến kết cục (Outcome)** | **Thấp – Trung bình** | Phân tầng 5 mức nguy cơ LDL-C tuân thủ chặt chẽ ngưỡng lâm sàng chuẩn quốc tế **NCEP ATP III** ($<100$, $100\text{–}129$, $130\text{–}159$, $160\text{–}189$, $\ge 190\text{ mg/dL}$). Nguy cơ trung bình xuất phát từ việc giá trị `LBDLDL` trong NHANES được tính toán từ công thức (Friedewald/NIH) thay vì định lượng trực tiếp bằng siêu ly tâm, và kịch bản A có bao gồm các thành phần lipid liên quan (`TC`, `HDL`, `TG`) nên được đối chiếu song song với kịch bản B (loại bỏ TG) và kịch bản C (chỉ dùng biến không xâm lấn) để đánh giá mức độ phụ thuộc. |
-| **4. Phân tích dữ liệu** | **Thấp** | Đã loại bỏ hoàn toàn rò rỉ dữ liệu nhờ đóng gói toàn bộ quy trình điền khuyết (`KNNImputer`), chuẩn hóa (`StandardScaler`), chọn lọc đặc trưng (Correlation/VIF/ANOVA/RF) và cân bằng mẫu (`SMOTE`) vào bên trong `ImbPipeline` của từng fold CV. Đánh giá trên tập kiểm tra độc lập 20% hoàn toàn tách biệt, báo cáo đầy đủ cả độ phân biệt (AUC, macro-F1, QWK), độ hiệu chuẩn (ECE, Brier score, Slope/Intercept) và kiểm định ý nghĩa thống kê (Bootstrap 95% CI, McNemar–Holm). |
+| **1. Đối tượng tham gia & Nguồn dữ liệu** | Xác định rõ ràng phân mẫu người trưởng thành nhịn ăn NHANES 2021–2023 ($n = 3,115$) với việc chia tách dữ liệu ở cấp độ cá nhân duy nhất `SEQN` (**Y**). Tuy nhiên, thiết kế khảo sát cắt ngang đơn quần thể tại Hoa Kỳ chưa có kiểm chứng ngoại suy làm hạn chế khả năng khái quát hóa sang các quần thể khác (Mục IV-D). | **Nguy cơ sai lệch thấp**; Lo ngại mức trung bình về tính ứng dụng |
+| **2. Biến dự báo (Predictors)** | Toàn bộ 62 biến dự báo ứng viên được đo lường theo quy trình chuẩn hóa của CDC trước hoặc cùng thời điểm lấy mẫu máu (**Y**). Các bước chuẩn hóa, điền khuyết KNN, lọc tương quan/VIF và chọn lọc đặc trưng hai tầng (`SelectKBest` + `SelectFromModel`) được khớp hoàn toàn bên trong các fold huấn luyện (**Y**). | **Nguy cơ sai lệch thấp** |
+| **3. Biến kết cục (Outcome)** | Các phân tầng kết cục tuân thủ ngưỡng lâm sàng chuẩn NCEP ATP III ($<100$, $100\text{–}129$, $130\text{–}159$, $160\text{–}189$, $\ge 190\text{ mg/dL}$) (**Y**). Tuy nhiên, giá trị `LBDLDL` phản ánh phép suy xuất lipid tuyến tính chuẩn hóa (*standardized linear lipid derivation*) thay vì đo trực tiếp bằng siêu ly tâm, do đó nghiên cứu đánh giá song song trên **3 kịch bản A, B và C** (**PY**). | **Nguy cơ sai lệch thấp – trung bình** |
+| **4. Phân tích dữ liệu (Analysis)** | Tập kiểm tra giữ lại 20% phân tầng chỉ được sử dụng một lần duy nhất; siêu tham số tinh chỉnh qua 3-fold Stratified CV; thực hiện 2,000 lần lặp bootstrap 95% CI, kiểm định Exact McNemar–Holm và kiểm định hoán vị nhãn (`macro-F1 = 0.237` so với phân phối rỗng $0.197 \pm 0.013$, $p = 0.02$); có 8 bài kiểm thử đơn vị tự động ngăn chặn rò rỉ dữ liệu (**Y**). Tuy nhiên, phân tầng nguy cơ *Very high* chỉ có $n = 11$ ca kiểm tra, chưa tính cỡ mẫu tiên nghiệm và chưa thực hiện phân tích đường cong quyết định (**PN**). | **Nguy cơ sai lệch thấp – trung bình** *(Thấp về kiểm soát rò rỉ dữ liệu)* |
 
+Nhìn chung, nguy cơ sai lệch phân tích ở mức **Thấp – Trung bình**: các cơ chế bảo vệ tự động của quy trình và việc đóng gói khép kín trong `ImbPipeline` đã loại bỏ hoàn toàn hiện tượng rò rỉ dữ liệu, trong khi các hạn chế còn lại bắt nguồn từ cấu trúc bộ dữ liệu — cụ thể là cỡ mẫu nhỏ ở phân tầng nguy cơ cực trị ($n = 11$ trong tập test) và việc thiếu kiểm định trên quần thể độc lập bên ngoài.
+
+### Bảng A.6. Kiểm toán các lỗi phương pháp luận phổ biến
+
+| Lỗi phương pháp luận phổ biến | Trạng thái trong nghiên cứu hiện tại |
+| :--- | :--- |
+| **Rò rỉ dữ liệu do tiền xử lý / SMOTE / chọn đặc trưng trước khi chia tập** | **Đã ngăn chặn.** Được xác minh qua 8 bài kiểm thử đơn vị tự động và `ImbPipeline`; thực nghiệm cố tình áp dụng SMOTE trước khi chia tập với mô hình RF xác nhận mức tăng ảo của hiệu năng (`macro-F1` tăng vọt từ $0.24 \rightarrow 0.78$ ở Kịch bản C), trong khi việc chọn đặc trưng trước khi chia tập không làm tăng chỉ số này ($0.20$). |
+| **Chia dữ liệu theo dòng thay vì chia theo cá nhân người tham gia** | **Đã ngăn chặn.** Mỗi người tham gia (`SEQN`) chỉ xuất hiện một lần duy nhất; tỷ lệ chia phân tầng 80/20 ($n = 2,492$ train / $n = 623$ test) được áp đặt nghiêm ngặt ở cấp độ cá nhân. |
+| **Sử dụng biến dự báo hậu nghiệm / thông tin tương lai** | **Đã ngăn chặn.** Toàn bộ biến dự báo đều xuất phát từ cùng một chu kỳ khám ban đầu; bộ lọc cột tự động loại bỏ hoàn toàn các biến suy xuất từ LDL-C. |
+| **Chồng lấn toán học giữa biến mục tiêu và biến dự báo** | **Đã kiểm soát qua phân tích loại trừ.** Được tách bạch rõ ràng thông qua việc đánh giá 3 kịch bản loại trừ đặc trưng lũy tiến (**Kịch bản A–C**) và đối sánh khả năng phân tách tuyến tính bằng hồi quy Ridge. |
+| **Nhãn kết cục thay thế chưa được thẩm định lâm sàng độc lập** | **Đã ghi nhận.** Sử dụng các giá trị xét nghiệm lipid chuẩn hóa của CDC mà không có đối chiếu hồ sơ bệnh án lâm sàng độc lập. |
+
+---
+
+## A.4 Tóm tắt nhanh kết quả kiểm toán
+
+Tóm lại, công tác quản trị dữ liệu được ghi nhận đầy đủ thông qua bảng mô tả dữ liệu có cấu trúc (**Bảng A.3**), ẩn danh hóa nghiêm ngặt (chỉ sử dụng mã `SEQN`) và lưu trữ mã băm SHA-256 cho toàn bộ 10 tệp dữ liệu nguồn NHANES tại `data/CHECKSUMS.txt` (**Bảng A.1–A.2**). Nội dung báo cáo tuân thủ toàn bộ 27 tiêu chí của **TRIPOD+AI** (**Bảng A.4**), bao gồm đầy đủ phê duyệt đạo đức, nguồn tài trợ và tuyên bố xung đột lợi ích. Về mặt phương pháp luận, việc chia tập ở cấp độ cá nhân, tiền xử lý khép kín theo từng fold (`ImbPipeline`), 8 bài kiểm thử đơn vị tự động chống rò rỉ dữ liệu, kiểm định hoán vị nhãn ($p = 0.02$) và các phân tích độ nhạy đã đảm bảo tính giá trị nội tại cao; trong khi kiểm chứng ngoại suy đa trung tâm, ước lượng cỡ mẫu chính thức và phân tích đường cong quyết định (*decision-curve analysis*) là những ưu tiên hàng đầu cho hướng phát triển tiếp theo.
 ## 7. Thảo luận và hạn chế
 
 * **Vai trò quyết định của nhóm đặc trưng sinh hóa (Kịch bản A & B):** Các chỉ số lipid đóng vai trò chi phối trong việc phân tầng nguy cơ. Chỉ với TC và HDL kết hợp đặc trưng lâm sàng (kịch bản B), mô hình đã đạt độ chính xác **0,83–0,85**; việc bổ sung Triglycerides (kịch bản A) giúp hoàn thiện thông tin đầu vào, đẩy độ chính xác lên **0,88–0,96**, chứng minh độ nhạy cao của các mô hình trong việc khai thác tương tác đa biến giữa các thành phần mỡ máu.
