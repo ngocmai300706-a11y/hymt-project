@@ -269,11 +269,15 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
   
 ### 4.3 SHAP (lớp Very high, kịch bản A)
 
-Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết áp tâm trương 6,0 · chiều cao 6,0 · thu nhập 6,0 · cánh tay 6,2 · mạch 6,6 · tuổi 7,8. TC đứng đầu ở cả 5 mô hình; 3 biến lipid chiếm 3 hạng đầu ở cả 5 mô hình.
-
 ![SHAP beeswarm 6 mô hình](figures/shap_a.png)
 
 *Hình 10. SHAP beeswarm cho lớp Very high, kịch bản A.*
+
+* **Biến chi phối hàng đầu:** **Total cholesterol (mg/dL)** đứng vị trí số 1 tuyệt đối trên tất cả 6 mô hình. Các điểm màu đỏ/hồng (giá trị cholesterol tổng cao) kéo lệch mạnh về phía bên phải trục hoành (SHAP value dương lớn), cho thấy đây là yếu tố quyết định trực tiếp đẩy dự đoán vào lớp *Very high*.
+* **Các biến hỗ trợ chính:** **HDL cholesterol** và **Triglycerides** giữ vị trí thứ 2 và thứ 3 trên hầu hết các mô hình (đặc biệt rõ nét ở nhóm cây quyết định như *Random Forest, XGBoost, CatBoost*).
+  * *HDL cholesterol:* Giá trị thấp (màu xanh) đẩy SHAP value về phía dương (tăng nguy cơ), trong khi giá trị cao (màu đỏ) kéo SHAP value về phía âm (giảm nguy cơ).
+  * *Triglycerides:* Giá trị cao (màu đỏ) ở *Logistic Regression, MLP, TabNet* có xu hướng kéo về phía âm nhẹ hoặc phân tán, trong khi ở *CatBoost/XGBoost* có sự tương tác phi tuyến rõ rệt với HDL.
+* **Nhóm biến phụ:** Các biến còn lại như `Family income-to-poverty ratio`, `Diastolic BP`, `Age`, `Standing height`, `Pulse`, `Upper arm length` có giá trị SHAP tập trung sát mốc `0.0`, đóng góp rất ít vào quyết định của mô hình.
 
 ### 4.4 SHAP (lớp Very high, kịch bản B)
 
@@ -281,11 +285,23 @@ Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết
 
 *Hình 11. SHAP beeswarm cho lớp Very high, kịch bản B.*
 
+* **Biến chi phối hàng đầu:** **Total cholesterol (mg/dL)** vẫn giữ vững vị trí số 1 áp đảo trên toàn bộ 6 mô hình với biên độ SHAP value dương rất lớn khi chỉ số này cao.
+* **Sự dịch chuyển vai trò các biến còn lại:**
+  * Trên nhóm mô hình cây (*Random Forest, XGBoost, CatBoost*): **HDL cholesterol** và **Family income-to-poverty ratio** (tỷ lệ thu nhập so với ngưỡng nghèo) nổi lên giữ vị trí top 2–3. Đặc biệt, `Family income-to-poverty ratio` cao (màu đỏ) kéo nhẹ SHAP value về phía âm (giảm nguy cơ).
+  * Trên nhóm mạng nơ-ron và tuyến tính (*MLP, TabNet, Logistic Regression*): **Vigorous activity** vươn lên đứng thứ 2 (ở *MLP, TabNet*) hoặc thứ 4 (ở *Logistic Regression*). Người ít vận động (màu xanh) có xu hướng bị đẩy nhẹ về phía nguy cơ cao hơn.
+* **Biên độ tác động:** Khoảng giá trị SHAP (trục X) thu hẹp lại đôi chút ở nhóm cây quyết định (ví dụ *XGBoost* giảm từ mức tối đa ~8 ở kịch bản A xuống ~4–5 ở kịch bản B; *CatBoost* giảm từ >10 xuống ~5–7), cho thấy sự thiếu vắng `Triglycerides` làm giảm nhẹ độ tự tin/biên độ tách lớp của mô hình.
+
 ### 4.5 SHAP (lớp Very high, kịch bản C)
 
 ![SHAP beeswarm 6 mô hình](figures/shap_c.png)
 
 *Hình 12. SHAP beeswarm cho lớp Very high, kịch bản C.*
+
+* **Mất đi biến "át chủ bài":** Không còn bất kỳ biến nào tạo ra sự phân tách cực đoan như `Total cholesterol` ở kịch bản A và B[cite: 1, 2, 3]. Biên độ giá trị SHAP trên trục X co hẹp đáng kể trên tất cả các mô hình (chỉ dao động quanh `[-0.2, 0.2]` ở *Logistic Regression, Random Forest, MLP, TabNet*, và `[-2, 1]` ở *XGBoost, CatBoost*).
+* **Sự phân tán đóng góp:** Các biến san sẻ mức độ quan trọng cho nhau thay vì dồn vào 1–2 biến chính:
+  * **Age (years):** Trở thành biến quan trọng nhất hoặc nhì trên hầu hết các mô hình (*XGBoost, CatBoost, MLP, Random Forest, TabNet*). Tuổi càng cao (màu đỏ) càng đẩy SHAP value về phía dương.
+  * **Nhóm nhân trắc học (`Upper arm length`, `Upper leg length`, `Standing height`):** Đóng vai trò nổi bật bất ngờ ở *Logistic Regression* (`Upper arm length` đứng top 1) và *TabNet* (`Standing height` đứng top 1). Chiều dài chi trên/chi dưới ngắn hơn (màu xanh) hoặc cao hơn tạo ra sự phân tách hai chiều.
+  * **Nhóm kinh tế - xã hội & lối sống (`Education level`, `Family income-to-poverty ratio`, `Sleep hours`, `Vigorous activity`):** Đóng góp đều đặn ở nhóm trung tâm bảng xếp hạng, đặc biệt rõ ở *Random Forest, XGBoost* và *CatBoost*.
 
 ## 5. Kiểm tra rò rỉ dữ liệu
 
