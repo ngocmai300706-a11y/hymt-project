@@ -271,9 +271,21 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 Thứ hạng trung bình qua 5 mô hình: TC 1,0 · TG 2,4 · HDL 3,0 · huyết áp tâm trương 6,0 · chiều cao 6,0 · thu nhập 6,0 · cánh tay 6,2 · mạch 6,6 · tuổi 7,8. TC đứng đầu ở cả 5 mô hình; 3 biến lipid chiếm 3 hạng đầu ở cả 5 mô hình.
 
-![SHAP beeswarm 5 mô hình](figures/shap_beeswarm_5models_A_veryhigh.png)
+![SHAP beeswarm 6 mô hình](figures/shap_a.png)
 
 *Hình 10. SHAP beeswarm cho lớp Very high, kịch bản A.*
+
+### 4.4 SHAP (lớp Very high, kịch bản B)
+
+ ![SHAP beeswarm 6 mô hình](figures/shap_b.png)
+
+*Hình 11. SHAP beeswarm cho lớp Very high, kịch bản B.*
+
+### 4.5 SHAP (lớp Very high, kịch bản C)
+
+![SHAP beeswarm 6 mô hình](figures/shap_c.png)
+
+*Hình 12. SHAP beeswarm cho lớp Very high, kịch bản C.*
 
 ## 5. Kiểm tra rò rỉ dữ liệu
 
