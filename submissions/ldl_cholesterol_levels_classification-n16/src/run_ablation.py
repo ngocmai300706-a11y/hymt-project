@@ -253,6 +253,26 @@ def main(argv=None):
     print('\n=== BẢNG RỘNG (như bảng báo cáo) ===')
     print(wide.round(4).to_string())
 
+    # [MỚI] McNemar + Holm giữa các mô hình, riêng từng kịch bản B và C
+    import itertools
+    y_te_arr = np.asarray(y_te)
+    for sc in [s for s in ('B', 'C') if s in args.scenarios]:
+        names = [m for (s, m) in preds if s == sc]
+        mc_rows = []
+        for a, b in itertools.combinations(names, 2):
+            n01, n10, p = lc.mcnemar_exact(y_te_arr, preds[(sc, a)], preds[(sc, b)])
+            mc_rows.append({'A': a, 'B': b, 'A đúng B sai': n01, 'A sai B đúng': n10, 'p': p})
+        if mc_rows:
+            mc = pd.DataFrame(mc_rows)
+            mc['p_Holm'] = lc.holm_adjust(mc['p'])          # Holm hiệu chỉnh trong từng kịch bản
+            mc['có ý nghĩa (p_Holm<0.05)?'] = mc['p_Holm'] < 0.05
+            mc.to_csv(f'{args.out}/mcnemar_holm_{sc}.csv', index=False)
+            lc.show_table(mc, f'=== McNemar + Holm - Kịch bản {sc} ===', gradient_cols=['p_Holm'])
+
+    # [MỚI] lưu dự đoán test để lần sau kiểm định lại không cần chạy lại cả cell
+    pd.DataFrame({f'{s}|{m}': p for (s, m), p in preds.items()}).assign(y_true=y_te_arr) \
+      .to_csv(f'{args.out}/test_predictions_all.csv', index=False)
+
     if args.sensitivity:
         k_nb = lc.smote_k(y_train)
         fast = ['Random Forest', 'XGBoost']
