@@ -5,7 +5,7 @@ Chạy:  python src/run_analysis.py --data-dir data/raw --scenario A --out repor
 Tuần chọn:
   --scenario A|B|C       kịch bản đầu vào (xem ldl_common.SCENARIOS)
   --models "Random Forest" XGBoost ...   chỉ chạy một số mô hình
-  --skip-tabnet          
+  --skip-tabnet          bỏ TabNet cho nhanh
   --n-boot 2000          số lần bootstrap phân tầng
   --repeated-cv          thêm CV lặp 5x5 + corrected resampled t-test (Nadeau-Bengio) giữa các mô hình
 """
