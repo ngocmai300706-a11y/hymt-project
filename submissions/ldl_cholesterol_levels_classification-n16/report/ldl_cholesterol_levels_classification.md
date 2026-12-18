@@ -303,15 +303,105 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
   * **Nhóm nhân trắc học (`Upper arm length`, `Upper leg length`, `Standing height`):** Đóng vai trò nổi bật bất ngờ ở *Logistic Regression* (`Upper arm length` đứng top 1) và *TabNet* (`Standing height` đứng top 1). Chiều dài chi trên/chi dưới ngắn hơn (màu xanh) hoặc cao hơn tạo ra sự phân tách hai chiều.
   * **Nhóm kinh tế - xã hội & lối sống (`Education level`, `Family income-to-poverty ratio`, `Sleep hours`, `Vigorous activity`):** Đóng góp đều đặn ở nhóm trung tâm bảng xếp hạng, đặc biệt rõ ở *Random Forest, XGBoost* và *CatBoost*.
 
-## 5. Kiểm tra rò rỉ dữ liệu
+## 5. Kiểm định thống kê (McNemar + Holm) và Phân tích độ nhạy (Sensitivity Analysis)
 
-| Kiểm tra | Kết quả | Ý nghĩa |
-|---|---|---|
-| Pipeline đúng (C, RF) | macro-F1 0,237 | Mốc tham chiếu |
-| Rò rỉ (a): chọn đặc trưng trên toàn bộ dữ liệu | 0,203 | Không làm tăng điểm ở dữ liệu này |
-| Rò rỉ (b): SMOTE trước khi chia | 0,775 | Thổi phồng hơn 3 lần ⇒ lý do đặt SMOTE trong pipeline |
-| Hoán vị nhãn 100 lần (C, RF) | quan sát 0,237; null 0,197 ± 0,013; p = 0,020 | Tín hiệu nhỏ nhưng trên mức ngẫu nhiên |
-| Bộ test chống rò rỉ (cell `test_pipeline` trong notebook) | 7 PASS, 1 SKIP (chưa có data dictionary) | Ngưỡng nhãn, lọc cột theo kịch bản, chia tập trước khi fit, bước chọn đặc trưng không dùng cột nhãn |
+### 5.1 Kiểm định McNemar hiệu chỉnh Holm
+
+Kiểm định McNemar hiệu chỉnh Holm (mức ý nghĩa $\alpha = 0.05$) được dùng để xác định sự khác biệt về độ chính xác giữa các cặp mô hình có thực sự mang ý nghĩa thống kê hay chỉ do ngẫu nhiên trên tập kiểm thử.
+
+#### Kịch bản A
+
+| Mô hình A | Mô hình B | A đúng B sai | A sai B đúng | p | p_Holm | Có ý nghĩa (p_Holm < 0.05)? |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression | Random Forest | 57 | 6 | 0.0000 | 0.0000 | True |
+| Logistic Regression | XGBoost | 40 | 4 | 0.0000 | 0.0000 | True |
+| Logistic Regression | CatBoost | 32 | 3 | 0.0000 | 0.0000 | True |
+| Logistic Regression | MLP | 10 | 4 | 0.1796 | 0.4055 | False |
+| Logistic Regression | TabNet | 26 | 8 | 0.0029 | 0.0205 | True |
+| Random Forest | XGBoost | 12 | 27 | 0.0237 | 0.1185 | False |
+| Random Forest | CatBoost | 10 | 32 | 0.0009 | 0.0075 | True |
+| Random Forest | MLP | 7 | 52 | 0.0000 | 0.0000 | True |
+| Random Forest | TabNet | 12 | 45 | 0.0000 | 0.0001 | True |
+| XGBoost | CatBoost | 10 | 17 | 0.2478 | 0.4055 | False |
+| XGBoost | MLP | 4 | 34 | 0.0000 | 0.0000 | True |
+| XGBoost | TabNet | 17 | 35 | 0.0175 | 0.1052 | False |
+| CatBoost | MLP | 3 | 26 | 0.0000 | 0.0001 | True |
+| CatBoost | TabNet | 17 | 28 | 0.1352 | 0.4055 | False |
+| MLP | TabNet | 22 | 10 | 0.0501 | 0.2004 | False |
+
+**Nhận xét kịch bản A:**
+* **Nhóm mô hình tuyến tính và mạng nơ-ron (Logistic Regression, MLP) chiếm ưu thế rõ rệt:** Do có đầy đủ bộ lipid (đặc biệt là `Total cholesterol`, `HDL` và `Triglycerides`), mối quan hệ với LDL-C gần như tuyến tính. Do đó, *Logistic Regression* vượt trội có ý nghĩa thống kê trước toàn bộ nhóm mô hình cây (*Random Forest*, *XGBoost*, *CatBoost*) và *TabNet* ($p_{\text{Holm}} \le 0.0205$). *MLP* cũng thắng rõ rệt *Random Forest*, *XGBoost* và *CatBoost* ($p_{\text{Holm}} \le 0.0001$).
+* **Không có sự khác biệt thống kê giữa Logistic Regression và MLP** ($p_{\text{Holm}} = 0.4055$), cho thấy ở kịch bản A một mô hình tuyến tính đơn giản đã đủ khai thác gần hết tín hiệu dữ liệu.
+* **Trong nội bộ nhóm cây quyết định:** *Random Forest* yếu thế hơn rõ rệt so với *CatBoost* ($p_{\text{Holm}} = 0.0075$), *MLP* và *TabNet*, còn giữa *XGBoost* và *CatBoost* không có chênh lệch đáng kể ($p_{\text{Holm}} = 0.4055$).
+
+#### Kịch bản B
+
+| Mô hình A | Mô hình B | A đúng B sai | A sai B đúng | p | p_Holm | Có ý nghĩa (p_Holm < 0.05)? |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression | Random Forest | 22 | 24 | 0.8830 | 1.0000 | False |
+| Logistic Regression | XGBoost | 24 | 21 | 0.7660 | 1.0000 | False |
+| Logistic Regression | CatBoost | 19 | 16 | 0.7359 | 1.0000 | False |
+| Logistic Regression | MLP | 35 | 24 | 0.1925 | 1.0000 | False |
+| Logistic Regression | TabNet | 40 | 24 | 0.0599 | 0.8392 | False |
+| Random Forest | XGBoost | 18 | 13 | 0.4731 | 1.0000 | False |
+| Random Forest | CatBoost | 24 | 19 | 0.5424 | 1.0000 | False |
+| Random Forest | MLP | 38 | 25 | 0.1299 | 1.0000 | False |
+| Random Forest | TabNet | 45 | 27 | 0.0444 | 0.6656 | False |
+| XGBoost | CatBoost | 13 | 13 | 1.0000 | 1.0000 | False |
+| XGBoost | MLP | 35 | 27 | 0.3742 | 1.0000 | False |
+| XGBoost | TabNet | 37 | 24 | 0.1237 | 1.0000 | False |
+| CatBoost | MLP | 32 | 24 | 0.3497 | 1.0000 | False |
+| CatBoost | TabNet | 35 | 22 | 0.1112 | 1.0000 | False |
+| MLP | TabNet | 37 | 32 | 0.6305 | 1.0000 | False |
+
+**Nhận xét kịch bản B:**
+* **Không có bất kỳ cặp mô hình nào khác biệt có ý nghĩa thống kê** (tất cả 15 cặp đều có $p_{\text{Holm}} \ge 0.6658$).
+* **Ý nghĩa thực tiễn:** Khi loại bỏ `Triglycerides`, lợi thế tuyến tính tuyệt đối của *Logistic Regression* và *MLP* biến mất. Mọi kiến trúc mô hình đều đạt mức hiệu năng tương đương nhau vì tín hiệu còn lại chủ yếu dồn vào `Total cholesterol` và `HDL cholesterol`. (Cặp *Random Forest* vs *TabNet* có $p = 0.0444$ nhưng sau hiệu chỉnh Holm tăng lên $0.6658$ nên không đủ bằng chứng kết luận).
+
+#### Kịch bản C
+
+| Mô hình A | Mô hình B | A đúng B sai | A sai B đúng | p | p_Holm | Có ý nghĩa (p_Holm < 0.05)? |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Logistic Regression | Random Forest | 68 | 152 | 0.0000 | 0.0000 | True |
+| Logistic Regression | XGBoost | 63 | 158 | 0.0000 | 0.0000 | True |
+| Logistic Regression | CatBoost | 54 | 142 | 0.0000 | 0.0000 | True |
+| Logistic Regression | MLP | 69 | 108 | 0.0042 | 0.0249 | True |
+| Logistic Regression | TabNet | 91 | 121 | 0.0461 | 0.2307 | False |
+| Random Forest | XGBoost | 54 | 65 | 0.3594 | 1.0000 | False |
+| Random Forest | CatBoost | 54 | 58 | 0.7770 | 1.0000 | False |
+| Random Forest | MLP | 105 | 60 | 0.0006 | 0.0040 | True |
+| Random Forest | TabNet | 117 | 63 | 0.0001 | 0.0006 | True |
+| XGBoost | CatBoost | 64 | 57 | 0.5856 | 1.0000 | False |
+| XGBoost | MLP | 115 | 59 | 0.0000 | 0.0002 | True |
+| XGBoost | TabNet | 127 | 62 | 0.0000 | 0.0000 | True |
+| CatBoost | MLP | 90 | 41 | 0.0000 | 0.0002 | True |
+| CatBoost | TabNet | 106 | 48 | 0.0000 | 0.0000 | True |
+| MLP | TabNet | 84 | 75 | 0.5259 | 1.0000 | False |
+
+**Nhận xét kịch bản C:**
+* **Cục diện đảo chiều hoàn toàn — nhóm mô hình cây quyết định thống trị:** Khi mất toàn bộ các xét nghiệm lipid máu, *Random Forest*, *XGBoost* và *CatBoost* đều vượt trội có ý nghĩa thống kê trước *Logistic Regression* ($p_{\text{Holm}} < 0.0001$), *MLP* ($p_{\text{Holm}} \le 0.0040$) và *TabNet* ($p_{\text{Holm}} \le 0.0006$).
+* **Tương đồng nội bộ trong từng nhóm:** Giữa 3 mô hình cây (*RF, XGBoost, CatBoost*) không có sự khác biệt thống kê ($p_{\text{Holm}} \ge 1.0000$). Tương tự, giữa 2 mô hình mạng nơ-ron (*MLP* và *TabNet*) cũng không có chênh lệch đáng kể ($p_{\text{Holm}} = 1.0000$). Điều này cho thấy với dữ liệu bảng phi lipid có tín hiệu yếu và quan hệ phi tuyến phức tạp, mô hình cây tổng hợp (ensemble trees) ổn định và hiệu quả hơn hẳn mạng nơ-ron hay hồi quy tuyến tính.
+
+---
+
+### 5.2 Phân tích độ nhạy (Sensitivity Analysis: Robustness of Scenarios A and C)
+
+| Phân tích (thay đổi so với tham chiếu) | Kịch bản A macro-F1 (RF / XGB) | Kịch bản C macro-F1 (RF / XGB) | Nhận xét |
+| :--- | :---: | :---: | :--- |
+| **Tham chiếu:** pipeline mặc định, SMOTE, 5 lớp | 0.8389 / 0.9262 | 0.2372 / 0.2184 | Mốc cơ sở cho mọi dòng bên dưới |
+| **Gộp lớp High + Very high** (4 lớp) | 0.8516 / 0.9354 | 0.3035 / 0.2792 | Cải thiện nhẹ; kịch bản C vẫn gần mức ngẫu nhiên 4 lớp |
+| **Không xử lý mất cân bằng lớp** | 0.7612 / 0.8930 | 0.2012 / 0.1994 | SMOTE giúp tăng +0.04 đến +0.08 ở kịch bản A, không tác dụng rõ ở kịch bản C |
+| **class_weight='balanced'** (chỉ RF) | 0.8292 / — | 0.1938 / — | Tương đương SMOTE ở A, kém hơn ở C |
+| **Hồi quy LDL-C, sau đó áp ngưỡng ATP III** (Ridge / RF regressor) | 0.9826 / 0.9169 | 0.1637 / 0.2065 | Ridge vượt trội các bộ phân loại tuyến tính ở A, không hiệu quả ở C |
+| **Thêm khối sinh hóa BIOPRO** (+15 đặc trưng) | 0.8465 / 0.8786 | 0.2360 / 0.2424 | Cải thiện không đáng kể; XGBoost giảm ở A |
+| **Loại bỏ từng bước chọn lọc đặc trưng (RF):** no corr / no VIF / no kbest / no embedded | 0.8042 / 0.8389 / 0.8026 / 0.8006 | 0.2083 / 0.2372 / 0.2474 / 0.2222 | Đạt mức tăng nhẹ +0.024 ở A khi bỏ kbest hoặc embedded; các thay đổi ở C nằm trong biên độ nhiễu |
+
+**Diễn giải kết quả phân tích độ nhạy:**
+* **Gộp lớp (4 lớp):** Việc gộp hai lớp hiếm nhất (`High` và `Very high`) giúp macro-F1 tăng nhẹ ở cả A (RF: +0.0127, XGB: +0.0092) và C (RF: +0.0663, XGB: +0.0608). Tuy nhiên, điểm của kịch bản C (0.2792–0.3035) vẫn chỉ nhỉnh hơn mức đoán ngẫu nhiên của bài toán 4 lớp (0.25), khẳng định nút thắt của kịch bản C nằm ở việc *thiếu thông tin dự báo* chứ không chỉ do chia nhiều lớp hay mất cân bằng.
+* **Chiến lược xử lý mất cân bằng lớp:** Ở kịch bản A, dùng **SMOTE** mang lại lợi ích rõ rệt (+0.0777 với RF và +0.0332 với XGB so với không xử lý) và nhỉnh hơn nhẹ so với `class_weight='balanced'` (RF: 0.8389 vs 0.8292). Ngược lại, ở kịch bản C cả SMOTE lẫn `class_weight` (0.1938) đều không tạo ra đột phá vì không gian đặc trưng phi lipid không tách biệt tốt các lớp.
+* **Hướng tiếp cận hồi quy rồi áp ngưỡng (Regression-then-threshold):** Đạt kết quả rất ấn tượng ở kịch bản A, đặc biệt với **Ridge** (0.9826 — vượt trội toàn bộ các mô hình phân loại do khai thác trực tiếp bản chất tuyến tính của công thức Friedewald) và RF regressor (0.9169). Tuy nhiên ở kịch bản C, hướng này còn kém hơn phân loại trực tiếp (Ridge tụt xuống 0.1637, RF regressor còn 0.2065).
+* **Bổ sung thêm 15 chỉ số sinh hóa máu (`BIOPRO`):** Không giúp cải thiện đáng kể hiệu năng chung. Ở kịch bản A, RF chỉ tăng rất nhẹ (+0.0076) trong khi XGBoost lại giảm mạnh (từ 0.9262 xuống 0.8786, tức -0.0476) do nhiễu chiều dữ liệu; ở kịch bản C, RF gần như giữ nguyên (0.2360) và XGBoost chỉ tăng nhẹ (+0.0240). Điều này cho thấy các chỉ số sinh hóa ngoài lipid chứa lượng tín hiệu bổ sung rất hạn chế đối với phân tầng LDL-C.
+* **Tác động của từng bước chọn lọc đặc trưng (RF):** Ở kịch bản A, cả ba bước `corr`, `kbest` và `embedded` đều chứng minh được vai trò quan trọng khi loại bỏ bất kỳ bước nào cũng làm macro-F1 giảm khoảng 0.035–0.038 (lần lượt xuống 0.8042, 0.8026 và 0.8006), còn bỏ `VIF` không làm thay đổi kết quả (0.8389). Ở kịch bản C, các biến động đều rất nhỏ (0.2083–0.2474, nằm trong biên độ nhiễu). Như vậy, pipeline mặc định hiện tại đã hoạt động tối ưu và kết luận cốt lõi của nghiên cứu là.
 
 ## 6. Tự đánh giá theo bộ tiêu chuẩn FAIR, TRIPOD+AI và PROBAST+AI
 
