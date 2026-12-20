@@ -8,7 +8,7 @@ Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSD
 - **Mục tiêu cụ thể:**
   - So sánh ba kịch bản đầu vào dưới cùng một pipeline: A (lipid và không xâm lấn), B (bỏ triglyceride), C (chỉ không xâm lấn).
   - So sánh sáu mô hình thuộc ba nhóm: tuyến tính (Logistic Regression), cây tổ hợp (Random Forest, XGBoost, CatBoost) và mạng nơ-ron (MLP, TabNet).
-  - Kiểm soát rò rỉ dữ liệu và báo cáo kết quả kèm khoảng tin cậy 95%.
+  - Kiểm soát rò rỉ dữ liệu và báo cáo kết quả kèm khoảng tin cậy 95%. 
 
 ## Mô tả dữ liệu
 - **Nguồn gốc:** Bộ dữ liệu khảo sát dinh dưỡng và sức khỏe quốc gia Hoa Kỳ CDC/NCHS NHANES chu kỳ 2021–2023 (các tệp `.xpt` hậu tố `_L`: `DEMO`, `BMX`, `TRIGLY`, `TCHOL`, `HDL`, `SMQ`, `PAQ`, `SLQ`, `BPXO`, và tùy chọn `BIOPRO`). Bản tham khảo cấu trúc trên Kaggle: `rasikaekanayakadevlk/ldl-cholesterol-and-lifestyle-nhanesbased-dataset`.
