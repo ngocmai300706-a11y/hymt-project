@@ -1,52 +1,105 @@
-# Tóm tắt đề tài
+# Can Non-Invasive Features Classify LDL Cholesterol Levels? Comparing Machine Learning models in NHANES 2021–2023
 
-- **Đề tài:** Phân loại mức LDL-Cholesterol từ các yếu tố xâm lấn (lipid máu) và không xâm lấn — đề tài tự đề xuất
-- **Nhóm:** n16 (MSSV: 202414823, 202414851)
-- **Mô hình so sánh (6):** mô hình tuyến tính Logistic Regression (mốc tham chiếu); mô hình cây Random Forest, XGBoost, CatBoost; mạng nơ-ron MLP, TabNet + SHAP để giải thích
-- **Kết quả kịch bản A (lipid + không xâm lấn, tập test n = 623):** Logistic Regression có CV macro-F1 cao nhất 0,9695 ± 0,0129 (test: macro-F1 0,9508, accuracy 0,9791, QWK 0,9900); MLP có macro-F1 trên tập test cao nhất 0,9602 (accuracy 0,9695, QWK 0,9852; CV macro-F1 0,9157 ± 0,0308). Khác biệt giữa hai mô hình chưa có ý nghĩa thống kê (McNemar–Holm, p = 0,41)
-- **Kết quả kịch bản B (như A nhưng bỏ TG):** macro-F1 trên tập test khoảng 0,77–0,81; Logistic Regression có CV macro-F1 cao nhất 0,7792 ± 0,0311 (test: macro-F1 0,8060, accuracy 0,8507, QWK 0,9269), XGBoost có macro-F1 trên tập test cao nhất 0,8099
-- **Kết quả kịch bản C (chỉ biến không xâm lấn):** macro-F1 trên tập test chỉ khoảng 0,20–0,28, cho thấy các biến này có thể chưa đủ để phân loại 5 mức LDL-C
-- **Lưu ý khi đọc kết quả:** LDL-C trong NHANES được tính từ TC, HDL-C và TG, nên kịch bản A được xem là cận trên
-## Cấu trúc thư mục
+Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSDS)**.
 
-| Thư mục | Nội dung |
-|---|---|
-| `report/REPORT.md` | Báo cáo rút gọn (phương pháp, kết quả, kiểm tra rò rỉ, hạn chế) + `report/figures/` |
-| `slides/` | Slide thuyết trình (.pptx, bản cập nhật theo kết quả cuối) |
-| `src/` | Mã nguồn tách từ notebook (xem bảng dưới) |
-| `scripts/tests/test_pipeline.py` | Test chống rò rỉ nhãn và tính nhất quán dữ liệu |
-| `notebooks/` | Notebook Colab gốc, còn nguyên output của lần chạy cuối |
-| `results/` | Log output của từng script trong lần chạy cuối (để đối chiếu số liệu trong báo cáo/slide) |
-| `data/CHECKSUMS.txt` | SHA-256 của 10 file .XPT đã dùng (dữ liệu không commit vào repo) |
+## Mục tiêu dự án
+- **Bài toán y sinh:** LDL-C là yếu tố nguyên nhân của bệnh tim mạch do xơ vữa (ASCVD), và các mức LDL-C theo NCEP ATP III được dùng để định hướng điều trị. Dự án phân loại LDL-C thành 5 mức: `Optimal` (< 100 mg/dL), `Near optimal` (100–129), `Borderline high` (130–159), `High` (160–189) và `Very high` (≥ 190).
+- **Câu hỏi nghiên cứu chính:** Ở người trưởng thành trong NHANES 2021–2023, biến không xâm lấn (*non-invasive*: nhân khẩu học, nhân trắc, huyết áp/mạch, lối sống, kinh tế xã hội) mang bao nhiêu thông tin để phân loại 5 mức LDL-C, so với biến xâm lấn (*invasive*: xét nghiệm lipid máu)?
+- **Mục tiêu cụ thể:**
+  - So sánh ba kịch bản đầu vào dưới cùng một pipeline: A (lipid và không xâm lấn), B (bỏ triglyceride), C (chỉ không xâm lấn).
+  - So sánh sáu mô hình thuộc ba nhóm: tuyến tính (Logistic Regression), cây tổ hợp (Random Forest, XGBoost, CatBoost) và mạng nơ-ron (MLP, TabNet).
+  - Kiểm soát rò rỉ dữ liệu và báo cáo kết quả kèm khoảng tin cậy 95%. 
 
-| Script | Việc làm | Output |
-|---|---|---|
-| `src/download_data.py` | Tải 10 file NHANES `_L.xpt` từ CDC vào `data/raw/` | `data/raw/*.xpt`, `download_log.txt` |
-| `src/make_checksums.py` | Tính SHA-256 các file đã tải | `data/CHECKSUMS.txt` |
-| `src/ldl_common.py` | Hàm dùng chung: nạp/ghép dữ liệu, gán nhãn, pipeline, mô hình, chỉ số |  |
-| `src/data_audit.py` | Kiểm kê dữ liệu, truy vết số cột, kiểm tra ngoại lai, phân bố lớp | `reports/audit/` |
-| `src/run_analysis.py` | Mô hình chính (kịch bản A), CV 5-fold, bootstrap CI, McNemar + Holm | `reports/analysis/` |
-| `src/run_ablation.py` | Kịch bản A/B/C/D, kiểm định H1, H2 | `reports/ablation/` |
-| `src/leakage_checks.py` | Baseline Friedewald, pipeline cố ý rò rỉ, kiểm định hoán vị nhãn | `reports/leakage/` |
-| `src/run_shap.py`, `src/run_shap_all_models.py` | SHAP lớp Very high cho 1 hoặc cả 5 mô hình | `reports/shap/` |
+## Mô tả dữ liệu
+- **Nguồn gốc:** Bộ dữ liệu khảo sát dinh dưỡng và sức khỏe quốc gia Hoa Kỳ CDC/NCHS NHANES chu kỳ 2021–2023 (các tệp `.xpt` hậu tố `_L`: `DEMO`, `BMX`, `TRIGLY`, `TCHOL`, `HDL`, `SMQ`, `PAQ`, `SLQ`, `BPXO`, và tùy chọn `BIOPRO`). Bản tham khảo cấu trúc trên Kaggle: `rasikaekanayakadevlk/ldl-cholesterol-and-lifestyle-nhanesbased-dataset`.
+- **Cỡ mẫu:** Từ 3,996 người tham gia có dữ liệu trong `TRIGLY_L` (mẫu nhịn ăn buổi sáng) sau làm sạch còn **3,115 người lớn** với **62 đặc trưng** (4 biến lipid, gồm cả `LBXTLG_log`, và 58 biến không lipid).
+- **Biến chính & phân bố nhãn:** Biến mục tiêu `ldlc_level` được tạo từ `LBDLDL` bằng `np.digitize` theo các ngưỡng `[100, 130, 160, 190]` mg/dL:
+  - Lớp 0 (`Optimal`): 1,344 mẫu (43.1%)
+  - Lớp 1 (`Near optimal`): 941 mẫu (30.2%)
+  - Lớp 2 (`Borderline high`): 566 mẫu (18.2%)
+  - Lớp 3 (`High`): 209 mẫu (6.7%)
+  - Lớp 4 (`Very high`): 55 mẫu (1.8%)
+- **Giấy phép:** Dữ liệu mở công khai của NCHS/CDC (tuân thủ quy định không cố gắng tái nhận diện người tham gia). Giấy phép bản Kaggle tham khảo: [CC0 1.0 Universal (Public Domain Dedication)](https://creativecommons.org/publicdomain/zero/1.0/).
 
-## Cách chạy lại (reproducibility)
+## Quy trình làm việc
 
-Chạy từ thư mục `submissions/ldl_cholesterol_levels_classification-n16/`:
+**Tổng quan:**
+Dữ liệu thô (`data/raw/*.xpt`) → `notebooks/01_cleaning` → `02_eda` → `03_modeling` → `04_ablation` → `05_shap` → `reports/`.
+Các notebook gọi cùng mã nguồn trong `src/`, nên có thể chạy bằng dòng lệnh hoặc bằng notebook và cho cùng kết quả (seed 42).
+
+**Quy trình chi tiết của nhóm:**
+
+1. **Tiền xử lý & gán nhãn** (`src/data_audit.py`, `src/ldl_common.py`): Thu thập tệp `.xpt` → ghép bảng theo mã định danh `SEQN` → làm sạch dữ liệu (người lớn ≥ 18 tuổi, BMI 10–90, đổi mã "từ chối/không biết" của các biến `PAQ`, `SMQ`, `SLQ`, `PAD`, `SMD` thành `NaN`) → gán nhãn `ldlc_level` 5 lớp theo ATP III từ `LBDLDL` (mốc 100/130/160/190 mg/dL) → loại biến nhiễu/rò rỉ theo kiến thức miền (mọi biến LDL, trọng số khảo sát, cờ trạng thái, bản đơn vị SI trùng lặp, nhóm sinh hóa BIOPRO).
+
+2. **Kịch bản đầu vào** (`src/ldl_common.py`): Giữ nguyên nhãn và tập mẫu, chỉ thay đổi nhóm biến lipid đưa vào mô hình.
+
+   | Kịch bản | Đầu vào | Mục đích |
+   |---|---|---|
+   | A | TC + HDL + TG + biến non-invasive | Cận trên, vì nhãn được tính từ các biến lipid |
+   | B | TC + HDL + biến non-invasive (bỏ TG) | Đánh giá vai trò của TG |
+   | C | Chỉ biến non-invasive (bỏ toàn bộ xét nghiệm lipid) | Xem xét thông tin của riêng biến non-invasive; kết luận chính dựa trên kịch bản này |
+
+3. **Phân chia dữ liệu:** Chia tập huấn luyện/kiểm thử tỷ lệ 80/20 phân tầng (`stratified`, `seed = 42`). Chia **một lần duy nhất** trước mọi bước xử lý, nên mọi kịch bản dùng chung tập mẫu.
+
+4. **Workflow học máy (`ImbPipeline` trong 5-fold Cross-Validation):** Lọc giá trị khuyết (`missing`, bỏ cột thiếu ≥ 40%) → chuẩn hóa (`StandardScaler`) → điền khuyết (`KNNImputer`) → lọc phương sai (`VarianceThreshold`) → lọc tương quan (`CorrelationFilter(0.85)`) → lọc đa cộng tuyến (`VIFFilter(10)`) → chọn đặc trưng (`SelectKBest(ANOVA, 15)` kết hợp `RF embedded`) → cân bằng lớp (`SMOTE`) → huấn luyện mô hình. Mọi bước lọc/chọn đặc trưng chỉ được fit trên dữ liệu huấn luyện của từng fold để tránh rò rỉ.
+
+5. **Mô hình theo nhóm** (`src/run_analysis.py`, `src/run_ablation.py`):
+   - Tuyến tính (mốc tham chiếu): Logistic Regression.
+   - Cây tổ hợp: Random Forest, XGBoost, CatBoost.
+   - Mạng nơ-ron: MLP, TabNet.
+   - Siêu tham số được tìm ngẫu nhiên (20 tổ hợp; 5 với TabNet) bằng 3-fold CV trên tập huấn luyện. Mô hình cuối là mô hình có CV macro-F1 cao nhất (Logistic Regression).
+
+6. **Đánh giá:** Huấn luyện trên toàn bộ tập huấn luyện và đánh giá trên tập kiểm thử bằng các chỉ số: `Accuracy`, `Macro-F1`, `Quadratic Weighted Kappa (QWK)`, độ chính xác sai lệch tối đa 1 bậc (`Within-1 accuracy`), `AUC` one-vs-rest và `Brier`. Báo cáo kèm khoảng tin cậy 95% (bootstrap phân tầng 2,000 lần), kiểm định McNemar chính xác có hiệu chỉnh Holm để so sánh mô hình, hiệu chuẩn (intercept, slope) và SHAP (`src/run_shap.py`).
+
+7. **Kiểm tra rò rỉ nhãn & độ nhạy** (`src/leakage_checks.py`, `src/run_ablation.py --sensitivity`): Kiểm định hoán vị nhãn trên toàn bộ pipeline (100 lần, kịch bản C), pipeline cố ý rò rỉ để đối chứng, và các phân tích độ nhạy (gộp lớp, cách xử lý mất cân bằng, hồi quy rồi cắt ngưỡng, thêm/bớt khối BIOPRO và từng bước tiền xử lý).
+
+**Thứ tự chạy bằng dòng lệnh:**
 
 ```bash
 pip install -r requirements.txt
-python src/download_data.py --out data/raw       # tải 10 file .XPT (~vài chục MB) từ CDC
-python src/make_checksums.py                      # so khớp với data/CHECKSUMS.txt
-python src/data_audit.py
-python src/run_analysis.py                        # ~vài phút; TabNet chậm nhất
-python src/run_ablation.py
-python src/leakage_checks.py                      # 100 lần hoán vị nhãn
-python src/run_shap.py
-python src/run_shap_all_models.py                 # MLP/TabNet dùng KernelExplainer, chậm
-python tests/test_pipeline.py
+python scripts/download_data.py                  # tải .xpt vào data/raw/
+python scripts/make_checksums.py                 # ghi mã SHA-256
+python src/data_audit.py                         # kiểm toán dữ liệu
+python src/run_analysis.py --scenario A          # mô hình chính 
+python src/run_ablation.py --sensitivity         # so sánh kịch bản A/B/C và độ nhạy
+python src/leakage_checks.py --n-perm 100        # kiểm tra rò rỉ nhãn
+python src/run_shap.py                           # SHAP
+pytest -q                                        # chạy kiểm thử
 ```
-Hoặc mở `notebooks/LDL_classification_N16.ipynb` trên Google Colab và chạy tuần tự các cell.
 
-- **Dữ liệu:** NHANES 2021– 2023, các file `DEMO_L, BMX_L, TRIGLY_L, TCHOL_L, HDL_L, SMQ_L, PAQ_L, SLQ_L, BPXO_L, BIOPRO_L` tại <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?Cycle=2021-2023>. Dữ liệu công khai, đã khử định danh; không chứa dữ liệu bệnh nhân thật của nhóm. Thư mục `data/raw/` ( trên googlecolab) không được commit.
+## Cài đặt và thực thi
+Cần Python 3.12 trở lên và Git (hoặc dùng GitHub Codespaces). Chạy được trên Windows, macOS, Linux.
+
+```bash
+python run.py setup       # cài đặt, chạy một lần
+python run.py data        # lấy hoặc sinh dữ liệu
+python run.py analysis    # chạy notebook theo thứ tự
+python run.py check       # kiểm tra theo mốc trong project.yml; thêm M1..M4 để chọn mốc
+python run.py report      # sinh báo cáo tiến độ
+```
+
+Kết quả mỗi mục kiểm tra là `ĐẠT`, `LỖI` hoặc `CHƯA KIỂM TRA`.
+
+**Môi trường của nhóm:** thư viện học máy cài thêm gồm `scikit-learn`, `imbalanced-learn`, `xgboost`, `catboost`, `pytorch-tabnet`, `shap`. Seed cố định `random_state = 42`. Các script chi tiết và thứ tự chạy ở mục 3.
+
+## Giới hạn của nghiên cứu
+
+Nghiên cứu này có một số hạn chế cần lưu ý khi diễn giải kết quả và định hướng phát triển:
+
+- **Nhãn là giá trị tính toán, không đo trực tiếp:** `LBDLDL` được tính từ TC, HDL và Triglyceride theo công thức Friedewald, nên kết quả kịch bản A được xem là cận trên.
+- **Thiên kiến chọn mẫu:** `LBDLDL` chỉ có khi TG ≤ 400 mg/dL (TG lớn nhất trong mẫu là 399 mg/dL) và chỉ có ở mẫu nhịn ăn buổi sáng, nên các ca TG rất cao bị loại và mô hình có thể kém trên nhóm này.
+- **Hạn chế dự báo của nhóm biến không xâm lấn (*non-invasive*):** Các mô hình chỉ dùng biến *non-invasive* (nhân khẩu học, nhân trắc, huyết áp, lối sống) đạt macro-F1 kiểm thử 0.20–0.28, AUC 0.56–0.61 và accuracy 0.26–0.41, gần mức ngẫu nhiên. Các biến này có thể không đủ để thay thế xét nghiệm lipid máu.
+- **Mất cân bằng lớp nghiêm trọng:** Lớp `Very high` (≥ 190 mg/dL) chỉ có 55 mẫu trong toàn bộ dữ liệu (1.77%), tương ứng 11 mẫu trên tập kiểm thử. Ở kịch bản A, cả 6 mô hình nhận diện đúng 10/11 ca (recall 0.91), nhưng khoảng tin cậy 95% rất rộng (khoảng 0.59–1.00), nên kết luận về lớp này chỉ mang tính mô tả.
+- **Phương pháp luận và thiết kế mẫu:**
+  - Chỉ có một lần phân chia huấn luyện/kiểm thử ngẫu nhiên tỷ lệ 80/20 trên một chu kỳ NHANES (2021–2023), chưa có tập kiểm định độc lập bên ngoài.
+  - Chưa áp dụng trọng số khảo sát phức hợp của NHANES khi huấn luyện, nên kết quả có thể chưa đại diện cho toàn bộ dân số Hoa Kỳ.
+  - Chưa đánh giá hiệu năng theo giới tính, nhóm tuổi và chủng tộc.
+  - Kế hoạch phân tích thống kê được viết sau khi chạy mô hình nên một phần các so sánh là hậu nghiệm.
+- **Khả năng ngoại suy quần thể:** Dữ liệu từ người dân Hoa Kỳ chưa được hiệu chỉnh hay kiểm chứng trên người Việt Nam hoặc các chu kỳ khác.
+
+## Giấy phép
+
+- **Dữ liệu nghiên cứu:**
+  - Bộ dữ liệu gốc NHANES 2021–2023 thuộc phạm vi công cộng do Trung tâm Thống kê Y tế Quốc gia Hoa Kỳ (NCHS/CDC) cung cấp miễn phí cho mục đích nghiên cứu khoa học, kèm điều khoản bắt buộc không được sử dụng dữ liệu để tái nhận diện danh tính người tham gia khảo sát.
+  - Bộ dữ liệu tham khảo trên Kaggle (`rasikaekanayakadevlk/ldl-cholesterol-and-lifestyle-nhanesbased-dataset`): phát hành theo giấy phép [CC0 1.0 Universal (Public Domain Dedication)](https://creativecommons.org/publicdomain/zero/1.0/); dữ liệu có nguồn gốc từ NHANES.
 
