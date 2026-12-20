@@ -2,8 +2,11 @@
 
 - **Đề tài:** Phân loại mức LDL-Cholesterol từ các yếu tố xâm lấn (lipid máu) và không xâm lấn — đề tài tự đề xuất
 - **Nhóm:** n16 (MSSV: 202414823, 202414851)
-- **Mô hình chính:** CatBoost, MLP, TabNet + SHAP để giải thích
-- **Kết quả nổi bật (kịch bản A, tập test n = 623):** MLP macro-F1 0,9533,accuracy 0,9551, QWK 0,9784; MLP cũng có CV macro-F1 cao nhất 0,9012 ± 0,0242 (TabNet sát sau: 0,8978 ± 0,0229)
+- **Mô hình so sánh (6):** mô hình tuyến tính Logistic Regression (mốc tham chiếu); mô hình cây Random Forest, XGBoost, CatBoost; mạng nơ-ron MLP, TabNet + SHAP để giải thích
+- **Kết quả kịch bản A (lipid + không xâm lấn, tập test n = 623):** Logistic Regression có CV macro-F1 cao nhất 0,9695 ± 0,0129 (test: macro-F1 0,9508, accuracy 0,9791, QWK 0,9900); MLP có macro-F1 trên tập test cao nhất 0,9602 (accuracy 0,9695, QWK 0,9852; CV macro-F1 0,9157 ± 0,0308). Khác biệt giữa hai mô hình chưa có ý nghĩa thống kê (McNemar–Holm, p = 0,41)
+- **Kết quả kịch bản B (như A nhưng bỏ TG):** macro-F1 trên tập test khoảng 0,77–0,81; Logistic Regression có CV macro-F1 cao nhất 0,7792 ± 0,0311 (test: macro-F1 0,8060, accuracy 0,8507, QWK 0,9269), XGBoost có macro-F1 trên tập test cao nhất 0,8099
+- **Kết quả kịch bản C (chỉ biến không xâm lấn):** macro-F1 trên tập test chỉ khoảng 0,20–0,28, cho thấy các biến này có thể chưa đủ để phân loại 5 mức LDL-C
+- **Lưu ý khi đọc kết quả:** LDL-C trong NHANES được tính từ TC, HDL-C và TG, nên kịch bản A được xem là cận trên
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |
