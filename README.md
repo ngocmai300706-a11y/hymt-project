@@ -39,21 +39,6 @@ Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSD
 
 **Lưu ý:** Thư mục `reports/` không được tạo sẵn trên GitHub. Mã nguồn tự tạo thư mục này khi chạy trên Google Colab, và kết quả nằm trong bộ nhớ của phiên Colab. 
 
-## Cài đặt và thực thi
-
-Chạy các lệnh sau **từ thư mục bài nộp của nhóm**:
-
-```bash
-pip install numpy pandas scipy scikit-learn imbalanced-learn xgboost catboost pytorch-tabnet shap matplotlib
-python src/download_data.py
-python src/make_checksums.py
-python src/data_audit.py
-python src/run_analysis.py --scenario A
-python src/run_ablation.py
-python src/leakage_checks.py --n-perm 100
-python src/run_shap.py
-python src/run_shap_all_models.py
-```
 **Quy trình chi tiết của nhóm:**
 
 1. **Tiền xử lý & gán nhãn** (`src/data_audit.py`, `src/ldl_common.py`): Thu thập tệp `.xpt` → ghép bảng theo mã định danh `SEQN` → làm sạch dữ liệu (người lớn ≥ 18 tuổi, BMI 10–90, đổi mã "từ chối/không biết" của các biến `PAQ`, `SMQ`, `SLQ`, `PAD`, `SMD` thành `NaN`) → gán nhãn `ldlc_level` 5 lớp theo ATP III từ `LBDLDL` (mốc 100/130/160/190 mg/dL) → loại biến nhiễu/rò rỉ theo kiến thức miền (mọi biến LDL, trọng số khảo sát, cờ trạng thái, bản đơn vị SI trùng lặp, nhóm sinh hóa BIOPRO).
@@ -83,15 +68,15 @@ python src/run_shap_all_models.py
 **Thứ tự chạy bằng dòng lệnh:**
 
 ```bash
-pip install -r requirements.txt
-python scripts/download_data.py                  # tải .xpt vào data/raw/
-python scripts/make_checksums.py                 # ghi mã SHA-256
-python src/data_audit.py                         # kiểm toán dữ liệu
-python src/run_analysis.py --scenario A          # mô hình chính 
-python src/run_ablation.py --sensitivity         # so sánh kịch bản A/B/C và độ nhạy
-python src/leakage_checks.py --n-perm 100        # kiểm tra rò rỉ nhãn
-python src/run_shap.py                           # SHAP
-pytest -q                                        # chạy kiểm thử
+pip install numpy pandas scipy scikit-learn imbalanced-learn xgboost catboost pytorch-tabnet shap matplotlib
+python src/download_data.py
+python src/make_checksums.py
+python src/data_audit.py
+python src/run_analysis.py --scenario A
+python src/run_ablation.py
+python src/leakage_checks.py --n-perm 100
+python src/run_shap.py
+python src/run_shap_all_models.py
 ```
 
 ## Cài đặt và thực thi
