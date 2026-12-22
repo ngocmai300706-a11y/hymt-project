@@ -1,4 +1,4 @@
-# Tạo data/data_dictionary.md từ bản nháp của data_audit
+
 import os
 import pandas as pd
 
