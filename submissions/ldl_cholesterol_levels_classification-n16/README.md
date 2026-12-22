@@ -23,9 +23,21 @@ Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSD
 
 ## Quy trình làm việc
 
-**Tổng quan:**
-Dữ liệu thô (`data/raw/*.xpt`) → `notebooks/01_cleaning` → `02_eda` → `03_modeling` → `04_ablation` → `05_shap` → `reports/`.
-Các notebook gọi cùng mã nguồn trong `src/`, nên có thể chạy bằng dòng lệnh hoặc bằng notebook và cho cùng kết quả (seed 42).
+**Tổng quan:** Tải dữ liệu NHANES (`data/raw/*.xpt`) → kiểm toán dữ liệu → huấn luyện và đánh giá mô hình → so sánh kịch bản A/B/C → kiểm tra rò rỉ → giải thích bằng SHAP. Kết quả được lưu vào `reports/`.
+
+| File trong `src/` | Chức năng | Kết quả |
+|---|---|---|
+| `download_data.py` | Tải các tệp `.xpt` từ CDC | `data/raw/` |
+| `make_checksums.py` | Ghi mã SHA-256 của dữ liệu | `data/CHECKSUMS.txt` |
+| `ldl_common.py` | Mã dùng chung: đọc, làm sạch, gán nhãn, pipeline, đánh giá | (không chạy trực tiếp) |
+| `data_audit.py` | Kiểm toán dữ liệu, phân bố lớp, giá trị khuyết | `reports/audit/` |
+| `run_analysis.py` | Huấn luyện và đánh giá mô hình (mặc định kịch bản A) | `reports/analysis/` |
+| `run_ablation.py` | So sánh kịch bản A/B/C và phân tích độ nhạy | `reports/ablation/` |
+| `leakage_checks.py` | Kiểm tra rò rỉ nhãn (mặc định kịch bản C) | `reports/leakage/` |
+| `run_shap.py` | SHAP cho một mô hình | `reports/shap/` |
+| `run_shap_all_models.py` | So sánh SHAP giữa các mô hình (kịch bản A, lớp Very high) | `reports/shap/` |
+
+**Lưu ý:** Thư mục `reports/` không được tạo sẵn trên GitHub. Mã nguồn tự tạo thư mục này khi chạy trên Google Colab, và kết quả nằm trong bộ nhớ của phiên Colab. 
 
 **Quy trình chi tiết của nhóm:**
 
@@ -56,15 +68,15 @@ Các notebook gọi cùng mã nguồn trong `src/`, nên có thể chạy bằng
 **Thứ tự chạy bằng dòng lệnh:**
 
 ```bash
-pip install -r requirements.txt
-python scripts/download_data.py                  # tải .xpt vào data/raw/
-python scripts/make_checksums.py                 # ghi mã SHA-256
-python src/data_audit.py                         # kiểm toán dữ liệu
-python src/run_analysis.py --scenario A          # mô hình chính 
-python src/run_ablation.py --sensitivity         # so sánh kịch bản A/B/C và độ nhạy
-python src/leakage_checks.py --n-perm 100        # kiểm tra rò rỉ nhãn
-python src/run_shap.py                           # SHAP
-pytest -q                                        # chạy kiểm thử
+pip install numpy pandas scipy scikit-learn imbalanced-learn xgboost catboost pytorch-tabnet shap matplotlib
+python src/download_data.py
+python src/make_checksums.py
+python src/data_audit.py
+python src/run_analysis.py --scenario A
+python src/run_ablation.py
+python src/leakage_checks.py --n-perm 100
+python src/run_shap.py
+python src/run_shap_all_models.py
 ```
 
 ## Cài đặt và thực thi
