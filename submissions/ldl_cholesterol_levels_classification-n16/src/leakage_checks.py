@@ -1,7 +1,4 @@
-"""
-leakage_checks.py - Kiểm tra rò rỉ nhãn .
-Đã tối ưu chạy độc lập trên Google Colab và triệt tiêu các lỗi thiếu hàm từ ldl_common.
-"""
+
 import argparse
 import importlib
 import os
