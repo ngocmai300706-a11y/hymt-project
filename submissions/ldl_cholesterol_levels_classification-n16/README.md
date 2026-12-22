@@ -1,4 +1,4 @@
-# Can Non-Invasive Features Classify LDL Cholesterol Levels? Comparing Machine Learning models in NHANES 2021–2023
+# LDL Cholesterol Level Classification: Comparing Lipid and Non-Invasive Determinants in NHANES 2021–2023
 
 Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSDS)**.
 
