@@ -1,7 +1,4 @@
-"""
-run_shap.py - SHAP cho mô hình cây trên các đặc trưng đã chọn .
-Đã tối ưu chạy trực tiếp trên Google Colab và phòng ngừa lỗi thiếu thuộc tính từ ldl_common.py.
-"""
+
 import argparse
 import importlib
 import os
