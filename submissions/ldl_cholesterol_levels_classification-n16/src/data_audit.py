@@ -1,8 +1,4 @@
-"""
-data_audit.py .
 
-Chạy:  python src/data_audit.py --data-dir data/raw --out reports/audit
-"""
 import os
 import sys
 
