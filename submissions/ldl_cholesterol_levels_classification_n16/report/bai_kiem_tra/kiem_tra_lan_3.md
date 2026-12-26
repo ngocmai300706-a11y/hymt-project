@@ -5,13 +5,6 @@
 - Commit được kiểm tra: `48039c3` (nhánh `submit/LDL_Cholesterol_Levels_Classification_N16`, 26/12/2026)
 - Thư mục bài nộp (viết tắt `S/`): `submissions/ldl_cholesterol_levels_classification_n16/`
 
-# Bài kiểm tra 3 — Nhóm n16 — Phân loại 5 mức LDL-C trên NHANES 2021–2023
-
-- MSSV: 202414823, 202414851
-- Repo: https://github.com/ngocmai300706-a11y/hymt-project
-- Commit được kiểm tra: `48039c3` (nhánh `submit/LDL_Cholesterol_Levels_Classification_N16`, 26/12/2026)
-- Thư mục bài nộp (viết tắt `S/`): `submissions/ldl_cholesterol_levels_classification_n16/`
-
 ## 1. Pipeline: chạy lại được từ đầu đến cuối không, có chịu được review không?
 
 **Kết luận:** `bash S/run_all.sh` đã chạy trọn trên một bản clone sạch (Windows, Git Bash, khoảng 144 phút) và qua được kiểm tra tự động. Còn thiếu review của người khác.
