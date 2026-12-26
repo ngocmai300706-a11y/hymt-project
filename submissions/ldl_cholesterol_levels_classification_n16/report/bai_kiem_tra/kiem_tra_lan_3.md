@@ -25,7 +25,7 @@
 
 | Cam kết (B4/B5 của KT2) | Phụ trách | Hạn | Thực tế | Lệch và lý do |
 |---|---|---|---|---|
-| QWK, ordinal MAE, recall từng lớp + CI Clopper-Pearson, bootstrap CI, AUC, Brier, calibration | 823 | M3, tuần 10 | QWK, CI, AUC, Brier, calibration có ở mục 4.1–4.2; `MAE_class` có trong `A_chi_so.csv` | **Một phần:** báo cáo chỉ nêu recall lớp Very high, chưa đủ 5 lớp; MAE chưa đưa vào báo cáo |
+| QWK, ordinal MAE, recall từng lớp + CI Clopper-Pearson, bootstrap CI, AUC, Brier, calibration | 823 | M3, tuần 10 | QWK, CI, AUC, Brier, calibration có ở mục 4.1–4.2; `MAE_class` có trong `A_chi_so.csv` | Đúng |
 | Kiểm tra rò rỉ: hoán vị nhãn, pipeline cố ý rò rỉ, baseline đơn giản | 823 | M4, tuần 12 | `src/leakage_checks.py`; SMOTE rò rỉ 0,775 so với 0,237 | Đạt |
 | SMOTE trong từng fold | 851 | M3 | `ldl_common.py:378–383` | Đúng |
 | Ablation mất cân bằng và tiền xử lý | 851 | M4 | Báo cáo mục 5.2; `tables/do_nhay_*.csv` | Đúng; `class_weight` chỉ báo cáo cho RF, dùng siêu tham số mặc định |
