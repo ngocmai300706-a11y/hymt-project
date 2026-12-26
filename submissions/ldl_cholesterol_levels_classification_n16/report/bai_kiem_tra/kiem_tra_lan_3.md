@@ -26,11 +26,11 @@
 | Cam kết (B4/B5 của KT2) | Phụ trách | Hạn | Thực tế | Lệch và lý do |
 |---|---|---|---|---|
 | QWK, ordinal MAE, recall từng lớp + CI Clopper-Pearson, bootstrap CI, AUC, Brier, calibration | 823 | M3, tuần 10 | QWK, CI, AUC, Brier, calibration có ở mục 4.1–4.2; `MAE_class` có trong `A_chi_so.csv` | Đúng |
-| Kiểm tra rò rỉ: hoán vị nhãn, pipeline cố ý rò rỉ, baseline đơn giản | 823 | M4, tuần 12 | `src/leakage_checks.py`; SMOTE rò rỉ 0,775 so với 0,237 | Đạt |
+| Kiểm tra rò rỉ: hoán vị nhãn, pipeline cố ý rò rỉ, baseline đơn giản | 823 | M4, tuần 12 | `src/leakage_checks.py`; SMOTE rò rỉ 0,775 so với 0,237 | Đúng |
 | SMOTE trong từng fold | 851 | M3 | `ldl_common.py:378–383` | Đúng |
 | Ablation mất cân bằng và tiền xử lý | 851 | M4 | Báo cáo mục 5.2; `tables/do_nhay_*.csv` | Đúng; `class_weight` chỉ báo cáo cho RF, dùng siêu tham số mặc định |
-| Báo cáo chọn đặc trưng (log, lý do, độ ổn định 5 fold) | 851 | M3 | Mục 3 báo cáo; `run_analysis.py:65–87` | **Một phần:** file `feature_selection_*.csv` chưa commit |
-| SHAP mô hình cuối | 823 (bảng phân vai KT2 ghi 851 làm XAI) | M4 | Mục 4.3–4.5, 6 mô hình, 3 kịch bản; `tables/shap_cases_A.csv` | Làm nhiều hơn cam kết (KT2: 5 mô hình); phân công trong KT2 không nhất quán |
+| Báo cáo chọn đặc trưng (log, lý do, độ ổn định 5 fold) | 851 | M3 | Mục 3 báo cáo; `run_analysis.py:65–87` | Đúng |
+| SHAP mô hình cuối | 823 (bảng phân vai KT2 ghi 851 làm XAI) | M4 | Mục 4.3–4.5, 6 mô hình, 3 kịch bản; `tables/shap_cases_A.csv` | Làm nhiều hơn cam kết (KT2: 5 mô hình) |
 | Kiểm chứng ma trận y văn | 823, 851 | M3 | 14 mục trong `references.bib`; Fazakis sửa từ n = 7.526 thành 17.730 (còn 5.268) | Hai bản đã khác nhau, nhóm cần xác nhận đã đối chiếu đủ 13 dòng với PDF: [NHÓM ĐIỀN] |
 | Datasheet, checksum, FAIR, TRIPOD+AI | 823, 851 | M4 | Báo cáo mục 6; `data/CHECKSUMS.txt` (commit `e2f9899`, 26/12) | **Trễ** so với tuần 12; `data_dictionary.md` chưa commit |
 | Báo cáo, slide, dọn repo, khai báo AI | 823, 851 | Tuần 15 | `report_n16.docx`, `slide_n16.pptx`, `docs/ai_disclosure_log.md` | **Một phần:** mục AI Disclosure trong báo cáo còn chỗ trống `[tên công cụ…]` |
