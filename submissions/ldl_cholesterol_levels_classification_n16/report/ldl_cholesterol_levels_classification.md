@@ -549,3 +549,9 @@ Tóm lại, công tác quản trị dữ liệu được ghi nhận đầy đủ
 * **Giá trị thực tiễn từ nhóm đặc trưng không xâm lấn (Kịch bản C):** Các chỉ số nhân trắc học và lâm sàng đơn thuần có chứa tín hiệu phân loại (macro-F1 vượt mức cơ sở) nhưng chưa đủ mạnh để phân tách rạch ròi 5 mức LDL-C. Kết quả này khẳng định vai trò thiết yếu của xét nghiệm sinh hóa trong chẩn đoán chính xác, tránh rủi ro bỏ sót ca bệnh nếu chỉ sàng lọc bằng dữ liệu không xâm lấn.
 * **Mô hình cuối và cách hiểu kịch bản A:** Logistic Regression được chọn làm mô hình cuối vì có CV macro-F1 cao nhất (0,970). Do nhãn LDL-C được tính từ TC, HDL-C và TG theo công thức Friedewald, kết quả kịch bản A nên được xem là cận trên và có thể chủ yếu phản ánh việc mô hình tái tạo lại công thức.
 * **Hạn chế và hướng phát triển:** Nghiên cứu hiện đánh giá trên một lần chia tập dữ liệu độc lập, số mẫu nhóm nguy cơ rất cao (*Very high*) còn hạn chế ($n = 11$) và giải thích mô hình mạng nơ-ron qua xấp xỉ KernelExplainer. Hướng tiếp theo sẽ mở rộng sang dữ liệu LDL-C đo trực tiếp (*direct assay*/*$\beta$-quantification*), tích hợp trọng số khảo sát NHANES và kiểm định chéo trên nhiều chu kỳ dữ liệu để tối ưu khả năng khái quát hóa quần thể.
+
+## AI Disclosure
+
+Trong quá trình thực hiện dự án, nhóm có sử dụng công cụ AI hỗ trợ (cụ thể: [tên công cụ, ví dụ: Claude / Gemini]) cho các tác vụ: hỗ trợ debug mã nguồn, gợi ý cấu trúc script đánh giá/vẽ biểu đồ và rà soát trình bày báo cáo.
+
+Toàn bộ dữ liệu thực nghiệm (NHANES 2021–2023), quá trình chạy mô hình trên Google Colab, số liệu kết quả và phân tích đều do nhóm trực tiếp thực thi, kiểm tra và xác minh. Chi tiết lịch sử sử dụng AI được ghi nhận đầy đủ tại `docs/ai_disclosure_log.md`.
