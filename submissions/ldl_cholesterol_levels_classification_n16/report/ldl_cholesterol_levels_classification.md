@@ -290,6 +290,18 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
   * *HDL cholesterol:* Giá trị thấp (màu xanh) đẩy SHAP value về phía dương (tăng nguy cơ), trong khi giá trị cao (màu đỏ) kéo SHAP value về phía âm (giảm nguy cơ).
   * *Triglycerides:* Giá trị cao (màu đỏ) ở *Logistic Regression, MLP, TabNet* có xu hướng kéo về phía âm nhẹ hoặc phân tán, trong khi ở *CatBoost/XGBoost* có sự tương tác phi tuyến rõ rệt với HDL.
 * **Nhóm biến phụ:** Các biến còn lại như `Family income-to-poverty ratio`, `Diastolic BP`, `Age`, `Standing height`, `Pulse`, `Upper arm length` có giá trị SHAP tập trung sát mốc `0.0`, đóng góp rất ít vào quyết định của mô hình.
+#### Giải thích từng ca (Logistic Regression, kịch bản A)
+ 
+![SHAP từng ca - kịch bản A](figures/shap_cases_A.png)
+ 
+*Hình 10b. SHAP của 3 ca dự đoán đúng (TP), 1 ca bỏ sót (FN) và 2 ca báo nhầm (FP) ở lớp Very high.*
+ 
+Trên tập test, mô hình nhận đúng 10 ca *Very high*, bỏ sót 1 ca và báo nhầm 2 ca.
+ 
+* **Ca đúng (TP):** Cholesterol toàn phần đóng góp lớn nhất (SHAP từ +0,81 đến +0,98). Ca có xác suất thấp nhất (LDL-C 194 mg/dL, P = 0,84) có TG cao (307 mg/dL) kéo dự đoán xuống (−0,17).
+* **Ca bỏ sót (FN):** LDL-C là 191 mg/dL, P(Very high) = 0,47 nên bị xếp vào lớp *High*. TG 152 mg/dL góp phần làm giảm xác suất (−0,14).
+* **Ca báo nhầm (FP):** LDL-C là 188 và 187 mg/dL, P(Very high) lần lượt là 0,71 và 0,57. TG thấp (48 và 78 mg/dL) đẩy dự đoán lên lớp *Very high* (+0,29 và +0,11).
+* Cả ba ca sai đều nằm trong khoảng 3 mg/dL quanh ngưỡng 190, gợi ý rằng lỗi có thể chủ yếu xảy ra ở sát ranh giới giữa hai lớp. Do số ca rất ít, nhận xét này chỉ mang tính minh họa.
 
 ### 4.4 SHAP (lớp Very high, kịch bản B)
 
