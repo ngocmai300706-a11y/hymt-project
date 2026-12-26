@@ -36,6 +36,8 @@ Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSD
 | `leakage_checks.py` | Kiểm tra rò rỉ nhãn (mặc định kịch bản C) | `reports/leakage/` |
 | `run_shap.py` | SHAP cho một mô hình | `reports/shap/` |
 | `run_shap_all_models.py` | So sánh SHAP giữa các mô hình (kịch bản A, lớp Very high) | `reports/shap/` |
+| `run_learning_curve.py` | Learning curve Train/Validation | `results/learning_curve/` |
+| `run_shap_cases.py` | SHAP theo từng ca (TP, FP, FN) | `results/shap_cases/` |
 
 **Lưu ý:** Script ghi kết quả vào `reports/`; `run_all.sh` chép toàn bộ sang `results/`, là thư mục được lưu trên GitHub.
 
@@ -65,34 +67,15 @@ Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSD
 
 7. **Kiểm tra rò rỉ nhãn & độ nhạy** (`src/leakage_checks.py`, `src/run_ablation.py --sensitivity`): Kiểm định hoán vị nhãn trên toàn bộ pipeline (100 lần, kịch bản C), pipeline cố ý rò rỉ để đối chứng, và các phân tích độ nhạy (gộp lớp, cách xử lý mất cân bằng, hồi quy rồi cắt ngưỡng, thêm/bớt khối BIOPRO và từng bước tiền xử lý).
 
-**Thứ tự chạy bằng dòng lệnh:**
-
-```bash
-pip install numpy pandas scipy scikit-learn imbalanced-learn xgboost catboost pytorch-tabnet shap matplotlib
-python src/download_data.py
-python src/make_checksums.py
-python src/data_audit.py
-python src/run_analysis.py --scenario A
-python src/run_ablation.py
-python src/leakage_checks.py --n-perm 100
-python src/run_shap.py
-python src/run_shap_all_models.py
-```
-
 ## Cài đặt và thực thi
-Cần Python 3.12 trở lên và Git (hoặc dùng GitHub Codespaces). Chạy được trên Windows, macOS, Linux.
+
+Cần Python 3.12 trở lên. Dữ liệu được tải tự động từ CDC/NCHS (https://wwwn.cdc.gov/nchs/nhanes/). Tái lập toàn bộ kết quả bằng một lệnh, chạy trong thư mục bài nộp:
 
 ```bash
-python run.py setup       # cài đặt, chạy một lần
-python run.py data        # lấy hoặc sinh dữ liệu
-python run.py analysis    # chạy notebook theo thứ tự
-python run.py check       # kiểm tra theo mốc trong project.yml; thêm M1..M4 để chọn mốc
-python run.py report      # sinh báo cáo tiến độ
+bash run_all.sh
 ```
 
-Kết quả mỗi mục kiểm tra là `ĐẠT`, `LỖI` hoặc `CHƯA KIỂM TRA`.
-
-**Môi trường của nhóm:** thư viện học máy cài thêm gồm `scikit-learn`, `imbalanced-learn`, `xgboost`, `catboost`, `pytorch-tabnet`, `shap`. Seed cố định `random_state = 42`. Các script chi tiết và thứ tự chạy ở mục 3.
+**Môi trường của nhóm:** thư viện học máy cài thêm gồm `scikit-learn`, `imbalanced-learn`, `xgboost`, `catboost`, `pytorch-tabnet`, `shap`. Seed cố định `random_state = 42`. Phiên bản cụ thể ở requirements.txt, thứ tự chạy ở run_all.sh.
 
 ## Giới hạn của nghiên cứu
 
