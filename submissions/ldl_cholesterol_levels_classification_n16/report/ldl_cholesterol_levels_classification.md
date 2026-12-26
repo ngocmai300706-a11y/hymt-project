@@ -123,14 +123,14 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 ### 4.1 Kịch bản A (tập test n = 623)
 
-| Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH | AUC OvR | Brier |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Logistic Regression | **0,9695 ± 0,0129** | **0,9918** | **0,9791** | 0,9508 | **0,9568** | **0,9900** | **0,9091** | 0,8696 | **0,9996** | **0,0329** |
-| Random Forest | 0,8406 ± 0,0267 | 0,9499 | 0,8973 | 0,8864 | 0,8871 | 0,9507 | **0,9091** | 0,9091 | 0,9926 | 0,1286 |
-| XGBoost | 0,8556 ± 0,0080 | 0,9553 | 0,9213 | 0,9163 | 0,9083 | 0,9618 | **0,9091** | **0,9524** | 0,9941 | 0,1142 |
-| CatBoost | 0,8661 ± 0,0283 | 0,9634 | 0,9326 | 0,9022 | 0,9085 | 0,9677 | **0,9091** | 0,8696 | 0,9960 | 0,0913 |
-| MLP | 0,9157 ± 0,0308 | 0,9773 | 0,9695 | **0,9602** | 0,9523 | 0,9852 | **0,9091** | **0,9524** | 0,9990 | 0,0448 |
-| TabNet | 0,9205 ± 0,0276 | 0,9709 | 0,9502 | 0,9157 | 0,9292 | 0,9765 | **0,9091** | 0,8333 | 0,9977 | 0,0844 |
+| Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH | AUC OvR [95% CI] | Brier [95% CI] | Sensitivity (macro) [95% CI] | Specificity (macro) [95% CI] | PR-AUC OvR [95% CI] | 
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Logistic Regression | **0,9695 ± 0,0129** | **0,9918** | **0,9791** | 0,9508 | **0,9568** | **0,9900** | **0,9091** | 0,8696 | 0.9996 [0.9992, 0.9999] | 0.0329 [0.0241, 0.0418] | 0.9568 [0.9134, 0.9873] | 0.9946 [0.9916, 0.9974] | 0.9953 [0.9854, 0.9997] |
+| Random Forest | 0,8406 ± 0,0267 | 0,9499 | 0,8973 | 0,8864 | 0,8871 | 0,9507 | **0,9091** | 0,9091 | 0.9926 [0.9899, 0.9952] | 0.1286 [0.1066, 0.1494] | 0.8871 [0.8387, 0.9246] | 0.9705 [0.9639, 0.9776] | 0.9716 [0.9577, 0.9835] |
+| XGBoost | 0,8556 ± 0,0080 | 0,9553 | 0,9213 | 0,9163 | 0,9083 | 0,9618 | **0,9091** | **0,9524** | 0.9941 [0.9916, 0.9963] | 0.1142 [0.0868, 0.1429] | 0.9083 [0.8627, 0.9437] | 0.9781 [0.9724, 0.9838] | 0.9748 [0.9613, 0.9862] |
+| CatBoost | 0,8661 ± 0,0283 | 0,9634 | 0,9326 | 0,9022 | 0,9085 | 0,9677 | **0,9091** | 0,8696 | 0.9960 [0.9941, 0.9976] | 0.0913 [0.0720, 0.1125] | 0.9085 [0.8617, 0.9463] | 0.9818 [0.9766, 0.9870] | 0.9802 [0.9683, 0.9901] |
+| MLP | 0,9157 ± 0,0308 | 0,9773 | 0,9695 | **0,9602** | 0,9523 | 0,9852 | **0,9091** | **0,9524** | 0.9990 [0.9982, 0.9996] | 0.0448 [0.0286, 0.0620] | 0.9523 [0.9078, 0.9823] | 0.9917 [0.9880, 0.9953] | 0.9957 [0.9918, 0.9984] |
+| TabNet | 0,9205 ± 0,0276 | 0,9709 | 0,9502 | 0,9157 | 0,9292 | 0,9765 | **0,9091** | 0,8333 | 0.9977 [0.9964, 0.9987] | 0.0844 [0.0684, 0.1004] | 0.9292 [0.8850, 0.9633] | 0.9857 [0.9807, 0.9907] | 0.9858 [0.9718, 0.9951] |
 
 **Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
 * **Test macro-F1:** MLP `0,9268–0,9825`; Logistic Regression `0,9122–0,9846`; XGBoost `0,8806–0,9437`; TabNet `0,8730–0,9557`; CatBoost `0,8611–0,9414`; Random Forest `0,8458–0,9220`.
@@ -161,7 +161,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 **Phân tích**
 * **Hiệu năng phân loại vượt trội:** **MLP** (`Test macro-F1 = 0,9602`, `AUC OvR = 0,9990`) và **Logistic Regression** (`Test accuracy = 0,9791`, `Test QWK = 0,9900`, `AUC OvR = 0,9996`) đạt kết quả cao nhất và tương đương nhau về mặt thống kê ($p_{\text{Holm}} = 0,4055$), vượt trội có ý nghĩa so với các mô hình cây quyết định (Random Forest, XGBoost, CatBoost với $p_{\text{Holm}} \le 0,0001$). Kết quả này phản ánh đặc trưng tuyến tính và trơn của ranh giới phân tầng LDL-C theo ngưỡng NCEP ATP III.
 * **Khả năng nhận diện nhóm nguy cơ rất cao ($\text{LDL-C} \ge 190\text{ mg/dL}$):** Nhờ tích hợp SMOTE bên trong từng fold CV, cả 6 mô hình đều duy trì độ nhạy cao và ổn định (`Recall VH = 0,9091`), trong đó **MLP** và **XGBoost** đạt độ cân bằng tốt nhất ở nhóm thiểu số này (`F1 VH = 0,9524`).
-* **Độ tin cậy xác suất dự báo (Calibration):** **MLP** (`ECE = 0,0113`, `Slope = 0,8434 [0,623; 1,299]`) và **CatBoost** (`ECE = 0,0162`, `Slope = 1,3142 [1,043; 1,732]`) cho độ hiệu chuẩn xác suất tốt nhất với khoảng tin cậy 95% của hệ số góc đều bao chứa giá trị lý tưởng $1,0$, đảm bảo xác suất đầu ra phản ánh sát xác suất thực tế trên lâm sàng.
+* **Độ tin cậy xác suất dự báo (Calibration):** **MLP** (`ECE = 0,0113`) và **CatBoost** (`ECE = 0,0162`) có sai số hiệu chuẩn thấp nhất. Khoảng tin cậy 95% của hệ số góc chứa giá trị lý tưởng 1,0 ở MLP (`0,8434 [0,623; 1,299]`), nhưng không chứa ở CatBoost (`1,3142 [1,043; 1,732]`).
 * **Giá trị tham chiếu:** Kịch bản A thiết lập **mốc hiệu năng chuẩn** khi có đầy đủ xét nghiệm lipid nền, làm cơ sở đối chiếu định lượng trực tiếp cho các kịch bản sàng lọc tiết kiệm chi phí và không xâm lấn (Kịch bản B và C).
 
 ![Ma trận nhầm lẫn kịch bản A](figures/cfm_A.png)
@@ -178,14 +178,14 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 ### Kết quả thực nghiệm Kịch bản B (Non-invasive + TC/HDL, không TG)
 
-| Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH | AUC OvR | Brier |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Logistic Regression | **0,7792** | **0,9118** | 0,8507 | 0,8060 | 0,8505 | 0,9269 | **1,0000** | 0,7586 | 0,9765 | 0,2212 |
-| Random Forest | 0,7370 | 0,9063 | **0,8539** | 0,7895 | 0,8201 | **0,9299** | 0,8182 | 0,6667 | 0,9745 | 0,2254 |
-| XGBoost | 0,7537 | 0,9042 | 0,8459 | **0,8099** | **0,8529** | 0,9264 | **1,0000** | 0,7857 | **0,9773** | **0,2191** |
-| CatBoost | 0,7701 | 0,9111 | 0,8459 | 0,7989 | 0,8485 | 0,9276 | **1,0000** | 0,7586 | 0,9764 | 0,2212 |
-| MLP | 0,7519 | 0,9042 | 0,8331 | 0,8093 | 0,8056 | 0,9209 | 0,8182 | **0,8571** | 0,9752 | 0,2407 |
-| TabNet | 0,7578 | 0,9021 | 0,8250 | 0,7663 | 0,7814 | 0,9163 | 0,7273 | 0,6957 | 0,9737 | 0,2410 |
+| Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH |  AUC OvR [95% CI] | Brier [95% CI] | Sensitivity (macro) [95% CI] | Specificity (macro) [95% CI] | PR-AUC OvR [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Logistic Regression | **0,7792** | **0,9118** | 0,8507 | 0,8060 | 0,8505 | 0,9269 | **1,0000** | 0,7586 |  0,9765 [0,9703; 0,9825] | 0,2212 [0,1911; 0,2498] | 0,8505 [0,8167; 0,8837] | 0,9587 [0,9512; 0,9666] | 0,8833 [0,8428; 0,9240] |
+| Random Forest | 0,7370 | 0,9063 | **0,8539** | 0,7895 | 0,8201 | **0,9299** | 0,8182 | 0,6667 | 0,9745 [0,9679; 0,9808] | 0,2254 [0,1934; 0,2568] | 0,8201 [0,7625; 0,8720] | 0,9601 [0,9527; 0,9678] | 0,8342 [0,7816; 0,9021] |
+| XGBoost | 0,7537 | 0,9042 | 0,8459 | **0,8099** | **0,8529** | 0,9264 | **1,0000** | 0,7857 | **0,9773 [0,9716; 0,9830]** | 0,2191 [0,1884; 0,2483] | 0,8529 [0,8197; 0,8851] | 0,9576 [0,9500; 0,9655] | 0,8815 [0,8355; 0,9255] |
+| CatBoost | 0,7701 | 0,9111 | 0,8459 | 0,7989 | 0,8485 | 0,9276 | **1,0000** | 0,7586 | 0,9764 [0,9705; 0,9821] | 0,2212 [0,1908; 0,2501] | 0,8485 [0,8140; 0,8820] | 0,9577 [0,9501; 0,9655] | 0,8482 [0,7956; 0,9087] |
+| MLP | 0,7519 | 0,9042 | 0,8331 | 0,8093 | 0,8056 | 0,9209 | 0,8182 | **0,8571** | 0,9752 [0,9692; 0,9812] | 0,2407 [0,2028; 0,2774] | 0,8056 [0,7458; 0,8575] | 0,9517 [0,9437; 0,9600] | 0,8807 [0,8436; 0,9178] |
+| TabNet | 0,7578 | 0,9021 | 0,8250 | 0,7663 | 0,7814 | 0,9163 | 0,7273 | 0,6957 |  0,9737 [0,9674; 0,9796] | 0,2410 [0,2133; 0,2692] | 0,7814 [0,7175; 0,8404] | 0,9511 [0,9431; 0,9593] | 0,8647 [0,8155; 0,9115] |
 
 **Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
 * **Test macro-F1:** XGBoost `0,7668–0,8571`; MLP `0,7569–0,8546`; Logistic Regression `0,7618–0,8541`; CatBoost `0,7550–0,8476`; Random Forest `0,7354–0,8434`; TabNet `0,7062–0,8200`.
@@ -216,14 +216,14 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 ### Kết quả thực nghiệm Kịch bản C (Chỉ Non-invasive, không lipid)
 
-| Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH | AUC OvR | Brier |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Logistic Regression | 0,1891 | 0,0620 | 0,2584 | 0,2003 | 0,2604 | 0,0470 | **0,3636** | 0,0625 | 0,5615 | 0,7904 |
-| Random Forest | 0,2328 | 0,1442 | 0,3933 | 0,2753 | 0,2833 | 0,1960 | 0,0909 | 0,0541 | 0,5818 | 0,7018 |
-| XGBoost | 0,2296 | 0,1178 | **0,4109** | 0,2485 | 0,2499 | 0,1617 | 0,0000 | 0,0000 | 0,5862 | **0,6948** |
-| CatBoost | **0,2423** | **0,1643** | 0,3997 | **0,2821** | **0,2950** | **0,2148** | 0,0909 | 0,0606 | **0,6087** | 0,7050 |
-| MLP | 0,2330 | 0,1331 | 0,3210 | 0,2337 | 0,2584 | 0,1640 | 0,0909 | 0,0303 | 0,6070 | 0,7623 |
-| TabNet | 0,2038 | 0,1046 | 0,3066 | 0,2260 | 0,2671 | 0,1146 | 0,1818 | **0,0645** | 0,5698 | 0,7884 |
+| Mô hình | CV macro-F1 | CV QWK | Test acc | Test macro-F1 | Balanced acc | Test QWK | Recall VH | F1 VH |  AUC OvR [95% CI] | Brier [95% CI] | Sensitivity (macro) [95% CI] | Specificity (macro) [95% CI] | PR-AUC OvR [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Logistic Regression | 0,1891 | 0,0620 | 0,2584 | 0,2003 | 0,2604 | 0,0470 | **0,3636** | 0,0625 | 0,5615 [0,5138; 0,6081] | 0,7904 [0,7796; 0,8013] | 0,2604 [0,1979; 0,3297] | 0,8150 [0,8063; 0,8237] | 0,2393 [0,2269; 0,2711] |
+| Random Forest | 0,2328 | 0,1442 | 0,3933 | 0,2753 | 0,2833 | 0,1960 | 0,0909 | 0,0541 | 0,5818 [0,5395; 0,6227] | 0,7018 [0,6856; 0,7189] | 0,2833 [0,2408; 0,3358] | 0,8304 [0,8200; 0,8406] | 0,2657 [0,2505; 0,2926] |
+| XGBoost | 0,2296 | 0,1178 | **0,4109** | 0,2485 | 0,2499 | 0,1617 | 0,0000 | 0,0000 | 0,5862 [0,5392; 0,6315] | **0,6948 [0,6740; 0,7158]** | 0,2499 [0,2223; 0,2793] | 0,8239 [0,8132; 0,8343] | 0,2587 [0,2454; 0,2865] |
+| CatBoost | **0,2423** | **0,1643** | 0,3997 | **0,2821** | **0,2950** | **0,2148** | 0,0909 | 0,0606 | **0,6087 [0,5687; 0,6498]** | 0,7050 [0,6902; 0,7199] | 0,2950 [0,2509; 0,3510] | 0,8334 [0,8230; 0,8440] | 0,2779 [0,2600; 0,3254] |
+| MLP | 0,2330 | 0,1331 | 0,3210 | 0,2337 | 0,2584 | 0,1640 | 0,0909 | 0,0303 | 0,6070 [0,5640; 0,6476] | 0,7623 [0,7387; 0,7841] | 0,2584 [0,2144; 0,3143] | 0,8187 [0,8090; 0,8284] | 0,2485 [0,2366; 0,2747] |
+| TabNet | 0,2038 | 0,1046 | 0,3066 | 0,2260 | 0,2671 | 0,1146 | 0,1818 | **0,0645** | 0,5698 [0,5282; 0,6105] | 0,7884 [0,7620; 0,8136] | 0,2671 [0,2137; 0,3305] | 0,8174 [0,8081; 0,8270] | 0,2443 [0,2311; 0,2807] |
 
 **Khoảng tin cậy 95% (Bootstrap 2.000 lần lặp):**
 * **Test macro-F1:** CatBoost `0,2465–0,3243`; Random Forest `0,2404–0,3124`; XGBoost `0,2192–0,2777`; MLP `0,2047–0,2644`; TabNet `0,1945–0,2610`; Logistic Regression `0,1733–0,2297`.
@@ -523,11 +523,8 @@ Tóm lại, công tác quản trị dữ liệu được ghi nhận đầy đủ
 * **Giá trị thực tiễn từ nhóm đặc trưng không xâm lấn (Kịch bản C):** Các chỉ số nhân trắc học và lâm sàng đơn thuần có chứa tín hiệu phân loại (macro-F1 vượt mức cơ sở) nhưng chưa đủ mạnh để phân tách rạch ròi 5 mức LDL-C. Kết quả này khẳng định vai trò thiết yếu của xét nghiệm sinh hóa trong chẩn đoán chính xác, tránh rủi ro bỏ sót ca bệnh nếu chỉ sàng lọc bằng dữ liệu không xâm lấn.
 * **Hạn chế và hướng phát triển:** Nghiên cứu hiện đánh giá trên một lần chia tập dữ liệu độc lập, số mẫu nhóm nguy cơ rất cao (*Very high*) còn hạn chế ($n = 11$) và giải thích mô hình mạng nơ-ron qua xấp xỉ KernelExplainer. Hướng tiếp theo sẽ mở rộng sang dữ liệu LDL-C đo trực tiếp (*direct assay*/*$\beta$-quantification*), tích hợp trọng số khảo sát NHANES và kiểm định chéo trên nhiều chu kỳ dữ liệu để tối ưu khả năng khái quát hóa quần thể.
 
-## 8. Nhật ký sử dụng AI - AI disclosure
-| Công cụ và phiên bản | Ngày | Mục đích | Phần bị ảnh hưởng | Cách kiểm chứng | Sai sót đã phát hiện |
-|---|---|---|---|---|---|
-| Gemini | 20/09/2026 – 18/12/2026 | Phản biện khoảng trống nghiên cứu, gợi ý phương pháp lọc đa cộng tuyến và chọn lọc đặc trưng trong bài toán y sinh; tìm từ khóa và tài liệu; gợi ý chỉ số đánh giá; gợi ý tiền xử lý (làm sạch, chuẩn hóa, lọc đa cộng tuyến và chọn lọc đặc trưng trong bài toán y sinh), sửa lỗi code chia tập, SMOTE và import thư viện; gợi ý cách diễn giải SHAP và ma trận nhầm lẫn; rà ngữ pháp, caption, sơ đồ pipeline và bố cục slide. | `01_cleaning.ipynb`, `03_modeling.ipynb`, phần tổng quan, phương pháp, kết quả và bàn luận trong báo cáo; slide. | Đối chiếu y văn, PubMed/IEEE Xplore và tài liệu scikit-learn; chạy thử và đối chiếu bước tiền xử lý (chuẩn hóa, mã hóa, lọc trùng/thiếu) trên dữ liệu thật, kiểm tra giao của tập ID train/test; cộng lại ma trận nhầm lẫn; chấp nhận ngưỡng lọc tương quan $0.85$ và $\text{VIF} = 10$ trong `ImbPipeline`; bác bỏ gợi ý tạo biến tương tác thiếu cơ sở và thay bằng ANOVA F-test kết hợp RF embedded (theo Fan 2022, Orhan 2026). | Đề xuất một số tổ hợp đặc trưng tương tác phi tuyến chưa có căn cứ y văn lâm sàng rõ ràng. |
-| Claude | 10/10/2026 – 20/11/2026; 06/12/2026 | Rà soát mã tiền xử lý và chọn đặc trưng/xuất kết quả mô hình (huấn luyện, dự đoán, tổng hợp metric); viết script xuất báo cáo; giải thích chỉ số (`macro-F1`, `QWK`) và khái niệm thống kê (bootstrap, McNemar, Holm, hoán vị nhãn); soạn báo cáo tiến độ và bản nháp các biểu mẫu trong repo. | `src/run_analysis.py`, `src/run_ablation.py`, các tệp biểu mẫu trong thư mục `docs/`, báo cáo Word. | Chạy kiểm thử mã nguồn trực tiếp trên dữ liệu NHANES thật (kiểm tra tiền xử lý và đầu ra từng mô hình); tính toán thủ công lại `accuracy`, `macro-F1` từ ma trận nhầm lẫn; đối chiếu 5 mã DOI qua Crossref; hai thành viên tự rà soát lại toàn bộ văn bản. | Có hiện tượng lệch tên cột dữ liệu thực tế (ví dụ tự suy đoán tên biến khác với mã gốc của NHANES) và đôi khi báo cáo nhầm số lượng đặc trưng giữa các kịch bản khi sinh bản nháp tài liệu. |
-| GitHub Copilot | 20/11/2026 – 30/11/2026 | Gợi ý hoàn thiện cú pháp mã nguồn (autocomplete), viết docstring và định dạng biểu đồ trực quan hóa trong Python. | Các notebook phân tích (`02_eda.ipynb`, `04_ablation.ipynb`, `05_shap.ipynb`). | Chạy thực thi từng cell trong môi trường cục bộ và kiểm tra trực quan đầu ra của từng biểu đồ/bảng số liệu. | Đôi khi tự động gợi ý các hàm tiền xử lý ngoài `ImbPipeline` (dễ gây rò rỉ dữ liệu nếu không chỉnh sửa lại). |
+## AI Disclosure
 
-Chúng tôi chịu trách nhiệm hoàn toàn về bài nộp. Không đưa dữ liệu nhận diện được hoặc dữ liệu hạn chế truy cập vào công cụ AI. Toàn bộ phần nội dung trong repository và báo cáo có sự hỗ trợ soạn thảo từ công cụ AI đều đã được hai thành viên trong nhóm đọc, chỉnh sửa, kiểm chứng số liệu thực tế và chịu trách nhiệm trước khi nộp.
+Trong quá trình thực hiện dự án, nhóm có sử dụng công cụ AI hỗ trợ (cụ thể: [tên công cụ, ví dụ: Claude / Gemini]) cho các tác vụ: hỗ trợ debug mã nguồn, gợi ý cấu trúc script đánh giá/vẽ biểu đồ và rà soát trình bày báo cáo.
+
+Toàn bộ dữ liệu thực nghiệm (NHANES 2021–2023), quá trình chạy mô hình trên Google Colab, số liệu kết quả và phân tích đều do nhóm trực tiếp thực thi, kiểm tra và xác minh. Chi tiết lịch sử sử dụng AI được ghi nhận đầy đủ tại `docs/ai_disclosure_log.md`.
