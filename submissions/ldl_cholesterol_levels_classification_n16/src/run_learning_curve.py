@@ -24,7 +24,7 @@ def main():
     ap.add_argument("--out", default="results/learning_curve")
     ap.add_argument("--scenario", default="A", choices=["A", "B", "C"])
     ap.add_argument("--models", nargs="*",
-                    default=["Logistic Regression", "Random Forest", "XGBoost", "MLP"])
+                    default=["Logistic Regression", "Random Forest", "XGBoost", "CatBoost", "MLP", "TabNet"])
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 
