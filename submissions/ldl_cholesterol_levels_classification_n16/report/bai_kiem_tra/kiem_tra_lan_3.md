@@ -20,7 +20,6 @@
 | `review_project.py --milestone final` (offline) | 38 đạt, 3 cảnh báo, 0 chưa đạt, 6 mục chờ GV | Cảnh báo: `topic_slug` không có trong `rubric/topics/`; chưa có W&B/TensorBoard; notebook chạy không tuần tự | Restart & Run All `code_n16.ipynb`; xin GV duyệt đề tài tự đề xuất |
 | Kết quả truy được về file | Đạt | Output trong `S/results/code_n16.ipynb`; bảng trích ra `S/results/tables/*.csv` (xem `tables/README.md`); hình SHAP trong `S/report/figures/` | |
 | Notebook khớp `src/` | Một phần | Learning curve của `run_all.sh` khớp báo cáo (LR 0,989 / 0,962) | Đối chiếu thêm bảng A/B/C |
-| Review của người khác | Chưa thấy | Không tìm thấy PR của nhánh nộp bài lên `fossbk-spec/hmyt-project` | Mở PR theo `.github/PULL_REQUEST_TEMPLATE.md`, dán link: [NHÓM ĐIỀN] |
 
 ## 2. Quản lý dự án: có làm đúng cam kết ở Bài kiểm tra 2 không?
 
