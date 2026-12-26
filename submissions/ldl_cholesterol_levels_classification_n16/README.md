@@ -1,6 +1,4 @@
-# LDL Cholesterol Level Classification: Comparing Lipid and Non-Invasive Determinants in NHANES 2021–2023
-
-Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSDS)**.
+# Can Non-Invasive Features Classify LDL Cholesterol Levels? Comparing Machine Learning models in NHANES 2021–2023
 
 ## Mục tiêu dự án
 - **Bài toán y sinh:** LDL-C là yếu tố nguyên nhân của bệnh tim mạch do xơ vữa (ASCVD), và các mức LDL-C theo NCEP ATP III được dùng để định hướng điều trị. Dự án phân loại LDL-C thành 5 mức: `Optimal` (< 100 mg/dL), `Near optimal` (100–129), `Borderline high` (130–159), `High` (160–189) và `Very high` (≥ 190).
