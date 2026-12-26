@@ -7,6 +7,7 @@ Cách chạy:  python src/run_learning_curve.py --scenario A
 """
 import argparse
 import os
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -24,8 +25,15 @@ def main():
     ap.add_argument("--out", default="results/learning_curve")
     ap.add_argument("--scenario", default="A", choices=["A", "B", "C"])
     ap.add_argument("--models", nargs="*",
-                    default=["Logistic Regression", "Random Forest", "XGBoost", "MLP"])
-    args = ap.parse_args()
+                    default=["Logistic Regression", "Random Forest", "XGBoost",
+                             "CatBoost", "MLP", "TabNet"])
+
+    # Tránh lỗi khi chạy trực tiếp trên Colab/Jupyter notebook
+    if 'ipykernel' in sys.modules:
+        args = ap.parse_args([])
+    else:
+        args = ap.parse_args()
+
     os.makedirs(args.out, exist_ok=True)
 
     merged, biopro_cols, _ = lc.load_merged(args.data_dir)
@@ -35,7 +43,7 @@ def main():
     k_nb = lc.smote_k(y_train)
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=lc.RANDOM_STATE)
 
-    models = lc.make_models(include=args.models, skip_tabnet=True)
+    models = lc.make_models(include=args.models, skip_tabnet=False)
     fig, axes = plt.subplots(1, len(models), figsize=(4 * len(models), 3.8), sharey=True, squeeze=False)
     rows = []
     for ax, (name, clf) in zip(axes[0], models.items()):
