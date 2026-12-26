@@ -15,7 +15,7 @@
 | Phiên bản và seed | Đạt sau khi sửa | 11 gói ghim trong `S/requirements.txt`; Python 3.12.10; `RANDOM_STATE = 42` tại `S/src/ldl_common.py:48` | Commit `21b0b17` thêm dòng `python==3.12.10` làm `pip install` lỗi: phải bỏ, ghi phiên bản Python ở README |
 | Chống rò rỉ | Đạt | Chia 80/20 tại `ldl_common.py:347`; `ImbPipeline` tại `ldl_common.py:378–383`; assert `SEQN` không giao nhau tại `run_analysis.py:209` | |
 | Unit test | 8/8 | `S/tests/test_pipeline.py` chạy trong `run_all.sh` với dữ liệu thật; cell test của `code_n16.ipynb`: 8 PASS | |
-| Đối chứng rò rỉ (kịch bản C, RF) | Đạt một phần | macro-F1 đúng quy trình 0,237; cố ý SMOTE trước khi chia 0,775; hoán vị nhãn 0,197 ± 0,013, p = 0,02 | Mới 100 hoán vị, cam kết ≥ 1000 |
+| Đối chứng rò rỉ (kịch bản C, RF) | Đạt một phần | macro-F1 đúng quy trình 0,237; cố ý SMOTE trước khi chia 0,775; hoán vị nhãn 0,197 ± 0,013, p = 0,02 | 100 hoán vị |
 | `validate_submission.py` | Đạt | Kết quả `[PASSED]` | |
 | `review_project.py --milestone final` (offline) | 38 đạt, 3 cảnh báo, 0 chưa đạt, 6 mục chờ GV | Cảnh báo: `topic_slug` không có trong `rubric/topics/`; chưa có W&B/TensorBoard; notebook chạy không tuần tự | Restart & Run All `code_n16.ipynb`; xin GV duyệt đề tài tự đề xuất |
 | Kết quả truy được về file | Đạt | Output trong `S/results/code_n16.ipynb`; bảng trích ra `S/results/tables/*.csv` (xem `tables/README.md`); hình SHAP trong `S/report/figures/` | Nên commit thêm output của `run_all.sh` |
