@@ -1,4 +1,4 @@
-# Phân loại mức LDL-Cholesterol từ các yếu tố xâm lấn và không xâm lấn (NHANES 2021–2023)
+# Các đặc trưng không xâm lấn có thể phân loại mức LDL-Cholesterol không? So sánh các mô hình học máy trên NHANES 2021–2023
 
 Nhóm n16 · MSSV 202414823, 202414851 · Lớp CTTT Y sinh 01 – K69
 
@@ -14,7 +14,7 @@ LDL-C là yếu tố nhân quả của bệnh tim mạch do xơ vữa (ASCVD). M
 Giả thuyết:
 ### Giả thuyết nghiên cứu và Phân tích kiểm định
 
-Để đánh giá định lượng giá trị đóng góp của từng nhóm đặc trưng đầu vào đối với bài toán phân tầng 5 mức nguy cơ LDL-C, nghiên cứu thiết lập các giả thuyết kiểm định thống kê trên tập kiểm tra độc lập (sử dụng phương pháp *stratified* và *paired bootstrap* với $B = 2000$):
+Để đánh giá định lượng giá trị đóng góp của từng nhóm đặc trưng đầu vào đối với bài toán phân tầng 5 mức nguy cơ LDL-C, nghiên cứu thiết lập các giả thuyết kiểm định thống kê trên tập kiểm tra độc lập (đối chiếu khoảng tin cậy 95% từ *stratified bootstrap* với $B = 2000$):
 
 * **Giả thuyết H1 (Vai trò hoàn thiện phân tầng nguy cơ của Triglycerides — Kịch bản A so với B):** Khi mô hình đã có thông tin lâm sàng không xâm lấn cùng TC và HDL, việc bổ sung chỉ số Triglycerides (TG) giúp hoàn thiện thông tin chuyển hóa lipid, từ đó cải thiện rõ rệt khả năng phân tách ranh giới giữa các mức nguy cơ LDL-C (thể hiện qua sự gia tăng có ý nghĩa thống kê của *macro-F1* và giảm tỷ lệ phân loại nhầm giữa các nhóm kề nhau).
 * **Giả thuyết H2 (Tính tất yếu của xét nghiệm sinh hóa so với sàng lọc không xâm lấn — Kịch bản A so với C):** Các đặc trưng nhân trắc học và thông tin lâm sàng không xâm lấn đơn thuần không đủ sức phân tầng chính xác 5 mức nguy cơ LDL-C; việc bổ sung bộ ba chỉ số xét nghiệm lipid (TC, HDL, TG) tạo ra bước nhảy vọt có ý nghĩa thống kê về năng lực nhận diện đồng đều trên tất cả các nhóm nguy cơ (đặc biệt là giảm bỏ sót các nhóm nguy cơ cao và rất cao).
@@ -64,7 +64,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 
 - **Chia tập trước mọi bước fit:** `train_test_split(test_size=0.2, stratify=y, random_state=42)` → train 2.492, test 623 (Very high: 11 mẫu test).
 - **Pipeline (ImbPipeline, fit lại trong từng fold):** lọc thiếu ≥ 40% → StandardScaler → KNNImputer (k = 5) → VarianceThreshold → lọc tương quan |r| > 0,85 → VIF > 10 → SelectKBest ANOVA F (k = 15) → SelectFromModel RF (≥ 0,5 × mean) → SMOTE (k thích ứng theo lớp nhỏ nhất) → mô hình.
-- **Mô hình:** Random Forest, XGBoost (baseline); CatBoost, MLP (64, 32), TabNet (đề xuất). Thêm 2 mốc so sánh: đoán lớp đa số và công thức Friedewald.
+- **Mô hình:** Logistic Regression, Random Forest, XGBoost (baseline); CatBoost, MLP, TabNet (nâng cao). Siêu tham số được tinh chỉnh bằng RandomizedSearchCV (20 tổ hợp, riêng TabNet 5; CV phân tầng 3-fold, chỉ trên tập train).
 - **Đánh giá:** CV phân tầng 5-fold trên train; trên test: accuracy, macro-F1, balanced accuracy, QWK (vì nhãn có thứ tự), recall/F1 lớp Very high, khoảng tin cậy 95% bằng bootstrap phân tầng; so sánh cặp mô hình bằng McNemar + hiệu chỉnh Holm.
 - **Kịch bản:** A = lipid + không xâm lấn (62 biến) · B = bỏ TG (60) · C = chỉ không xâm lấn (58).
 
@@ -161,7 +161,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 **Phân tích**
 * **Hiệu năng phân loại vượt trội:** **MLP** (`Test macro-F1 = 0,9602`, `AUC OvR = 0,9990`) và **Logistic Regression** (`Test accuracy = 0,9791`, `Test QWK = 0,9900`, `AUC OvR = 0,9996`) đạt kết quả cao nhất và tương đương nhau về mặt thống kê ($p_{\text{Holm}} = 0,4055$), vượt trội có ý nghĩa so với các mô hình cây quyết định (Random Forest, XGBoost, CatBoost với $p_{\text{Holm}} \le 0,0001$). Kết quả này phản ánh đặc trưng tuyến tính và trơn của ranh giới phân tầng LDL-C theo ngưỡng NCEP ATP III.
 * **Khả năng nhận diện nhóm nguy cơ rất cao ($\text{LDL-C} \ge 190\text{ mg/dL}$):** Nhờ tích hợp SMOTE bên trong từng fold CV, cả 6 mô hình đều duy trì độ nhạy cao và ổn định (`Recall VH = 0,9091`), trong đó **MLP** và **XGBoost** đạt độ cân bằng tốt nhất ở nhóm thiểu số này (`F1 VH = 0,9524`).
-* **Độ tin cậy xác suất dự báo (Calibration):** **MLP** (`ECE = 0,0113`, `Slope = 0,8434 [0,623; 1,299]`) và **CatBoost** (`ECE = 0,0162`, `Slope = 1,3142 [1,043; 1,732]`) cho độ hiệu chuẩn xác suất tốt nhất với khoảng tin cậy 95% của hệ số góc đều bao chứa giá trị lý tưởng $1,0$, đảm bảo xác suất đầu ra phản ánh sát xác suất thực tế trên lâm sàng.
+* **Độ tin cậy xác suất dự báo (Calibration):** **MLP** (`ECE = 0,0113`, `Slope = 0,8434 [0,623; 1,299]`) và **CatBoost** (`ECE = 0,0162`, `Slope = 1,3142 [1,043; 1,732]`) cho độ hiệu chuẩn xác suất tốt nhất trong sáu mô hình (xét theo ECE); khoảng tin cậy 95% của hệ số góc của MLP chứa giá trị lý tưởng $1,0$, còn của CatBoost nằm hơi cao hơn $1,0$, gợi ý rằng xác suất dự báo của mô hình này có thể hơi thận trọng.
 * **Giá trị tham chiếu:** Kịch bản A thiết lập **mốc hiệu năng chuẩn** khi có đầy đủ xét nghiệm lipid nền, làm cơ sở đối chiếu định lượng trực tiếp cho các kịch bản sàng lọc tiết kiệm chi phí và không xâm lấn (Kịch bản B và C).
 
 ![Ma trận nhầm lẫn kịch bản A](figures/cfm_A.png)
@@ -173,6 +173,18 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 * **Tập trung cao trên đường chéo chính:** Cả 6 mô hình đều phân loại chính xác phần lớn mẫu ở mọi phân tầng nguy cơ, trong đó **Logistic Regression** và **MLP** ít điểm dự đoán lệch ngoài đường chéo.
 * **Không xảy ra nhầm lẫn nghiêm trọng (lệch quá 1 bậc):** Toàn bộ các ca dự đoán sai chỉ rơi vào **các lớp liền kề trực tiếp** , đạt `within_1_class = 1,0000` (100% dự đoán nằm trong phạm vi $\pm 1$ bậc nguy cơ) và không có trường hợp nào bỏ sót từ nhóm nguy cơ cao sang nhóm bình thường.
 * **Độ nhạy cao ở nhóm nguy cơ rất cao (*Very high*):** Tất cả 6 mô hình đều nhận diện chính xác **10/11 ca** thuộc nhóm *Very high* (`Recall = 90,91%`), ca duy nhất bị lệch chỉ rơi sang lớp kề cận là *High* nên vẫn giữ được cảnh báo nguy cơ ở mức cao trên lâm sàng.
+
+![Learning curve kịch bản A](figures/learning_curve_A.png)
+
+*Hình 5b. Learning curve (Train và Validation 5-fold) của 6 mô hình Kịch bản A.*
+
+**Nhận xét learning curve (chỉ dùng tập train, macro-F1 tại cỡ mẫu lớn nhất n = 1.993):**
+
+* **Logistic Regression** có khoảng cách Train – Validation nhỏ nhất (0,989 so với 0,962; chênh 0,027), tiếp theo là **TabNet** (0,955 so với 0,913; chênh 0,042) và **MLP** (0,993 so với 0,915; chênh 0,078), gợi ý mức quá khớp tương đối thấp.
+* **Random Forest, XGBoost và CatBoost** có điểm Train rất cao (0,985–1,000) nhưng Validation thấp hơn (0,821–0,867; chênh 0,133–0,164), cho thấy nhóm mô hình cây có dấu hiệu quá khớp rõ hơn dù đã tinh chỉnh siêu tham số.
+* Khi số mẫu tăng từ 597 lên 1.993, khoảng cách này giảm ở cả 6 mô hình và điểm Validation vẫn có xu hướng tăng, gợi ý rằng bổ sung dữ liệu có thể còn giúp cải thiện khả năng tổng quát hóa.
+* Ở các cỡ mẫu nhỏ, độ lệch chuẩn giữa các fold khá lớn (ví dụ Logistic Regression ±0,122 tại n = 597), có thể do lớp *Very high* có rất ít ca, nên phần đầu của đường cong cần được diễn giải thận trọng.
+* Siêu tham số được tinh chỉnh trên toàn bộ tập train trước khi vẽ, do đó điểm Validation có thể hơi lạc quan.
 
 ### 4.2 Ablation A/B/C
 
@@ -264,7 +276,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 **Nhận xét:**
 
 * **Vai trò nền tảng của cặp chỉ số TC và HDL-C (Kịch bản B):** Hai chỉ số Cholesterol toàn phần (`TC`) và `HDL-C` đóng vai trò cốt lõi trong việc định hình ranh giới phân tầng nguy cơ. Ngay cả khi loại bỏ hoàn toàn Triglycerides ở **Kịch bản B**, các mô hình vẫn duy trì được khả năng phân biệt rất cao với `Macro-F1` đạt **0,766–0,810**, `QWK` đạt **0,916–0,930** và `AUC` đạt **0,974–0,977**, chứng tỏ cặp chỉ số `TC–HDL` kết hợp thông tin lâm sàng đã nắm giữ phần lớn thông tin phân biệt giữa các nhóm rối loạn lipid.
-* **Vai trò tinh chỉnh ranh giới của Triglycerides (Kịch bản A so với B):** Việc bổ sung chỉ số Triglycerides (`TG`) ở **Kịch bản A** giúp hoàn thiện bức tranh chuyển hóa lipid, đẩy `Macro-F1` lên mức **0,886–0,960**, `QWK` đạt **0,951–0,990** và `AUC` tiệm cận mức tối đa **0,993–1,000** trên tất cả các mô hình (ủng hộ giả thuyết **H1**). Sự cải thiện rõ rệt này cho thấy `TG` đóng vai trò quyết định trong việc giảm nhầm lẫn giữa các phân nhóm nguy cơ kề nhau.
+* **Vai trò tinh chỉnh ranh giới của Triglycerides (Kịch bản A so với B):** Việc bổ sung chỉ số Triglycerides (`TG`) ở **Kịch bản A** giúp hoàn thiện bức tranh chuyển hóa lipid, đẩy `Macro-F1` lên mức **0,886–0,960**, `QWK` đạt **0,951–0,990** và `AUC` tiệm cận mức tối đa **0,993–1,000** trên tất cả các mô hình (khoảng tin cậy 95% của macro-F1 ở A và B không chồng lấn ở cả 6 mô hình, ủng hộ giả thuyết **H1**). Sự cải thiện rõ rệt này cho thấy `TG` đóng vai trò quyết định trong việc giảm nhầm lẫn giữa các phân nhóm nguy cơ kề nhau.
 * **Giới hạn của dữ liệu không xâm lấn trong sàng lọc cộng đồng (Kịch bản C):** Khi loại bỏ toàn bộ ba chỉ số xét nghiệm mỡ máu (**Kịch bản C**), hiệu năng phân tầng sụt giảm mạnh về sát ngưỡng ngẫu nhiên (`Macro-F1` đạt **0,200–0,282**, `QWK` đạt **0,047–0,215**, `AUC` đạt **0,562–0,609**) so với kịch bản đầy đủ (ủng hộ giả thuyết **H2**). Mặc dù các đặc trưng nhân trắc học và thông tin lâm sàng cơ bản có chứa tín hiệu phân loại, mức độ thông tin này chưa đủ mạnh để phân tách rạch ròi 5 mức nguy cơ LDL-C. Kết quả này khẳng định xét nghiệm sinh hóa máu là yêu cầu bắt buộc trong chẩn đoán xác định, giúp tránh nguy cơ bỏ sót bệnh nhân thuộc nhóm nguy cơ cao nếu chỉ dựa vào sàng lọc không xâm lấn.
   
 ### 4.3 SHAP (lớp Very high, kịch bản A)
@@ -274,7 +286,7 @@ Mã NHANES "từ chối/không biết" (7/9, 777/999/7777/9999) được đổi 
 *Hình 10. SHAP beeswarm cho lớp Very high, kịch bản A.*
 
 * **Biến chi phối hàng đầu:** **Total cholesterol (mg/dL)** đứng vị trí số 1 tuyệt đối trên tất cả 6 mô hình. Các điểm màu đỏ/hồng (giá trị cholesterol tổng cao) kéo lệch mạnh về phía bên phải trục hoành (SHAP value dương lớn), cho thấy đây là yếu tố quyết định trực tiếp đẩy dự đoán vào lớp *Very high*.
-* **Các biến hỗ trợ chính:** **HDL cholesterol** và **Triglycerides** giữ vị trí thứ 2 và thứ 3 trên hầu hết các mô hình (đặc biệt rõ nét ở nhóm cây quyết định như *Random Forest, XGBoost, CatBoost*).
+* **Các biến hỗ trợ chính:** **HDL cholesterol** và **Triglycerides** chiếm vị trí thứ 2 và thứ 3 trên cả 6 mô hình (HDL đứng thứ 2 ở nhóm cây quyết định *Random Forest, XGBoost, CatBoost*; Triglycerides đứng thứ 2 ở *Logistic Regression, MLP, TabNet*).
   * *HDL cholesterol:* Giá trị thấp (màu xanh) đẩy SHAP value về phía dương (tăng nguy cơ), trong khi giá trị cao (màu đỏ) kéo SHAP value về phía âm (giảm nguy cơ).
   * *Triglycerides:* Giá trị cao (màu đỏ) ở *Logistic Regression, MLP, TabNet* có xu hướng kéo về phía âm nhẹ hoặc phân tán, trong khi ở *CatBoost/XGBoost* có sự tương tác phi tuyến rõ rệt với HDL.
 * **Nhóm biến phụ:** Các biến còn lại như `Family income-to-poverty ratio`, `Diastolic BP`, `Age`, `Standing height`, `Pulse`, `Upper arm length` có giá trị SHAP tập trung sát mốc `0.0`, đóng góp rất ít vào quyết định của mô hình.
@@ -355,8 +367,8 @@ Kiểm định McNemar hiệu chỉnh Holm (mức ý nghĩa $\alpha = 0.05$) đ�
 | MLP | TabNet | 37 | 32 | 0.6305 | 1.0000 | False |
 
 **Nhận xét kịch bản B:**
-* **Không có bất kỳ cặp mô hình nào khác biệt có ý nghĩa thống kê** (tất cả 15 cặp đều có $p_{\text{Holm}} \ge 0.6658$).
-* **Ý nghĩa thực tiễn:** Khi loại bỏ `Triglycerides`, lợi thế tuyến tính tuyệt đối của *Logistic Regression* và *MLP* biến mất. Mọi kiến trúc mô hình đều đạt mức hiệu năng tương đương nhau vì tín hiệu còn lại chủ yếu dồn vào `Total cholesterol` và `HDL cholesterol`. (Cặp *Random Forest* vs *TabNet* có $p = 0.0444$ nhưng sau hiệu chỉnh Holm tăng lên $0.6658$ nên không đủ bằng chứng kết luận).
+* **Không có bất kỳ cặp mô hình nào khác biệt có ý nghĩa thống kê** (tất cả 15 cặp đều có $p_{\text{Holm}} \ge 0.6656$).
+* **Ý nghĩa thực tiễn:** Khi loại bỏ `Triglycerides`, lợi thế tuyến tính tuyệt đối của *Logistic Regression* và *MLP* biến mất. Mọi kiến trúc mô hình đều đạt mức hiệu năng tương đương nhau vì tín hiệu còn lại chủ yếu dồn vào `Total cholesterol` và `HDL cholesterol`. (Cặp *Random Forest* vs *TabNet* có $p = 0.0444$ nhưng sau hiệu chỉnh Holm tăng lên $0.6656$ nên không đủ bằng chứng kết luận).
 
 #### Kịch bản C
 
@@ -386,22 +398,24 @@ Kiểm định McNemar hiệu chỉnh Holm (mức ý nghĩa $\alpha = 0.05$) đ�
 
 ### 5.2 Phân tích độ nhạy (Sensitivity Analysis: Robustness of Scenarios A and C)
 
+Các phân tích dưới đây dùng siêu tham số mặc định, nên chỉ so sánh trong nội bộ từng phân tích, không so trực tiếp với bảng kết quả ở Mục 4.
+
 | Phân tích (thay đổi so với tham chiếu) | Kịch bản A macro-F1 (RF / XGB) | Kịch bản C macro-F1 (RF / XGB) | Nhận xét |
 | :--- | :---: | :---: | :--- |
 | **Tham chiếu:** pipeline mặc định, SMOTE, 5 lớp | 0.8389 / 0.9262 | 0.2372 / 0.2184 | Mốc cơ sở cho mọi dòng bên dưới |
 | **Gộp lớp High + Very high** (4 lớp) | 0.8516 / 0.9354 | 0.3035 / 0.2792 | Cải thiện nhẹ; kịch bản C vẫn gần mức ngẫu nhiên 4 lớp |
-| **Không xử lý mất cân bằng lớp** | 0.7612 / 0.8930 | 0.2012 / 0.1994 | SMOTE giúp tăng +0.04 đến +0.08 ở kịch bản A, không tác dụng rõ ở kịch bản C |
+| **Không xử lý mất cân bằng lớp** | 0.7612 / 0.8930 | 0.2012 / 0.1994 | SMOTE giúp tăng +0.03 đến +0.08 ở kịch bản A, không tác dụng rõ ở kịch bản C |
 | **class_weight='balanced'** (chỉ RF) | 0.8292 / — | 0.1938 / — | Tương đương SMOTE ở A, kém hơn ở C |
-| **Hồi quy LDL-C, sau đó áp ngưỡng ATP III** (Ridge / RF regressor) | 0.9826 / 0.9169 | 0.1637 / 0.2065 | Ridge vượt trội các bộ phân loại tuyến tính ở A, không hiệu quả ở C |
+| **Hồi quy LDL-C, sau đó áp ngưỡng ATP III** (Ridge / RF regressor) | 0.9826 / 0.9169 | 0.1637 / 0.2065 | Ridge cao hơn RF và XGBoost tham chiếu ở A, không hiệu quả ở C |
 | **Thêm khối sinh hóa BIOPRO** (+15 đặc trưng) | 0.8465 / 0.8786 | 0.2360 / 0.2424 | Cải thiện không đáng kể; XGBoost giảm ở A |
-| **Loại bỏ từng bước chọn lọc đặc trưng (RF):** no corr / no VIF / no kbest / no embedded | 0.8042 / 0.8389 / 0.8026 / 0.8006 | 0.2083 / 0.2372 / 0.2474 / 0.2222 | Đạt mức tăng nhẹ +0.024 ở A khi bỏ kbest hoặc embedded; các thay đổi ở C nằm trong biên độ nhiễu |
+| **Loại bỏ từng bước chọn lọc đặc trưng (RF):** no corr / no VIF / no kbest / no embedded | 0.8042 / 0.8389 / 0.8026 / 0.8006 | 0.2083 / 0.2372 / 0.2474 / 0.2222 | Macro-F1 ở A giảm 0.035–0.038 khi bỏ corr, kbest hoặc embedded; các thay đổi ở C nằm trong biên độ nhiễu |
 
 **Diễn giải kết quả phân tích độ nhạy:**
 * **Gộp lớp (4 lớp):** Việc gộp hai lớp hiếm nhất (`High` và `Very high`) giúp macro-F1 tăng nhẹ ở cả A (RF: +0.0127, XGB: +0.0092) và C (RF: +0.0663, XGB: +0.0608). Tuy nhiên, điểm của kịch bản C (0.2792–0.3035) vẫn chỉ nhỉnh hơn mức đoán ngẫu nhiên của bài toán 4 lớp (0.25), khẳng định nút thắt của kịch bản C nằm ở việc *thiếu thông tin dự báo* chứ không chỉ do chia nhiều lớp hay mất cân bằng.
 * **Chiến lược xử lý mất cân bằng lớp:** Ở kịch bản A, dùng **SMOTE** mang lại lợi ích rõ rệt (+0.0777 với RF và +0.0332 với XGB so với không xử lý) và nhỉnh hơn nhẹ so với `class_weight='balanced'` (RF: 0.8389 vs 0.8292). Ngược lại, ở kịch bản C cả SMOTE lẫn `class_weight` (0.1938) đều không tạo ra đột phá vì không gian đặc trưng phi lipid không tách biệt tốt các lớp.
-* **Hướng tiếp cận hồi quy rồi áp ngưỡng (Regression-then-threshold):** Đạt kết quả rất ấn tượng ở kịch bản A, đặc biệt với **Ridge** (0.9826 — vượt trội toàn bộ các mô hình phân loại do khai thác trực tiếp bản chất tuyến tính của công thức Friedewald) và RF regressor (0.9169). Tuy nhiên ở kịch bản C, hướng này còn kém hơn phân loại trực tiếp (Ridge tụt xuống 0.1637, RF regressor còn 0.2065).
+* **Hướng tiếp cận hồi quy rồi áp ngưỡng (Regression-then-threshold):** Đạt kết quả rất ấn tượng ở kịch bản A, đặc biệt với **Ridge** (0.9826 — cao hơn các bộ phân loại trong cùng phân tích, có thể do khai thác trực tiếp bản chất tuyến tính của công thức Friedewald) và RF regressor (0.9169). Tuy nhiên ở kịch bản C, hướng này còn kém hơn phân loại trực tiếp (Ridge tụt xuống 0.1637, RF regressor còn 0.2065).
 * **Bổ sung thêm 15 chỉ số sinh hóa máu (`BIOPRO`):** Không giúp cải thiện đáng kể hiệu năng chung. Ở kịch bản A, RF chỉ tăng rất nhẹ (+0.0076) trong khi XGBoost lại giảm mạnh (từ 0.9262 xuống 0.8786, tức -0.0476) do nhiễu chiều dữ liệu; ở kịch bản C, RF gần như giữ nguyên (0.2360) và XGBoost chỉ tăng nhẹ (+0.0240). Điều này cho thấy các chỉ số sinh hóa ngoài lipid chứa lượng tín hiệu bổ sung rất hạn chế đối với phân tầng LDL-C.
-* **Tác động của từng bước chọn lọc đặc trưng (RF):** Ở kịch bản A, cả ba bước `corr`, `kbest` và `embedded` đều chứng minh được vai trò quan trọng khi loại bỏ bất kỳ bước nào cũng làm macro-F1 giảm khoảng 0.035–0.038 (lần lượt xuống 0.8042, 0.8026 và 0.8006), còn bỏ `VIF` không làm thay đổi kết quả (0.8389). Ở kịch bản C, các biến động đều rất nhỏ (0.2083–0.2474, nằm trong biên độ nhiễu). Như vậy, pipeline mặc định hiện tại đã hoạt động tối ưu.
+* **Tác động của từng bước chọn lọc đặc trưng (RF):** Ở kịch bản A, cả ba bước `corr`, `kbest` và `embedded` đều chứng minh được vai trò quan trọng khi loại bỏ bất kỳ bước nào cũng làm macro-F1 giảm khoảng 0.035–0.038 (lần lượt xuống 0.8042, 0.8026 và 0.8006), còn bỏ `VIF` không làm thay đổi kết quả (0.8389). Ở kịch bản C, các biến động đều rất nhỏ (0.2083–0.2474, nằm trong biên độ nhiễu). Kết quả này ủng hộ việc giữ nguyên pipeline mặc định.
 ## 6. Tự đánh giá theo bộ tiêu chuẩn FAIR, TRIPOD+AI và PROBAST+AI
 
 ## A.1 Quản trị dữ liệu theo chuẩn FAIR và Bảng mô tả dữ liệu tóm tắt
@@ -412,7 +426,7 @@ Dữ liệu và mã nguồn của nghiên cứu này được tự đánh giá t
 
 | Thành phần | NHANES 2021–2023 (Phân mẫu nhịn ăn, $n = 3,115$) |
 | :--- | :--- |
-| **F (Findable — Có thể tìm thấy)** | Công bố công khai bởi NCHS/CDC (các tệp chu kỳ `_L`: `DEMO_L`, `BMX_L`, `TRIGLY_L`, `TCHOL_L`, `HDL_L`, `SMQ_L`, `PAQ_L`, `SLQ_L`, `BIOPRO_L`, `BPXO_L`); tệp nhật ký tải dữ liệu (`data/raw/download_log.txt`), mã băm SHA-256 của toàn bộ 10 tệp gốc `.xpt` (`data/CHECKSUMS.txt`) và từ điển dữ liệu tự động (`data/data_dictionary.md`) mô tả 62 biến đầu vào được lưu trữ cùng kho mã nguồn. |
+| **F (Findable — Có thể tìm thấy)** | Công bố công khai bởi NCHS/CDC (các tệp chu kỳ `_L`: `DEMO_L`, `BMX_L`, `TRIGLY_L`, `TCHOL_L`, `HDL_L`, `SMQ_L`, `PAQ_L`, `SLQ_L`, `BIOPRO_L`, `BPXO_L`); mã băm SHA-256 của toàn bộ 10 tệp gốc `.xpt` (`data/CHECKSUMS.txt`) được lưu trữ cùng kho mã nguồn; nhật ký tải dữ liệu (`data/raw/download_log.txt`) và từ điển dữ liệu mô tả 62 biến đầu vào (`data/data_dictionary.md`) được tạo tự động khi chạy `download_data.py` và `make_data_dictionary.py`. |
 | **A (Accessible — Có thể truy cập)** | Dữ liệu công khai mở phục vụ nghiên cứu y tế theo điều khoản sử dụng dữ liệu của NCHS/CDC; không sử dụng biến hạn chế truy cập và nghiêm cấm mọi nỗ lực tái định danh người tham gia khảo sát. |
 | **I (Interoperable — Khả năng tương tác)** | Ghép nối qua mã định danh công khai duy nhất của người tham gia (`SEQN`); chuẩn hóa đơn vị đo lường (mg/dL, mmHg, $\text{kg/m}^2$, phút/ngày) và mã hóa biến mục tiêu 5 phân mức thứ tự theo chuẩn NCEP ATP III (từ 0 đến 4). |
 | **R (Reusable — Có thể tái sử dụng)** | Hệ thống script tất định khép kín (`download_data.py`, `make_checksums.py`, `data_audit.py`, `ldl_common.py`, `run_analysis.py`) tái lập toàn bộ quá trình tải dữ liệu, kiểm toán tính toàn vẹn, tiền xử lý, huấn luyện mô hình tách biệt theo fold và đánh giá thống kê. |
@@ -438,17 +452,17 @@ Dữ liệu và mã nguồn của nghiên cứu này được tự đánh giá t
 | Hạng mục | Chi tiết |
 | :--- | :--- |
 | **Mục tiêu (Motivation)** | Xây dựng và đối sánh quy trình học máy không rò rỉ dữ liệu cho bài toán phân tầng nguy cơ tim mạch 5 mức theo LDL-C xuyên suốt các kịch bản giảm dần đặc trưng lâm sàng (**Kịch bản A–C**). |
-| **Cấu trúc mẫu (Composition)** | $N = 3,115$ người tham gia trưởng thành nhịn ăn ($\ge 18$ tuổi, có chỉ số `LBDLDL` hợp lệ và BMI nằm trong khoảng $10\text{–}90\text{ kg/m}^2$, được lọc từ 3,996 đối tượng thuộc phân mẫu nhịn ăn buổi sáng trong tệp `TRIGLY_L`; các mã phản hồi đặc biệt như từ chối/không biết `7, 9, 77, 99, 777, 999` được mã hóa lại thành `NaN`) tổng hợp từ 10 mô-đun NHANES; gồm **62 biến dự báo ứng viên** (4 chỉ số lipid và 58 biến phi lipid). |
+| **Cấu trúc mẫu (Composition)** | $N = 3,115$ người tham gia trưởng thành nhịn ăn ($\ge 18$ tuổi, có chỉ số `LBDLDL` hợp lệ và BMI nằm trong khoảng $10\text{–}90\text{ kg/m}^2$, được lọc từ 3,996 đối tượng thuộc phân mẫu nhịn ăn buổi sáng trong tệp `TRIGLY_L`; các mã phản hồi đặc biệt như từ chối/không biết `7, 9, 777, 999, 7777, 9999` được mã hóa lại thành `NaN`) tổng hợp từ 10 mô-đun NHANES; gồm **62 biến dự báo ứng viên** (4 chỉ số lipid và 58 biến phi lipid). |
 | **Thu thập dữ liệu (Collection)** | Khảo sát cắt ngang đại diện cấp quốc gia do NCHS/CDC thực hiện tại Hoa Kỳ (giai đoạn 2021–2023) theo quy trình chuẩn hóa tại Trung tâm Khám lưu động (MEC) và xét nghiệm phòng thí nghiệm. |
 | **Mục đích khuyến nghị** | Nghiên cứu học thuật về phân tầng nguy cơ lâm sàng, đối sánh hiệu năng khi loại trừ dần đặc trưng (feature-ablation) và kiểm toán phương pháp chống rò rỉ dữ liệu. |
-| **Hạn chế (Limitations)** | Thiết kế cắt ngang đơn quần thể, chưa có kiểm chứng độc lập bên ngoài (bao gồm việc chưa có dữ liệu trên quần thể người Việt Nam); mất cân bằng lớp nghiêm trọng với phân nhóm LDL-C *Very high* rất nhỏ ($n = 55$ tổng thể; chiếm **1.77%**, và $n = 11$ trong tập kiểm tra), dẫn đến khoảng tin cậy rộng hơn ở các phân tầng cực trị; giá trị mục tiêu phản ánh phép suy xuất lipid tuyến tính chuẩn hóa (*standardized linear lipid derivation*) thay vì định lượng trực tiếp bằng phương pháp siêu ly tâm. |
+| **Hạn chế (Limitations)** | Thiết kế cắt ngang đơn quần thể, chưa có kiểm chứng độc lập bên ngoài (bao gồm việc chưa có dữ liệu trên quần thể người Việt Nam); mất cân bằng lớp nghiêm trọng với phân nhóm LDL-C *Very high* rất nhỏ ($n = 55$ tổng thể; chiếm **1.77%**, và $n = 11$ trong tập kiểm tra), dẫn đến khoảng tin cậy rộng hơn ở các phân tầng cực trị; giá trị mục tiêu được tính từ TC, HDL-C và TG theo công thức Friedewald thay vì định lượng trực tiếp bằng phương pháp siêu ly tâm. |
 | **Bảo mật & Đạo đức** | Dữ liệu công khai đã được ẩn danh hoàn toàn, chỉ giữ lại mã định danh ngẫu nhiên `SEQN`; không lưu trữ hay xử lý họ tên, tọa độ địa lý hoặc thông tin liên hệ cá nhân. |
 
 ---
 
 ## 6.2 TRIPOD+AI — Bảng kiểm báo cáo 27 mục
 
-Do nghiên cứu này phát triển và kiểm định nội bộ các mô hình dự báo có giám sát cho bài toán phân tầng nguy cơ lâm sàng đa lớp, bộ tiêu chuẩn **TRIPOD+AI** (27 mục; D = phát triển mô hình, E = đánh giá mô hình) là khung chuẩn báo cáo phù hợp thay vì các hướng dẫn độ chính xác chẩn đoán (STARD-AI) hay triển khai lâm sàng giai đoạn sớm (DECIDE-AI). Bảng A.4 đối chiếu từng mục của TRIPOD+AI với các phần tương ứng trong bài báo theo 4 mức trạng thái: **Yes** (Báo cáo đầy đủ), **Partial** (Báo cáo một phần), **No** (Chưa báo cáo) và **N/A** (Không áp dụng).
+Do nghiên cứu này phát triển và kiểm định nội bộ các mô hình dự báo có giám sát cho bài toán phân tầng nguy cơ lâm sàng đa lớp, bộ tiêu chuẩn **TRIPOD+AI** (27 mục; D = phát triển mô hình, E = đánh giá mô hình) là khung chuẩn báo cáo phù hợp thay vì các hướng dẫn độ chính xác chẩn đoán (STARD-AI) hay triển khai lâm sàng giai đoạn sớm (DECIDE-AI). Bảng A.4 đối chiếu từng mục của TRIPOD+AI với các phần tương ứng trong bài báo theo 4 mức trạng thái **R**, **P**, **M** và **NA** (giải thích bên dưới).
 
 ### Bảng A.4. Đối chiếu mức độ tuân thủ TRIPOD+AI (27 mục)
 
@@ -456,19 +470,19 @@ Bộ tiêu chuẩn **TRIPOD+AI (27 mục chính)** quy định chuẩn báo cáo
 
 | Mục | Chủ đề kiểm tra | Trạng thái | Bằng chứng / Vị trí trong báo cáo Git |
 | :--- | :--- | :---: | :--- |
-| **1** | Tiêu đề / nhận diện nghiên cứu | **R** | Tiêu đề xác định rõ phân loại mức LDL-C từ các yếu tố xâm lấn và không xâm lấn (NHANES 2021–2023). |
+| **1** | Tiêu đề / nhận diện nghiên cứu | **R** | Tiêu đề nêu rõ bài toán phân loại mức LDL-C bằng học máy, nhóm biến không xâm lấn và nguồn dữ liệu (NHANES 2021–2023). |
 | **2** | Tóm tắt (Abstract) | **P** | Phần mở đầu nêu mục tiêu, bộ dữ liệu ($N = 3,115$) và tính tái lập (`seed 42`); chưa trình bày theo cấu trúc tóm tắt 13 mục. |
 | **3** | Bối cảnh y tế | **R** | Bối cảnh bệnh tim mạch ASCVD, phân tầng NCEP ATP III và tổng quan 13 nghiên cứu (khoảng trống G1–G4) nêu tại Mục 1. |
 | **4** | Mục tiêu nghiên cứu | **R** | Đối sánh 6 mô hình qua 3 kịch bản (A–C) và kiểm định 2 giả thuyết H1, H2 về đóng góp từng nhóm biến (Mục 1). |
 | **5** | Nguồn dữ liệu | **R** | Bộ dữ liệu công khai CDC NHANES 2021–2023 (10 tệp `.xpt` chu kỳ `_L`, xác thực SHA-256) ghi nhận tại Mục 2 & Mục 6 (Bảng A.1–A.2). |
 | **6** | Đối tượng / tiêu chí chọn mẫu | **R** | Người trưởng thành nhịn ăn ($\ge 18$ tuổi, có LDL-C hợp lệ, BMI $10\text{–}90\text{ kg/m}^2$; lọc $3,996 \rightarrow 3,115$) tại Mục 2 & Bảng A.3. |
 | **7** | Tiền xử lý dữ liệu | **R** | Mã hóa giá trị từ chối/không biết thành `NaN`, kiểm toán cột và chạy bộ test `test_pipeline` (Mục 2, Mục 3 & Mục 5). |
-| **8** | Nguồn gốc / đo lường dữ liệu | **R** | Xét nghiệm chuẩn hóa của CDC; `LBDLDL` phản ánh phép suy xuất lipid tuyến tính chuẩn hóa (*standardized linear lipid derivation*, nêu tại Mục 6 & Mục 7). |
+| **8** | Nguồn gốc / đo lường dữ liệu | **R** | Xét nghiệm chuẩn hóa của CDC; `LBDLDL` được tính từ TC, HDL-C và TG theo công thức Friedewald (nêu tại Mục 6 & Mục 7). |
 | **9** | Định nghĩa biến kết cục | **R** | Phân loại 5 mức nguy cơ LDL-C theo ngưỡng lâm sàng NCEP ATP III tại thời điểm khám (Mục 1 & Mục 2). |
 | **10** | Biến đầu vào | **R** | 62 biến (4 lipid + 58 không xâm lấn) phân chia thành Kịch bản A (62), B (60) và C (58) tại Mục 2 & Mục 3. |
 | **11** | Cỡ mẫu / lực mẫu | **P** | Cố định theo phân mẫu nhịn ăn NHANES ($N = 3,115$; $n = 11$ ca *Very high* tập test); chưa tính lực mẫu tiên nghiệm (Mục 2, Mục 7). |
 | **12** | Xử lý dữ liệu khuyết thiếu | **R** | Loại biến thiếu $\ge 40\%$ (bỏ 18 biến); điền khuyết `KNNImputer` ($k = 5$) khép kín trong từng fold (Mục 3). |
-| **13** | Phương pháp phân tích & mô hình | **R** | `ImbPipeline` (chuẩn hóa, KNN, $|r|>0,85$, $\text{VIF}>10$, chọn lọc 2 tầng, SMOTE thích ứng) cho 6 mô hình tại Mục 3. |
+| **13** | Phương pháp phân tích & mô hình | **R** | `ImbPipeline` (chuẩn hóa, KNN, $\lvert r \rvert>0,85$, $\text{VIF}>10$, chọn lọc 2 tầng, SMOTE thích ứng) cho 6 mô hình tại Mục 3. |
 | **14** | Chiến lược kiểm định | **R** | Chia phân tầng 80/20 theo cá nhân (`SEQN`: $2,492$ train / $623$ test, `seed 42`) + CV phân tầng trên train + 100-permutation test (Mục 3 & Mục 5). |
 | **15** | Thước đo hiệu năng | **R** | Accuracy, macro-F1, Balanced acc, QWK, Recall/F1 (VH), AUC OvR, Brier, ECE, Slope/CITL, McNemar–Holm (Mục 3 & Mục 4.1–4.2). |
 | **16** | Phát triển mô hình / siêu tham số | **R** | Tinh chỉnh siêu tham số và công bố danh sách biến được chọn cuối cùng (9 biến ở A/B, 10 biến ở C) tại Mục 3. |
@@ -494,9 +508,9 @@ Nguy cơ sai lệch (*risk of bias*) và tính ứng dụng (*applicability*) đ
 
 | Miền đánh giá | Phát hiện đánh giá chính | Kết luận mức độ rủi ro |
 | :--- | :--- | :--- |
-| **1. Đối tượng tham gia & Nguồn dữ liệu** | Xác định rõ ràng phân mẫu người trưởng thành nhịn ăn NHANES 2021–2023 ($n = 3,115$) với việc chia tách dữ liệu ở cấp độ cá nhân duy nhất `SEQN` (**Y**). Tuy nhiên, thiết kế khảo sát cắt ngang đơn quần thể tại Hoa Kỳ chưa có kiểm chứng ngoại suy làm hạn chế khả năng khái quát hóa sang các quần thể khác (Mục IV-D). | **Nguy cơ sai lệch thấp**; Lo ngại mức trung bình về tính ứng dụng |
+| **1. Đối tượng tham gia & Nguồn dữ liệu** | Xác định rõ ràng phân mẫu người trưởng thành nhịn ăn NHANES 2021–2023 ($n = 3,115$) với việc chia tách dữ liệu ở cấp độ cá nhân duy nhất `SEQN` (**Y**). Tuy nhiên, thiết kế khảo sát cắt ngang đơn quần thể tại Hoa Kỳ chưa có kiểm chứng ngoại suy làm hạn chế khả năng khái quát hóa sang các quần thể khác (Mục 7). | **Nguy cơ sai lệch thấp**; Lo ngại mức trung bình về tính ứng dụng |
 | **2. Biến dự báo (Predictors)** | Toàn bộ 62 biến dự báo ứng viên được đo lường theo quy trình chuẩn hóa của CDC trước hoặc cùng thời điểm lấy mẫu máu (**Y**). Các bước chuẩn hóa, điền khuyết KNN, lọc tương quan/VIF và chọn lọc đặc trưng hai tầng (`SelectKBest` + `SelectFromModel`) được khớp hoàn toàn bên trong các fold huấn luyện (**Y**). | **Nguy cơ sai lệch thấp** |
-| **3. Biến kết cục (Outcome)** | Các phân tầng kết cục tuân thủ ngưỡng lâm sàng chuẩn NCEP ATP III ($<100$, $100\text{–}129$, $130\text{–}159$, $160\text{–}189$, $\ge 190\text{ mg/dL}$) (**Y**). Tuy nhiên, giá trị `LBDLDL` phản ánh phép suy xuất lipid tuyến tính chuẩn hóa (*standardized linear lipid derivation*) thay vì đo trực tiếp bằng siêu ly tâm, do đó nghiên cứu đánh giá song song trên **3 kịch bản A, B và C** (**PY**). | **Nguy cơ sai lệch thấp – trung bình** |
+| **3. Biến kết cục (Outcome)** | Các phân tầng kết cục tuân thủ ngưỡng lâm sàng chuẩn NCEP ATP III ($<100$, $100\text{–}129$, $130\text{–}159$, $160\text{–}189$, $\ge 190\text{ mg/dL}$) (**Y**). Tuy nhiên, giá trị `LBDLDL` được tính từ TC, HDL-C và TG theo công thức Friedewald thay vì đo trực tiếp bằng siêu ly tâm, do đó nghiên cứu đánh giá song song trên **3 kịch bản A, B và C** (**PY**). | **Nguy cơ sai lệch thấp – trung bình** |
 | **4. Phân tích dữ liệu (Analysis)** | Tập kiểm tra giữ lại 20% phân tầng chỉ được sử dụng một lần duy nhất; siêu tham số tinh chỉnh qua 3-fold Stratified CV; thực hiện 2,000 lần lặp bootstrap 95% CI, kiểm định Exact McNemar–Holm và kiểm định hoán vị nhãn (`macro-F1 = 0.237` so với phân phối rỗng $0.197 \pm 0.013$, $p = 0.02$); có 8 bài kiểm thử đơn vị tự động ngăn chặn rò rỉ dữ liệu (**Y**). Tuy nhiên, phân tầng nguy cơ *Very high* chỉ có $n = 11$ ca kiểm tra, chưa tính cỡ mẫu tiên nghiệm và chưa thực hiện phân tích đường cong quyết định (**PN**). | **Nguy cơ sai lệch thấp – trung bình** *(Thấp về kiểm soát rò rỉ dữ liệu)* |
 
 Nhìn chung, nguy cơ sai lệch phân tích ở mức **Thấp – Trung bình**: các cơ chế bảo vệ tự động của quy trình và việc đóng gói khép kín trong `ImbPipeline` đã loại bỏ hoàn toàn hiện tượng rò rỉ dữ liệu, trong khi các hạn chế còn lại bắt nguồn từ cấu trúc bộ dữ liệu — cụ thể là cỡ mẫu nhỏ ở phân tầng nguy cơ cực trị ($n = 11$ trong tập test) và việc thiếu kiểm định trên quần thể độc lập bên ngoài.
@@ -515,10 +529,11 @@ Nhìn chung, nguy cơ sai lệch phân tích ở mức **Thấp – Trung bình*
 
 ## A.4 Tóm tắt nhanh kết quả kiểm toán
 
-Tóm lại, công tác quản trị dữ liệu được ghi nhận đầy đủ thông qua bảng mô tả dữ liệu có cấu trúc (**Bảng A.3**), ẩn danh hóa nghiêm ngặt (chỉ sử dụng mã `SEQN`) và lưu trữ mã băm SHA-256 cho toàn bộ 10 tệp dữ liệu nguồn NHANES tại `data/CHECKSUMS.txt` (**Bảng A.1–A.2**). Nội dung báo cáo tuân thủ toàn bộ 27 tiêu chí của **TRIPOD+AI** (**Bảng A.4**), bao gồm đầy đủ phê duyệt đạo đức, nguồn tài trợ và tuyên bố xung đột lợi ích. Về mặt phương pháp luận, việc chia tập ở cấp độ cá nhân, tiền xử lý khép kín theo từng fold (`ImbPipeline`), 8 bài kiểm thử đơn vị tự động chống rò rỉ dữ liệu, kiểm định hoán vị nhãn ($p = 0.02$) và các phân tích độ nhạy đã đảm bảo tính giá trị nội tại cao; trong khi kiểm chứng ngoại suy đa trung tâm, ước lượng cỡ mẫu chính thức và phân tích đường cong quyết định (*decision-curve analysis*) là những ưu tiên hàng đầu cho hướng phát triển tiếp theo.
+Tóm lại, công tác quản trị dữ liệu được ghi nhận đầy đủ thông qua bảng mô tả dữ liệu có cấu trúc (**Bảng A.3**), ẩn danh hóa nghiêm ngặt (chỉ sử dụng mã `SEQN`) và lưu trữ mã băm SHA-256 cho toàn bộ 10 tệp dữ liệu nguồn NHANES tại `data/CHECKSUMS.txt` (**Bảng A.1–A.2**). Đối chiếu với 27 mục của **TRIPOD+AI** (**Bảng A.4**), có 19 mục được báo cáo đầy đủ, 6 mục báo cáo một phần và 2 mục chưa có. Về mặt phương pháp luận, việc chia tập ở cấp độ cá nhân, tiền xử lý khép kín theo từng fold (`ImbPipeline`), 8 bài kiểm thử đơn vị tự động chống rò rỉ dữ liệu, kiểm định hoán vị nhãn ($p = 0.02$) và các phân tích độ nhạy đã đảm bảo tính giá trị nội tại cao; trong khi kiểm chứng ngoại suy đa trung tâm, ước lượng cỡ mẫu chính thức và phân tích đường cong quyết định (*decision-curve analysis*) là những ưu tiên hàng đầu cho hướng phát triển tiếp theo.
 
 ## 7. Thảo luận và hạn chế
 
-* **Vai trò quyết định của nhóm đặc trưng sinh hóa (Kịch bản A & B):** Các chỉ số lipid đóng vai trò chi phối trong việc phân tầng nguy cơ. Chỉ với TC và HDL kết hợp đặc trưng lâm sàng (kịch bản B), mô hình đã đạt độ chính xác **0,83–0,85**; việc bổ sung Triglycerides (kịch bản A) giúp hoàn thiện thông tin đầu vào, đẩy độ chính xác lên **0,88–0,96**, chứng minh độ nhạy cao của các mô hình trong việc khai thác tương tác đa biến giữa các thành phần mỡ máu.
+* **Vai trò quyết định của nhóm đặc trưng sinh hóa (Kịch bản A & B):** Các chỉ số lipid đóng vai trò chi phối trong việc phân tầng nguy cơ. Chỉ với TC và HDL kết hợp đặc trưng lâm sàng (kịch bản B), mô hình đã đạt độ chính xác **0,83–0,85**; việc bổ sung Triglycerides (kịch bản A) giúp hoàn thiện thông tin đầu vào, đẩy độ chính xác lên **0,90–0,98**, chứng minh độ nhạy cao của các mô hình trong việc khai thác tương tác đa biến giữa các thành phần mỡ máu.
 * **Giá trị thực tiễn từ nhóm đặc trưng không xâm lấn (Kịch bản C):** Các chỉ số nhân trắc học và lâm sàng đơn thuần có chứa tín hiệu phân loại (macro-F1 vượt mức cơ sở) nhưng chưa đủ mạnh để phân tách rạch ròi 5 mức LDL-C. Kết quả này khẳng định vai trò thiết yếu của xét nghiệm sinh hóa trong chẩn đoán chính xác, tránh rủi ro bỏ sót ca bệnh nếu chỉ sàng lọc bằng dữ liệu không xâm lấn.
+* **Mô hình cuối và cách hiểu kịch bản A:** Logistic Regression được chọn làm mô hình cuối vì có CV macro-F1 cao nhất (0,970). Do nhãn LDL-C được tính từ TC, HDL-C và TG theo công thức Friedewald, kết quả kịch bản A nên được xem là cận trên và có thể chủ yếu phản ánh việc mô hình tái tạo lại công thức.
 * **Hạn chế và hướng phát triển:** Nghiên cứu hiện đánh giá trên một lần chia tập dữ liệu độc lập, số mẫu nhóm nguy cơ rất cao (*Very high*) còn hạn chế ($n = 11$) và giải thích mô hình mạng nơ-ron qua xấp xỉ KernelExplainer. Hướng tiếp theo sẽ mở rộng sang dữ liệu LDL-C đo trực tiếp (*direct assay*/*$\beta$-quantification*), tích hợp trọng số khảo sát NHANES và kiểm định chéo trên nhiều chu kỳ dữ liệu để tối ưu khả năng khái quát hóa quần thể.
