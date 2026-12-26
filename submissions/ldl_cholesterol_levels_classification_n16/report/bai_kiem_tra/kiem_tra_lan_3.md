@@ -11,7 +11,7 @@
 
 | Tiêu chí | Mức | Bằng chứng | Việc còn thiếu |
 |---|---|---|---|
-| Một lệnh từ dữ liệu thô đến kết quả | Đạt | Chạy trọn `S/run_all.sh`: tải dữ liệu → kiểm toán → test → A/B/C → kiểm tra rò rỉ → learning curve → SHAP; thời gian `real 144m38s` | Commit log chạy |
+| Một lệnh từ dữ liệu thô đến kết quả | Đạt | Chạy trọn `S/run_all.sh`: tải dữ liệu → kiểm toán → test → A/B/C → kiểm tra rò rỉ → learning curve → SHAP; thời gian `real 144m38s` | |
 | Phiên bản và seed | Đạt sau khi sửa | 11 gói ghim trong `S/requirements.txt`; Python 3.12.10; `RANDOM_STATE = 42` tại `S/src/ldl_common.py:48` | Commit `21b0b17` thêm dòng `python==3.12.10` làm `pip install` lỗi: phải bỏ, ghi phiên bản Python ở README |
 | Chống rò rỉ | Đạt | Chia 80/20 tại `ldl_common.py:347`; `ImbPipeline` tại `ldl_common.py:378–383`; assert `SEQN` không giao nhau tại `run_analysis.py:209` | |
 | Unit test | 8/8 | `S/tests/test_pipeline.py` chạy trong `run_all.sh` với dữ liệu thật; cell test của `code_n16.ipynb`: 8 PASS | |
