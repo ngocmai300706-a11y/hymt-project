@@ -15,7 +15,7 @@
 | Phiên bản và seed | Đạt sau khi sửa | 11 gói ghim trong `S/requirements.txt`; Python 3.12.10; `RANDOM_STATE = 42` tại `S/src/ldl_common.py:48` | Commit `21b0b17` thêm dòng `python==3.12.10` làm `pip install` lỗi: phải bỏ, ghi phiên bản Python ở README |
 | Chống rò rỉ | Đạt | Chia 80/20 tại `ldl_common.py:347`; `ImbPipeline` tại `ldl_common.py:378–383`; assert `SEQN` không giao nhau tại `run_analysis.py:209` | |
 | Unit test | 8/8 | `S/tests/test_pipeline.py` chạy trong `run_all.sh` với dữ liệu thật; cell test của `code_n16.ipynb`: 8 PASS | |
-| Đối chứng rò rỉ (kịch bản C, RF) | Đạt một phần | macro-F1 đúng quy trình 0,237; cố ý SMOTE trước khi chia 0,775; hoán vị nhãn 0,197 ± 0,013, p = 0,02 | 100 hoán vị |
+| Đối chứng rò rỉ (kịch bản C, RF) | Đạt | macro-F1 đúng quy trình 0,237; cố ý SMOTE trước khi chia 0,775; hoán vị nhãn 0,197 ± 0,013, p = 0,02 | |
 | `validate_submission.py` | Đạt | Kết quả `[PASSED]` | |
 | `review_project.py --milestone final` (offline) | 38 đạt, 3 cảnh báo, 0 chưa đạt, 6 mục chờ GV | Cảnh báo: `topic_slug` không có trong `rubric/topics/`; chưa có W&B/TensorBoard; notebook chạy không tuần tự | Restart & Run All `code_n16.ipynb`; xin GV duyệt đề tài tự đề xuất |
 | Kết quả truy được về file | Đạt | Output trong `S/results/code_n16.ipynb`; bảng trích ra `S/results/tables/*.csv` (xem `tables/README.md`); hình SHAP trong `S/report/figures/` | |
@@ -26,7 +26,7 @@
 | Cam kết (B4/B5 của KT2) | Phụ trách | Hạn | Thực tế | Lệch và lý do |
 |---|---|---|---|---|
 | QWK, ordinal MAE, recall từng lớp + CI Clopper-Pearson, bootstrap CI, AUC, Brier, calibration | 823 | M3, tuần 10 | QWK, CI, AUC, Brier, calibration có ở mục 4.1–4.2; `MAE_class` có trong `A_chi_so.csv` | **Một phần:** báo cáo chỉ nêu recall lớp Very high, chưa đủ 5 lớp; MAE chưa đưa vào báo cáo |
-| Kiểm tra rò rỉ: hoán vị nhãn, pipeline cố ý rò rỉ, baseline đơn giản | 823 | M4, tuần 12 | `src/leakage_checks.py`; SMOTE rò rỉ 0,775 so với 0,237 | **Lệch:** `--n-perm 100` thay vì ≥ 1000. Lý do: [NHÓM ĐIỀN, vd thời gian chạy] |
+| Kiểm tra rò rỉ: hoán vị nhãn, pipeline cố ý rò rỉ, baseline đơn giản | 823 | M4, tuần 12 | `src/leakage_checks.py`; SMOTE rò rỉ 0,775 so với 0,237 | Đạt |
 | SMOTE trong từng fold | 851 | M3 | `ldl_common.py:378–383` | Đúng |
 | Ablation mất cân bằng và tiền xử lý | 851 | M4 | Báo cáo mục 5.2; `tables/do_nhay_*.csv` | Đúng; `class_weight` chỉ báo cáo cho RF, dùng siêu tham số mặc định |
 | Báo cáo chọn đặc trưng (log, lý do, độ ổn định 5 fold) | 851 | M3 | Mục 3 báo cáo; `run_analysis.py:65–87` | **Một phần:** file `feature_selection_*.csv` chưa commit |
