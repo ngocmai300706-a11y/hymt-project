@@ -351,7 +351,7 @@ def selection_stability(X, y, n_splits=5):
 
 # [SỬA] Chỉ dùng bản dự phòng khi MẤT file. Trước đây dòng này luôn ghi đè ldl_common.py bằng bản rút gọn
 # (thiếu bootstrap_ci, mcnemar_exact, evaluate_model...) làm các cột CI95 / baseline bị NaN.
-if not os.path.exists('ldl_common.py'):
+if not (os.path.exists('ldl_common.py') or os.path.exists('src/ldl_common.py')):
     with open('ldl_common.py', 'w', encoding='utf-8') as f:
         f.write(ldl_common_code)
     print("Không tìm thấy ldl_common.py -> đã tạo từ bản dự phòng (rút gọn). Hãy chạy cell ldl_common trước!")
