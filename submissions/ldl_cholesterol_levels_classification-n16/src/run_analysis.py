@@ -206,6 +206,7 @@ def main():
     merged, biopro_cols, _ = lc.load_merged(args.data_dir)
     ds = lc.build_dataset(merged, biopro_cols)
     X_tr_all, X_te_all, y_tr, y_te = lc.split_data(ds)
+    assert set(ds.df_clean.loc[X_tr_all.index, "SEQN"]).isdisjoint(set(ds.df_clean.loc[X_te_all.index, "SEQN"])), "Trùng SEQN giữa train và test"
     cols = lc.scenario_columns(X_tr_all.columns, args.scenario)
     Xtr, Xte = X_tr_all[cols], X_te_all[cols]
     k_nb = lc.smote_k(y_tr)
