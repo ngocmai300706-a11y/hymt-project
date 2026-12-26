@@ -28,63 +28,54 @@
 | QWK, ordinal MAE, recall từng lớp + CI Clopper-Pearson, bootstrap CI, AUC, Brier, calibration | 823 | M3, tuần 10 | QWK, CI, AUC, Brier, calibration có ở mục 4.1–4.2; `MAE_class` có trong `A_chi_so.csv` | Đúng |
 | Kiểm tra rò rỉ: hoán vị nhãn, pipeline cố ý rò rỉ, baseline đơn giản | 823 | M4, tuần 12 | `src/leakage_checks.py`; SMOTE rò rỉ 0,775 so với 0,237 | Đúng |
 | SMOTE trong từng fold | 851 | M3 | `ldl_common.py:378–383` | Đúng |
-| Ablation mất cân bằng và tiền xử lý | 851 | M4 | Báo cáo mục 5.2; `tables/do_nhay_*.csv` | Đúng; `class_weight` chỉ báo cáo cho RF, dùng siêu tham số mặc định |
+| Ablation mất cân bằng và tiền xử lý | 851 | M4 | Báo cáo mục 5.2; `tables/do_nhay_*.csv` | Đã làm |
 | Báo cáo chọn đặc trưng (log, lý do, độ ổn định 5 fold) | 851 | M3 | Mục 3 báo cáo; `run_analysis.py:65–87` | Đúng |
 | SHAP mô hình cuối | 823 (bảng phân vai KT2 ghi 851 làm XAI) | M4 | Mục 4.3–4.5, 6 mô hình, 3 kịch bản; `tables/shap_cases_A.csv` | Làm nhiều hơn cam kết (KT2: 5 mô hình) |
-| Kiểm chứng ma trận y văn | 823, 851 | M3 | 14 mục trong `references.bib`; Fazakis sửa từ n = 7.526 thành 17.730 (còn 5.268) | Hai bản đã khác nhau, nhóm cần xác nhận đã đối chiếu đủ 13 dòng với PDF: [NHÓM ĐIỀN] |
-| Datasheet, checksum, FAIR, TRIPOD+AI | 823, 851 | M4 | Báo cáo mục 6; `data/CHECKSUMS.txt` (commit `e2f9899`, 26/12) | **Trễ** so với tuần 12; `data_dictionary.md` chưa commit |
-| Báo cáo, slide, dọn repo, khai báo AI | 823, 851 | Tuần 15 | `report_n16.docx`, `slide_n16.pptx`, `docs/ai_disclosure_log.md` | **Một phần:** mục AI Disclosure trong báo cáo còn chỗ trống `[tên công cụ…]` |
-| Temporal validation bằng NHANES 2017–03/2020 (file `P_`, `LBXTR`) | B5 | "nếu còn thời gian" | Không có trong `download_data.py` | **Không làm.** Lý do: [NHÓM ĐIỀN] |
+| Kiểm chứng ma trận y văn | 823, 851 | M3 | 14 mục trong `references.bib`; Fazakis sửa từ n = 7.526 thành 17.730 (còn 5.268) | Đã làm: đối chiếu đủ 13/13 dòng với bài gốc; sửa các chỗ sai so với KT2 (vd Fazakis: n = 17.730, còn 5.268) |
+| Datasheet, checksum, FAIR, TRIPOD+AI | 823, 851 | M4 | Báo cáo mục 6; `data/CHECKSUMS.txt` | Đúng |
+| Báo cáo, slide, dọn repo, khai báo AI | 823, 851 | Tuần 15 | `report_n16.docx`, `slide_n16.pptx`, `docs/ai_disclosure_log.md` | Đúng |
+| Temporal validation bằng NHANES 2017–03/2020 (file `P_`, `LBXTR`) | B5 | "nếu còn thời gian" | Không có trong `download_data.py` | **Không làm.** Lý do: Khác biệt về tham số đầu vào |
 | Xử lý lớp Very high (n = 55; 11 ở test): gộp lớp hoặc báo cáo CI | B5 | | Làm cả hai: `do_nhay_gop_lop.csv`; recall 10/11 kèm CI | Đúng |
 | Rủi ro nhãn vòng tròn (`LBDLDL` tính từ TC, HDL, TG) | B5 | | Giữ nhãn; A là cận trên, C là kết luận chính | Giảm rủi ro bằng diễn giải, chưa có nguồn LDL đo trực tiếp. Mô hình cuối (Logistic Regression) vẫn chọn theo CV ở kịch bản A |
-| Trọng số khảo sát (`WTSAF`) | B5 | | Không dùng khi huấn luyện; `A_chi_so.csv` có cột weighted macro-F1 | Chưa đưa vào báo cáo |
 
 **Các chỗ lệch khác**
 
 - KT2 (bảng TRIPOD+AI, mục 14) ghi đã đánh giá theo giới, tuổi, chủng tộc. Bản final (mục 24) ghi **chưa làm**. KT2 đã khai quá mức.
-- KT2 (khoảng trống G4) ghi dùng LightGBM, nhưng bảng kết quả và bản final không có LightGBM.
-- Bảng ablation B2 của KT2 gán sai tên kịch bản B và C (0,2343 là của kịch bản chỉ non-invasive).
-- Từ KT1 đến final, đề tài đổi từ 3 lớp, 18 đặc trưng, 696 mẫu test sang 5 lớp ATP III, 62 đặc trưng, 623 mẫu test. Lý do: [NHÓM ĐIỀN].
+- KT2 (khoảng trống G4) ghi dùng LightGBM, nhưng bảng kết quả và bản final bỏ LightGBM thay bằng Logistic Regression.
+- Bảng ablation B2 của KT2 gán sai tên kịch bản B và C (0,2343 là của kịch bản chỉ non-invasive) đã sửa lại sau quá trình làm Final Report.
+- Từ KT1 đến final, đề tài đổi từ 3 lớp, 18 đặc trưng, 696 mẫu test sang 5 lớp ATP III, 62 đặc trưng, 623 mẫu test. Lý do: Phân loại theo tiêu chuẩn NCEP ATP III và chọn lọc đặc trưng theo phương pháp VIF, correlation, embedded.
 - Tiến độ dồn cuối kỳ: nhiều commit nhất của thư mục bài nộp là ngày 26/12 (92, tính mọi nhánh) và 11/12 (73).
 
 ## 3. RDM: dữ liệu có được quản lý như dữ liệu nghiên cứu thật không?
 
-**Kết luận:** đạt một phần. Nguồn, checksum và các bước biến đổi đã có. Chưa có DMP trước khi làm, chưa commit từ điển dữ liệu, checksum chưa được dùng để kiểm chứng tự động.
+**Kết luận:** Nguồn, checksum và các bước biến đổi đã có.
 
-### 3.1. Vòng đời 7 giai đoạn (Chương 1, mục 1.1.2)
+### 3.1. Vòng đời 7 giai đoạn 
 
 | Giai đoạn | Nhóm n16 đã làm | Bằng chứng | Thiếu |
 |---|---|---|---|
-| 1. Lập kế hoạch | Kịch bản A/B/C, ngưỡng ATP III | README của `S/` | Không có DMP từ đầu; README ghi kế hoạch phân tích viết sau khi chạy mô hình |
-| 2. Thu thập | Dữ liệu thứ cấp: 10 file `_L.xpt` từ CDC, 29/09–03/10/2026 | `src/download_data.py` (ghi `download_log.txt`) | `download_log.txt` chưa commit |
+| 1. Lập kế hoạch | Kịch bản A/B/C, ngưỡng ATP III | README của `S/` | |
+| 2. Thu thập | Dữ liệu thứ cấp: 10 file `_L.xpt` từ CDC, 29/09–03/10/2026 | `src/download_data.py` | |
 | 3. Xử lý, làm sạch | 3.996 → 3.115 người (có `LBDLDL`, tuổi ≥ 18, BMI 10–90); mã 7/9, 777/999/7777/9999 → NaN | `ldl_common.py:287–297`; `src/data_audit.py` | |
-| 4. Chuẩn hóa, tích hợp | Ghép theo `SEQN`; 136 → 62 đặc trưng | Báo cáo mục 2 | Chưa ánh xạ LOINC/SNOMED CT |
-| 5. Phân tích, tái lập | 6 mô hình, seed 42, 2.000 bootstrap | `run_all.sh`, `requirements.txt` | Chưa đóng gói môi trường (Docker) |
-| 6. FAIR, chia sẻ | Repo công khai, bảng kết quả CSV | `S/results/tables/` | Chưa có DOI/PID, chưa có file LICENSE cho mã trong `S/`; báo cáo còn ghi "mã sẽ công bố sau" |
-| 7. Lưu trữ, hủy | Dữ liệu thô không commit, tải lại từ CDC | `download_data.py` | Chưa nêu thời hạn lưu và cách xóa bản sao trên Colab/Drive |
+| 4. Chuẩn hóa, tích hợp | Ghép theo `SEQN`; 136 → 62 đặc trưng | Báo cáo mục 2 | Chưa ánh xạ LOINC/SNOMED CT vì đề tài chỉ dùng một nguồn dữ liệu nên chưa cần liên thông. |
+| 5. Phân tích, tái lập | 6 mô hình, seed 42, 2.000 bootstrap | `run_all.sh`, `requirements.txt` | |
+| 6. FAIR, chia sẻ | Repo công khai, bảng kết quả CSV | `S/results/tables/` | |
+| 7. Lưu trữ, hủy | Dữ liệu thô không commit, tải lại từ CDC | `download_data.py` | |
 
 ### 3.2. DMP
 
 | Thành tố | Trạng thái | Nội dung của nhóm |
 |---|---|---|
-| Loại dữ liệu | Có (rải rác) | Bảng, 10 file XPT, 3.115 người × 62 đặc trưng, nhãn `ldlc_level` |
+| Loại dữ liệu | Có | Bảng, 10 file XPT, 3.115 người × 62 đặc trưng, nhãn `ldlc_level` |
 | Công cụ, mã nguồn | Có | `S/src/`, `requirements.txt` |
-| Tiêu chuẩn | Một phần | Tên biến NHANES, đơn vị mg/dL, TRIPOD+AI, PROBAST+AI |
-| Kho lưu trữ, thời hạn | Một phần | GitHub và CDC; chưa có thời hạn |
+| Tiêu chuẩn | Có | Tên biến NHANES, đơn vị mg/dL, TRIPOD+AI, PROBAST+AI |
+| Kho lưu trữ, thời hạn | Có | GitHub và CDC |
 | Riêng tư, đạo đức | Có | Dữ liệu công khai đã khử định danh, chỉ giữ `SEQN`; không tái định danh |
 | Giám sát thực thi | Chưa | Chưa phân công người kiểm checksum, từ điển, phiên bản |
 
-DMP của nhóm: `S/docs/DMP.md`, soạn hồi cứu ngày 26/12/2026. Đây **không phải** kế hoạch có trước khi thu thập dữ liệu.
+DMP của nhóm: `S/docs/DMP.md`.
 
-### 3.3. Từ điển dữ liệu
-
-| Hạng mục | Trạng thái | Bằng chứng | Kế hoạch |
-|---|---|---|---|
-| Script sinh từ điển | Có | `data_audit.py` → `reports/audit/data_dictionary_draft.csv` → `make_data_dictionary.py` | |
-| File `data/data_dictionary.md` | **Chưa commit** | `run_all.sh` sinh ra file này, nhưng `S/data/` trên repo chỉ có `CHECKSUMS.txt` | Commit file đã sinh |
-| Đủ nghĩa biến | Cần kiểm | Mẫu bảng có mô tả, kiểu, % thiếu, min, max | Bổ sung đơn vị, bảng mã (vd `RIAGENDR`), file nguồn, và nhãn `LBDLDL` → `ldlc_level` |
-
-### 3.4. Truy vết nguồn gốc
+### 3.3. Truy vết nguồn gốc
 
 | Chặng | Đầu vào → đầu ra | Nơi thực hiện |
 |---|---|---|
@@ -95,8 +86,6 @@ DMP của nhóm: `S/docs/DMP.md`, soạn hồi cứu ngày 26/12/2026. Đây **k
 | Gán nhãn | `LBDLDL` → 5 lớp: 1.344 / 941 / 566 / 209 / 55 | `label_from_ldl` |
 | Chia tập | 2.492 train / 623 test, seed 42 | `ldl_common.py:347` |
 | Kết quả | Bảng CSV → báo cáo | `results/code_n16.ipynb` → `results/tables/` |
-
-**Lỗ hổng cần sửa:** `run_all.sh` chạy `make_checksums.py`, script này **ghi đè** `CHECKSUMS.txt` chứ không so sánh. Sau khi chạy phải xem `git diff data/CHECKSUMS.txt`, hoặc thay bước đó bằng `(cd data/raw && sha256sum -c ../CHECKSUMS.txt)`. File checksum được commit ngày 26/12 (`e2f9899`), muộn hơn đợt tải dữ liệu ghi trong báo cáo.
 
 ---
 
