@@ -37,7 +37,7 @@ Mẫu dự án học phần **Thống kê Y sinh và Khoa học Dữ liệu (BSD
 | `run_shap.py` | SHAP cho một mô hình | `reports/shap/` |
 | `run_shap_all_models.py` | So sánh SHAP giữa các mô hình (kịch bản A, lớp Very high) | `reports/shap/` |
 
-**Lưu ý:** Thư mục `reports/` không được tạo sẵn trên GitHub. Mã nguồn tự tạo thư mục này khi chạy trên Google Colab, và kết quả nằm trong bộ nhớ của phiên Colab. 
+**Lưu ý:** Script ghi kết quả vào `reports/`; `run_all.sh` chép toàn bộ sang `results/`, là thư mục được lưu trên GitHub.
 
 **Quy trình chi tiết của nhóm:**
 
