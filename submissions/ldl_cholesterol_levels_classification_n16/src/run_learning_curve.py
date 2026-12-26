@@ -35,7 +35,7 @@ def main():
     k_nb = lc.smote_k(y_train)
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=lc.RANDOM_STATE)
 
-    models = lc.make_models(include=args.models, skip_tabnet=True)
+    models = lc.make_models(include=args.models, skip_tabnet=False)
     fig, axes = plt.subplots(1, len(models), figsize=(4 * len(models), 3.8), sharey=True, squeeze=False)
     rows = []
     for ax, (name, clf) in zip(axes[0], models.items()):
