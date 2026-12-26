@@ -12,8 +12,8 @@
 | Tiêu chí | Mức | Bằng chứng | Việc còn thiếu |
 |---|---|---|---|
 | Một lệnh từ dữ liệu thô đến kết quả | Đạt | Chạy trọn `S/run_all.sh`: tải dữ liệu → kiểm toán → test → A/B/C → kiểm tra rò rỉ → learning curve → SHAP; thời gian `real 144m38s` | |
-| Phiên bản và seed | Đạt sau khi sửa | 11 gói ghim trong `S/requirements.txt`; Python 3.12.10; `RANDOM_STATE = 42` tại `S/src/ldl_common.py:48` | Commit `21b0b17` thêm dòng `python==3.12.10` làm `pip install` lỗi: phải bỏ, ghi phiên bản Python ở README |
-| Chống rò rỉ | Đạt | Chia 80/20 tại `ldl_common.py:347`; `ImbPipeline` tại `ldl_common.py:378–383`; assert `SEQN` không giao nhau tại `run_analysis.py:209` | |
+| Phiên bản và seed | Đạt sau khi sửa | 11 gói ghim trong `S/requirements.txt`; Python 3.12.10; `RANDOM_STATE = 42` tại `S/src/ldl_common.py` | Commit `21b0b17` thêm dòng `python==3.12.10` làm `pip install` lỗi: phải bỏ, ghi phiên bản Python ở README |
+| Chống rò rỉ | Đạt | Chia 80/20 tại `ldl_common.py`; `ImbPipeline` tại `ldl_common.py`; assert `SEQN` không giao nhau tại `run_analysis.py` | |
 | Unit test | 8/8 | `S/tests/test_pipeline.py` chạy trong `run_all.sh` với dữ liệu thật; cell test của `code_n16.ipynb`: 8 PASS | |
 | Đối chứng rò rỉ (kịch bản C, RF) | Đạt | macro-F1 đúng quy trình 0,237; cố ý SMOTE trước khi chia 0,775; hoán vị nhãn 0,197 ± 0,013, p = 0,02 | |
 | `validate_submission.py` | Đạt | Kết quả `[PASSED]` | |
@@ -27,9 +27,9 @@
 |---|---|---|---|---|
 | QWK, ordinal MAE, recall từng lớp + CI Clopper-Pearson, bootstrap CI, AUC, Brier, calibration | 823 | M3, tuần 10 | QWK, CI, AUC, Brier, calibration có ở mục 4.1–4.2; `MAE_class` có trong `A_chi_so.csv` | Đúng |
 | Kiểm tra rò rỉ: hoán vị nhãn, pipeline cố ý rò rỉ, baseline đơn giản | 823 | M4, tuần 12 | `src/leakage_checks.py`; SMOTE rò rỉ 0,775 so với 0,237 | Đúng |
-| SMOTE trong từng fold | 851 | M3 | `ldl_common.py:378–383` | Đúng |
+| SMOTE trong từng fold | 851 | M3 | `ldl_common.py` | Đúng |
 | Ablation mất cân bằng và tiền xử lý | 851 | M4 | Báo cáo mục 5.2; `tables/do_nhay_*.csv` | Đã làm |
-| Báo cáo chọn đặc trưng (log, lý do, độ ổn định 5 fold) | 851 | M3 | Mục 3 báo cáo; `run_analysis.py:65–87` | Đúng |
+| Báo cáo chọn đặc trưng (log, lý do, độ ổn định 5 fold) | 851 | M3 | Mục 3 báo cáo; `run_analysis.py` | Đúng |
 | SHAP mô hình cuối | 823 (bảng phân vai KT2 ghi 851 làm XAI) | M4 | Mục 4.3–4.5, 6 mô hình, 3 kịch bản; `tables/shap_cases_A.csv` | Làm nhiều hơn cam kết (KT2: 5 mô hình) |
 | Kiểm chứng ma trận y văn | 823, 851 | M3 | 14 mục trong `references.bib`; Fazakis sửa từ n = 7.526 thành 17.730 (còn 5.268) | Đã làm: đối chiếu đủ 13/13 dòng với bài gốc; sửa các chỗ sai so với KT2 (vd Fazakis: n = 17.730, còn 5.268) |
 | Datasheet, checksum, FAIR, TRIPOD+AI | 823, 851 | M4 | Báo cáo mục 6; `data/CHECKSUMS.txt` | Đúng |
@@ -94,10 +94,10 @@ DMP của nhóm: `S/docs/DMP.md`.
 | Mục | Đạt / Chưa | Bằng chứng | Kế hoạch nếu Chưa |
 |---|---|---|---|
 | Dữ liệu được phép dùng; nguồn, phiên bản, link; không định danh | Đạt | NHANES 2021–2023 công khai; `src/download_data.py`; `data/CHECKSUMS.txt` | |
-| Chia theo bệnh nhân + assert | Đạt | `src/run_analysis.py:209`; `tests/test_pipeline.py:181` | |
-| Scaler/Imputer/chọn đặc trưng/SMOTE chỉ fit trên Train | Đạt | `src/ldl_common.py:347` (chia tập), `378–383` (ImbPipeline) | |
-| Cố định random seed | Đạt | `src/ldl_common.py:48` (`RANDOM_STATE = 42`) | |
-| `requirements.txt` cố định phiên bản; README có lệnh tái lập | Đạt | Lệnh ở `README.md:75`; `requirements.txt` |  |
+| Chia theo bệnh nhân + assert | Đạt | `src/run_analysis.py:209`; `tests/test_pipeline.py` | |
+| Scaler/Imputer/chọn đặc trưng/SMOTE chỉ fit trên Train | Đạt | `src/ldl_common.py` (chia tập), ImbPipeline | |
+| Cố định random seed | Đạt | `src/ldl_common.py` (`RANDOM_STATE = 42`) | |
+| `requirements.txt` cố định phiên bản; README có lệnh tái lập | Đạt | Lệnh ở `README.md`; `requirements.txt` |  |
 | Sens, Spec, F1, ROC-AUC, PR-AUC + 95% CI | Đạt | Báo cáo mục 4.1–4.2 | |
 | XAI + phân tích lỗi | Đạt | Báo cáo mục 4.3–4.5 | |
 | Số liệu truy vết được tới output | Đạt với báo cáo hiện tại | Công cụ khớp 593/645 số. 52 số còn lại gồm: số đếm dùng dấu chấm hàng nghìn, số âm trong bảng hiệu chuẩn, và số cũ trong `kiem_tra_lan_2.md` | |
