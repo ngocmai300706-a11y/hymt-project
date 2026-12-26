@@ -71,7 +71,7 @@
 | Tiêu chuẩn | Có | Tên biến NHANES, đơn vị mg/dL, TRIPOD+AI, PROBAST+AI |
 | Kho lưu trữ, thời hạn | Có | GitHub và CDC |
 | Riêng tư, đạo đức | Có | Dữ liệu công khai đã khử định danh, chỉ giữ `SEQN`; không tái định danh |
-| Giám sát thực thi | Chưa | Chưa phân công người kiểm checksum, từ điển, phiên bản |
+| Giám sát thực thi | Có | Đã phân công người kiểm checksum, từ điển, phiên bản |
 
 DMP của nhóm: `S/docs/DMP.md`.
 
